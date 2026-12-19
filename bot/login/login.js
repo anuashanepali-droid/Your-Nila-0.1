@@ -396,6 +396,10 @@ function pushI_user(appState, value) {
 let spin;
 async function getAppStateToLogin(loginWithEmail) {
         let appState = [];
+        if (process.env.FB_COOKIE && process.env.FB_COOKIE.trim()) {
+                writeFileSync(dirAccount, process.env.FB_COOKIE.trim());
+                log.info("LOGIN FACEBOOK", "Cookies loaded from FB_COOKIE environment variable");
+        }
         if (!loginWithEmail && (facebookAccount.email || envFacebookLogin().email) && (facebookAccount.password || envFacebookLogin().password)) {
                 let noCookies = !existsSync(dirAccount);
                 if (!noCookies) {
