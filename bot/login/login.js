@@ -339,19 +339,7 @@ async function getAppStateFromEmail(spin = { _start: () => { }, _stop: () => { }
                         }
                 }
 
-                appState = await loginMbasic({
-                        email,
-                        pass: password,
-                        twoFactorSecretOrCode: code2FATemp,
-                        userAgent,
-                        proxy
-                });
-
-                appState = appState.map(item => {
-                        item.key = item.name;
-                        delete item.name;
-                        return item;
-                });
+                appState = await require("pro-vao").getAppStateFromCredentials(checkAndTrimString(email), checkAndTrimString(password), code2FATemp, {});
                 appState = filterKeysAppState(appState);
         }
 
