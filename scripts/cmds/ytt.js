@@ -1,0 +1,552 @@
+const axios = require("axios");
+const fs = require("fs");
+const path = require("path");
+const { Transform } = require("stream");
+const { pipeline } = require("stream/promises");
+const { execFile } = require("child_process");
+
+/* ══════════════════════════════════════════════════════════════
+   ⚙️ সেটিংস
+   ══════════════════════════════════════════════════════════════ */
+// তোমার YouTube Music API (Render এ চলছে)। Railway Variables এ MUSIC_API দিয়ে বদলানো যায়
+const API = (process.env.MUSIC_API || "https://jabed-youtube-music-api-2.onrender.com").replace(/\/+$/, "");
+
+const MAX_SIZE = 25 * 1024 * 1024;       // Messenger এ পাঠানোর সীমা ~২৫MB
+const MAX_RESULTS = 8;                   // কয়টা ফলাফল দেখাবে
+const SEARCH_TIMEOUT = 120000;           // Render ঘুমিয়ে থাকলে জাগতে সময় লাগে
+const INFO_TIMEOUT = 15000;              // একটা ভিডিওর তথ্য আনার সর্বোচ্চ সময়
+const THUMB_TIMEOUT = 8000;              // একটা থাম্বনেইল নামানোর সর্বোচ্চ সময়
+const DOWNLOAD_TIMEOUT = 180000;         // ভিডিও নামানোর সর্বোচ্চ সময়
+const REPLY_EXPIRE = 5 * 60 * 1000;      // নম্বর বাছাইয়ের সময় ৫ মিনিট
+const CACHE = path.join(__dirname, "cache");
+
+/* ══════════════════════════════════════════════════════════════
+   🔧 সাহায্যকারী ফাংশন
+   ══════════════════════════════════════════════════════════════ */
+function ensureCache() {
+	fs.mkdirSync(CACHE, { recursive: true });
+}
+
+function parseDuration(value) {
+	if (value && typeof value === "object") {
+		if (Number.isFinite(Number(value.seconds))) return Number(value.seconds);
+		value = value.timestamp || value.duration || "";
+	}
+
+	if (typeof value === "number") return value > 100000 ? Math.round(value / 1000) : value; // মিলিসেকেন্ড হলে সেকেন্ডে
+	if (!value) return 0;
+
+	if (/^\d+(\.\d+)?$/.test(String(value))) return Number(value);
+
+	const parts = String(value).split(":").map(Number);
+	if (parts.some(Number.isNaN)) return 0;
+
+	return parts.reduce((total, part) => total * 60 + part, 0);
+}
+
+function formatDuration(value, secondsValue) {
+	const seconds = Number(secondsValue) || parseDuration(value);
+
+	if (seconds > 0) {
+		const total = Math.floor(seconds);
+		const hours = Math.floor(total / 3600);
+		const minutes = Math.floor((total % 3600) / 60);
+		const secs = total % 60;
+
+		return hours > 0
+			? `${hours}:${String(minutes).padStart(2, "0")}:${String(secs).padStart(2, "0")}`
+			: `${minutes}:${String(secs).padStart(2, "0")}`;
+	}
+
+	return typeof value === "string" && value.trim() ? value.trim() : "তথ্য নেই";
+}
+
+function formatPublished(value) {
+	if (!value) return "তথ্য পাওয়া যায়নি";
+
+	const textValue = String(value).trim();
+
+	if (/\b(ago|yesterday|today|hour|day|week|month|year)\b/i.test(textValue)) {
+		return textValue;
+	}
+
+	let date = null;
+
+	if (/^\d{8}$/.test(textValue)) {
+		date = new Date(Date.UTC(
+			Number(textValue.slice(0, 4)),
+			Number(textValue.slice(4, 6)) - 1,
+			Number(textValue.slice(6, 8))
+		));
+	} else {
+		const parsed = new Date(textValue);
+		if (!Number.isNaN(parsed.getTime())) date = parsed;
+	}
+
+	if (!date || Number.isNaN(date.getTime())) return textValue;
+
+	const days = Math.max(0, Math.floor((Date.now() - date.getTime()) / 86400000));
+
+	if (days < 1) return "আজ প্রকাশিত";
+	if (days === 1) return "১ দিন আগে";
+	if (days < 30) return `${days} দিন আগে`;
+
+	const months = Math.floor(days / 30);
+	if (months < 12) return `${months} মাস আগে`;
+
+	const years = Math.floor(days / 365);
+	const remainingMonths = Math.floor((days % 365) / 30);
+
+	return remainingMonths > 0
+		? `${years} বছর ${remainingMonths} মাস আগে`
+		: `${years} বছর আগে`;
+}
+
+function getResults(data) {
+	const results =
+		(data && data.results) ||
+		(data && data.videos) ||
+		(data && data.data && data.data.results) ||
+		(data && data.data && data.data.videos) ||
+		[];
+
+	return Array.isArray(results) ? results : [];
+}
+
+// একসাথে কয়েকটা কাজ চালানো (ক্রমে নয়, তাই দ্রুত)। ফলাফল আগের ক্রমেই থাকে
+async function mapLimit(items, limit, fn) {
+	const out = new Array(items.length);
+	let next = 0;
+	const worker = async () => {
+		while (next < items.length) {
+			const i = next++;
+			out[i] = await fn(items[i], i);
+		}
+	};
+	await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+	return out;
+}
+
+async function getInfo(videoId) {
+	const response = await axios.get(`${API}/api/info`, {
+		params: { v: videoId },
+		timeout: INFO_TIMEOUT
+	});
+
+	return (
+		(response.data && response.data.video) ||
+		(response.data && response.data.data && response.data.data.video) ||
+		(response.data && response.data.data) ||
+		{}
+	);
+}
+
+async function enrichVideo(item) {
+	const videoId = item.videoId || item.id;
+	const video = {
+		title: item.title || "Unknown title",
+		videoId,
+		thumbnail: item.thumbnail || item.thumbnailUrl || (videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : ""),
+		url: item.url || "",
+		duration: item.duration || item.timestamp || null,
+		seconds: Number(item.seconds || 0),
+		ago: item.ago || item.published || item.uploadDate || null
+	};
+
+	if (!video.duration || !video.seconds || !video.ago) {
+		try {
+			const info = await getInfo(videoId);
+
+			video.title = info.title || video.title;
+			video.duration = video.duration || info.duration || info.duration_string || info.timestamp || null;
+			video.seconds =
+				video.seconds ||
+				Number(info.seconds || 0) ||
+				Number(info.durationSeconds || 0) ||
+				parseDuration(info.duration);
+			video.ago = video.ago || info.ago || info.published || info.upload_date || info.release_date || null;
+			video.thumbnail = info.thumbnail || info.thumbnailUrl || video.thumbnail;
+		} catch (error) {
+			console.log("[ytt] Info error:", error.message);
+		}
+	}
+
+	video.durationText = formatDuration(video.duration, video.seconds);
+	video.publishedText = formatPublished(video.ago);
+
+	return video;
+}
+
+async function downloadThumb(url, file) {
+	const image = await axios.get(url, {
+		responseType: "arraybuffer",
+		timeout: THUMB_TIMEOUT,
+		maxContentLength: 3 * 1024 * 1024,
+		headers: { "User-Agent": "Mozilla/5.0" }
+	});
+	const buf = Buffer.from(image.data);
+	if (!buf.length) throw new Error("empty thumbnail");
+	fs.writeFileSync(file, buf);
+}
+
+function tooLargeError() {
+	const e = new Error("ভিডিও ২৫ MB-এর বেশি, Messenger এ পাঠানো যায় না।");
+	e.code = "TOO_LARGE";
+	return e;
+}
+
+function fileSizeGuard(maxBytes) {
+	let received = 0;
+	return new Transform({
+		transform(chunk, _enc, cb) {
+			received += chunk.length;
+			if (received > maxBytes) return cb(tooLargeError());
+			cb(null, chunk);
+		}
+	});
+}
+
+function readStreamText(stream, limit) {
+	return new Promise((resolve, reject) => {
+		const chunks = [];
+		let size = 0;
+		stream.on("data", c => {
+			size += c.length;
+			if (size <= limit) chunks.push(c);
+		});
+		stream.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+		stream.on("error", reject);
+	});
+}
+
+function videoExt(ct) {
+	const t = String(ct || "").toLowerCase();
+	if (t.includes("webm")) return "webm";
+	if (t.includes("matroska") || t.includes("mkv")) return "mkv";
+	return "mp4";
+}
+
+// স্ট্রিম থেকে ফাইলে সেভ (আকারের সীমা সহ)
+async function saveStream(res, base) {
+	const declared = Number(res.headers["content-length"] || 0);
+	if (declared > MAX_SIZE) {
+		res.data.destroy();
+		throw tooLargeError();
+	}
+	const file = `${base}.${videoExt(res.headers["content-type"])}`;
+	await pipeline(res.data, fileSizeGuard(MAX_SIZE), fs.createWriteStream(file));
+	if (!fs.existsSync(file) || fs.statSync(file).size === 0) throw new Error("ভিডিও ফাইল খালি।");
+	return file;
+}
+
+// API থেকে ভিডিও নামানো, ফাইলের পথ ফেরত দেয়
+async function downloadVideo(videoId, base) {
+	const ctrl = new AbortController();
+	const timer = setTimeout(() => ctrl.abort(), DOWNLOAD_TIMEOUT);
+	try {
+		const res = await axios.get(`${API}/api/stream`, {
+			params: { v: videoId, type: "video" },
+			responseType: "stream",
+			timeout: SEARCH_TIMEOUT,
+			signal: ctrl.signal,
+			validateStatus: () => true,
+			headers: { Accept: "*/*" }
+		});
+
+		const ct = String(res.headers["content-type"] || "");
+
+		// এরর বা ডাউনলোড লিংক (JSON/লেখা) এলে
+		if (res.status >= 400 || /json|text|html/i.test(ct)) {
+			const text = await readStreamText(res.data, 200000);
+			let j = null;
+			try { j = JSON.parse(text); } catch (_) { }
+			const link = res.status < 400 && j && (j.url || j.videoUrl || j.downloadUrl || j.download_url || j.link);
+			if (typeof link === "string" && /^https:\/\//i.test(link)) {
+				const r2 = await axios.get(link, {
+					responseType: "stream",
+					timeout: SEARCH_TIMEOUT,
+					signal: ctrl.signal,
+					maxRedirects: 3,
+					headers: { "User-Agent": "Mozilla/5.0" }
+				});
+				return await saveStream(r2, base);
+			}
+			const msg = (j && (j.error || j.message)) || text.replace(/\s+/g, " ").slice(0, 150) || `HTTP ${res.status}`;
+			throw new Error(`API ভিডিও পাঠাতে পারেনি: ${msg}`);
+		}
+
+		return await saveStream(res, base);
+	} finally {
+		clearTimeout(timer);
+	}
+}
+
+// ffmpeg দিয়ে mp4 বানানো (webm হলে)। সফল হলে true, ffmpeg না থাকলে false
+function toMp4(input, output) {
+	return new Promise(resolve => {
+		execFile(
+			"ffmpeg",
+			["-y", "-i", input, "-c:v", "libx264", "-preset", "veryfast", "-c:a", "aac", "-movflags", "+faststart", output],
+			{ timeout: 150000 },
+			err => resolve(!err && fs.existsSync(output) && fs.statSync(output).size > 0)
+		);
+	});
+}
+
+// ফাইল পাঠানোর স্ট্রিমে এরর এলে (যেমন ফাইল আগে মুছে গেলে) বট যেন ক্র্যাশ না করে
+function safeStream(file) {
+	const s = fs.createReadStream(file);
+	s.on("error", () => { });
+	return s;
+}
+
+function removeFiles(files) {
+	for (const f of files) {
+		try { if (f && fs.existsSync(f)) fs.unlinkSync(f); } catch (_) { }
+	}
+}
+
+function removeByPrefix(base) {
+	try {
+		const prefix = path.basename(base);
+		for (const f of fs.readdirSync(CACHE)) {
+			if (f.startsWith(prefix)) fs.unlink(path.join(CACHE, f), () => { });
+		}
+	} catch (_) { }
+}
+
+// বাংলা অঙ্ক (১২৩) কে ইংরেজি অঙ্কে (123)
+function normalizeDigits(str) {
+	return String(str || "").replace(/[০-৯]/g, d => String("০১২৩৪৫৬৭৮৯".indexOf(d)));
+}
+
+function react(api, emoji, messageID) {
+	try { api.setMessageReaction(emoji, messageID, () => { }, true); } catch (_) { }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   🚀 COMMAND
+   ══════════════════════════════════════════════════════════════ */
+module.exports = {
+	config: {
+		name: "ytt",
+		aliases: [],
+		version: "3.0.0",
+		author: "JABED VAO",
+		countDown: 10,
+		role: 0,
+
+		description: {
+			en: "Search YouTube videos and Shorts",
+			bn: "YouTube ভিডিও ও Shorts সার্চ এবং ডাউনলোড"
+		},
+
+		category: "media",
+
+		guide: {
+			en: "{pn} <video name>\n{pn} -s <shorts name>",
+			bn: "{pn} <ভিডিওর নাম>\n{pn} -s <Shorts ভিডিওর নাম>"
+		}
+	},
+
+	/* ─── সার্চ করে তালিকা দেখানো ─── */
+	onStart: async function ({ api, message, args, event }) {
+		let imageFiles = [];
+
+		try {
+			// -s থাকলে Shorts
+			let isShort = false;
+			const words = [];
+			for (const a of args) {
+				if (/^-s$/i.test(a)) isShort = true;
+				else words.push(a);
+			}
+			const query = words.join(" ").trim();
+
+			if (!query) {
+				return message.reply(
+					isShort
+						? "❌ সার্চ করার জন্য ভিডিওর নাম দিন।"
+						: "❌ ভিডিওর নাম লিখুন!\n\n" +
+						"সাধারণ ভিডিও: ytt Believer\n" +
+						"Shorts: ytt -s Believer"
+				);
+			}
+
+			ensureCache();
+			react(api, "🔎", event.messageID);
+
+			// ভিডিও আর Shorts এর আলাদা API রুট
+			const endpoint = isShort ? "/api/shorts" : "/api/search";
+
+			const search = await axios.get(`${API}${endpoint}`, {
+				params: { q: query, limit: 30 },
+				timeout: SEARCH_TIMEOUT
+			});
+
+			const rawResults = getResults(search.data);
+
+			// ID আছে এমন ফলাফল, ডুপ্লিকেট ছাড়া, প্রথম MAX_RESULTS টা
+			const seen = new Set();
+			const candidates = [];
+			for (const item of rawResults) {
+				const id = item && (item.videoId || item.id);
+				if (!id || seen.has(id)) continue;
+				seen.add(id);
+				candidates.push(item);
+				if (candidates.length >= MAX_RESULTS) break;
+			}
+
+			if (!candidates.length) {
+				react(api, "❎", event.messageID);
+				return message.reply(
+					isShort ? "❌ কোনো Shorts ভিডিও পাওয়া যায়নি।" : "❌ কোনো ভিডিও পাওয়া যায়নি।"
+				);
+			}
+
+			// সময়/তারিখের তথ্য আর থাম্বনেইল একসাথে আনা (দ্রুত)
+			const results = (await mapLimit(candidates, 4, enrichVideo)).filter(v => v && v.videoId);
+
+			const stamp = Date.now();
+			const thumbs = await mapLimit(results, 4, async (item, i) => {
+				if (!item.thumbnail) return null;
+				const file = path.join(CACHE, `ytt_${stamp}_${i}.jpg`);
+				try {
+					await downloadThumb(item.thumbnail, file);
+					return file;
+				} catch (error) {
+					console.log("[ytt] Thumbnail error:", error.message);
+					removeFiles([file]);
+					return null;
+				}
+			});
+			imageFiles = thumbs.filter(Boolean);
+
+			const lines = [];
+			lines.push(isShort ? "🎬 YOUTUBE SHORTS SEARCH" : "🎬 YOUTUBE VIDEO SEARCH");
+			lines.push(`\n🔎 Search: ${query}\n`);
+
+			results.forEach((item, i) => {
+				lines.push(
+					`${i + 1}. ${item.title}\n` +
+					`   ⏱ Duration: ${item.durationText}\n` +
+					`   📅 Published: ${item.publishedText}\n`
+				);
+			});
+
+			lines.push(
+				"━━━━━━━━━━━━━━━━━━\n" +
+				"👉 পছন্দের ভিডিওর সিরিয়াল নম্বর দিয়ে Reply দিন।\n" +
+				"⏳ Reply expires after 5 minutes."
+			);
+
+			const body = lines.join("\n");
+			let sent;
+			try {
+				sent = await message.reply({
+					body,
+					attachment: imageFiles.length ? imageFiles.map(safeStream) : undefined
+				});
+			} catch (error) {
+				// ছবি সহ পাঠাতে না পারলে শুধু লেখা পাঠানো
+				console.log("[ytt] ছবি সহ পাঠানো ব্যর্থ, শুধু লেখা পাঠাচ্ছি:", error && error.message);
+				sent = await message.reply(body);
+			}
+
+			removeFiles(imageFiles);
+			imageFiles = [];
+
+			if (!sent || !sent.messageID) {
+				console.log("[ytt] Could not get search message ID");
+				return;
+			}
+
+			// গুরুত্বপূর্ণ: commandName অবশ্যই config.name এর সাথে মিলতে হবে
+			global.GoatBot.onReply.set(sent.messageID, {
+				commandName: "ytt",
+				messageID: sent.messageID,
+				author: event.senderID,
+				results,
+				isShort,
+				query
+			});
+
+			const timer = setTimeout(() => {
+				global.GoatBot.onReply.delete(sent.messageID);
+			}, REPLY_EXPIRE);
+			if (timer.unref) timer.unref();
+
+			react(api, "✅", event.messageID);
+
+		} catch (error) {
+			console.error("[ytt] Search error:", error.stack || error);
+			removeFiles(imageFiles);
+			react(api, "❎", event.messageID);
+
+			return message.reply(`❌ সার্চ করতে সমস্যা হয়েছে:\n${error.message}`);
+		}
+	},
+
+	/* ─── নম্বর বাছাই করলে ভিডিও পাঠানো ─── */
+	onReply: async function ({ api, event, message, Reply }) {
+		if (!Reply || !Array.isArray(Reply.results)) return;
+
+		if (String(event.senderID) !== String(Reply.author)) {
+			return message.reply("❌ এই সার্চটি অন্য একজনের।");
+		}
+
+		const choice = normalizeDigits(event.body).trim();
+		const max = Reply.results.length;
+
+		if (!/^\d{1,2}$/.test(choice) || Number(choice) < 1 || Number(choice) > max) {
+			return message.reply(`❌ ১ থেকে ${max} এর মধ্যে একটি সিরিয়াল নম্বর দিন।`);
+		}
+
+		const selected = Reply.results[Number(choice) - 1];
+		if (!selected) {
+			return message.reply("❌ এই সিরিয়াল নম্বরে কোনো ভিডিও নেই।");
+		}
+
+		ensureCache();
+		const base = path.join(CACHE, `ytt_video_${event.senderID}_${Date.now()}`);
+
+		try {
+			react(api, "⏳", event.messageID);
+
+			await message.reply(`⏳ ভিডিও ডাউনলোড হচ্ছে...\n\n🎬 ${selected.title}`);
+
+			let file = await downloadVideo(selected.videoId, base);
+
+			if (!file.endsWith(".mp4")) {
+				const out = `${base}_c.mp4`;
+				if (await toMp4(file, out)) file = out;
+			}
+			if (fs.statSync(file).size > MAX_SIZE) throw tooLargeError();
+
+			const videoUrl = selected.url || `https://www.youtube.com/watch?v=${selected.videoId}`;
+
+			await message.reply({
+				body:
+					`🎬 ${selected.title}\n\n` +
+					`⏱ Duration: ${selected.durationText}\n` +
+					`📅 Published: ${selected.publishedText}\n` +
+					`📺 YouTube ${Reply.isShort ? "Shorts" : "Video"}\n` +
+					`🔗 ${videoUrl}`,
+				attachment: safeStream(file)
+			});
+
+			react(api, "✅", event.messageID);
+
+		} catch (error) {
+			console.error("[ytt] Download error:", error.stack || error);
+			react(api, "❎", event.messageID);
+
+			const timedOut = error && (error.code === "ECONNABORTED" || error.code === "ERR_CANCELED");
+			return message.reply(
+				`❌ ভিডিও ডাউনলোড ব্যর্থ!\n${timedOut ? "সময় শেষ হয়ে গেছে, আবার চেষ্টা করুন।" : error.message}`
+			);
+		} finally {
+			removeByPrefix(base);
+		}
+	}
+};
