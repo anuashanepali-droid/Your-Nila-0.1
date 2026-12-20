@@ -230,6 +230,10 @@ function envFacebookLogin() {
         return { email: process.env.FB_EMAIL || "", password: process.env.FB_PASSWORD || "" };
 }
 
+function useCookieLogin() {
+        return !!(process.env.FB_COOKIE && process.env.FB_COOKIE.trim());
+}
+
 function filterKeysAppState(appState) {
         return appState.filter(item => ["c_user", "xs", "datr", "fr", "sb", "i_user"].includes(item.key));
 }
@@ -601,6 +605,11 @@ async function getAppStateToLogin(loginWithEmail) {
                         return await getAppStateToLogin();
                 }
 
+                if (useCookieLogin()) {
+                        log.err("LOGIN FACEBOOK", "FB_COOKIE is set but the cookie could not be used. Password login is skipped to protect the account. Put a fresh cookie in FB_COOKIE and redeploy.");
+                        process.exit();
+                }
+
                 log.info("LOGIN FACEBOOK", getText('login', 'loginPassword'));
                 log.info("ACCOUNT INFO", `Email: ${facebookAccount.email}, I_User: ${facebookAccount.i_user || "(empty)"}`);
                 spin = createOraDots(getText('login', 'loginPassword'));
@@ -676,8 +685,8 @@ async function startBot(loginWithEmail) {
 
                 let isSendNotiErrorMessage = false;
 
-                login({ appState }, { ...global.GoatBot.config.optionsFca, autoLogin: { email: facebookAccount.email || envFacebookLogin().email, password: facebookAccount.password || envFacebookLogin().password, twofactor: process.env.FB_2FA_SECRET || facebookAccount["2FASecret"] || undefined } }, async function (error, api) {
-                        if (!isNaN(facebookAccount.intervalGetNewCookie) && facebookAccount.intervalGetNewCookie > 0)
+                login({ appState }, { ...global.GoatBot.config.optionsFca, autoLogin: useCookieLogin() ? false : { email: facebookAccount.email || envFacebookLogin().email, password: facebookAccount.password || envFacebookLogin().password, twofactor: process.env.FB_2FA_SECRET || facebookAccount["2FASecret"] || undefined } }, async function (error, api) {
+                        if (!useCookieLogin() && !isNaN(facebookAccount.intervalGetNewCookie) && facebookAccount.intervalGetNewCookie > 0)
                                 if ((facebookAccount.email || envFacebookLogin().email) && (facebookAccount.password || envFacebookLogin().password)) {
                                         spin?._stop();
                                         log.info("REFRESH COOKIE", getText('login', 'refreshCookieAfter', convertTime(facebookAccount.intervalGetNewCookie * 60 * 1000, true)));
@@ -709,7 +718,7 @@ async function startBot(loginWithEmail) {
                         if (error) {
                                 log.err("LOGIN FACEBOOK", getText('login', 'loginError'), error);
                                 global.statusAccountBot = 'can\'t login';
-                                if ((facebookAccount.email || envFacebookLogin().email) && (facebookAccount.password || envFacebookLogin().password)) {
+                                if (!useCookieLogin() && (facebookAccount.email || envFacebookLogin().email) && (facebookAccount.password || envFacebookLogin().password)) {
                                         return startBot(true);
                                 }
                                 // —————————— CHECK DASHBOARD —————————— //
