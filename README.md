@@ -26,7 +26,7 @@
 | 🧩 **Commands** | 239+ — media, games, economy, group tools, AI utilities |
 | 🔌 **Engine** | pro-vao FCA by JABED — 130+ API modules, published on npm |
 
-<img src="assets/galaxy.svg" alt="Your Nila galaxy — Commands, Avatar, Music, pro-vao orbiting by JABED" width="100%"/>
+<img src="assets/hero.svg" alt="Your Nila — Official Repository by JABED · Author: JABED" width="100%"/>
 
 <img src="assets/stats.svg" alt="239+ Commands · 130+ FCA Modules · 24/7 Session Recovery · 1 Author JABED" width="100%"/>
 
