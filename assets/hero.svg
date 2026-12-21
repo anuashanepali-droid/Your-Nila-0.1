@@ -31,8 +31,6 @@
 <stop offset="0" stop-color="#0ea5e9"/><stop offset=".5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#ec4899"/>
 <animateTransform attributeName="gradientTransform" type="translate" values="-.5 0;.5 0;-.5 0" dur="7s" repeatCount="indefinite"/>
 </linearGradient>
-<radialGradient id="moonG"><stop offset="0" stop-color="#fffbeb"/><stop offset=".7" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b" stop-opacity=".15"/></radialGradient>
-<radialGradient id="halo"><stop offset="0" stop-color="#fde68a" stop-opacity=".55"/><stop offset="1" stop-color="#fde68a" stop-opacity="0"/></radialGradient>
 <radialGradient id="orbC"><stop offset="0" stop-color="#22d3ee" stop-opacity=".5"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></radialGradient>
 <radialGradient id="orbP"><stop offset="0" stop-color="#ec4899" stop-opacity=".45"/><stop offset="1" stop-color="#ec4899" stop-opacity="0"/></radialGradient>
 <linearGradient id="ray" x1="0" y1="1" x2="0" y2="0">
@@ -179,15 +177,6 @@
 <g opacity="0"><line x1="980" y1="110" x2="1070" y2="144" stroke="#ffffff" stroke-width="3" stroke-linecap="round" filter="url(#soft)"/>
 <animateTransform attributeName="transform" type="translate" values="0 0;340 128;340 128" keyTimes="0;.22;1" dur="8s" begin="5s" repeatCount="indefinite"/>
 <animate attributeName="opacity" values="0;1;0;0" keyTimes="0;.08;.22;1" dur="8s" begin="5s" repeatCount="indefinite"/></g>
-<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -10;0 0" dur="8s" repeatCount="indefinite"/>
-<circle cx="1048" cy="96" r="105" fill="url(#halo)"><animate attributeName="r" values="95;118;95" dur="6s" repeatCount="indefinite"/></circle>
-<circle cx="1048" cy="96" r="46" fill="url(#moonG)" filter="url(#soft)"/>
-<circle cx="1032" cy="82" r="8" fill="#f59e0b" opacity=".35"/><circle cx="1062" cy="108" r="6" fill="#f59e0b" opacity=".3"/>
-<circle cx="1052" cy="76" r="4.5" fill="#f59e0b" opacity=".3"/><circle cx="1038" cy="112" r="5" fill="#f59e0b" opacity=".25"/>
-</g>
-<g><animateTransform attributeName="transform" type="translate" values="0 0;0 12;0 0" dur="10s" repeatCount="indefinite"/>
-<circle cx="128" cy="128" r="34" fill="url(#ring)" opacity=".9" filter="url(#soft)"/>
-</g>
 <circle cx="855" cy="500" r="4.2" fill="#f472b6" filter="url(#soft)" opacity="0">
 <animate attributeName="cy" values="500;84" dur="10.5s" begin="-5.2s" repeatCount="indefinite"/>
 <animate attributeName="cx" values="855;890;855" dur="10.5s" begin="-5.2s" repeatCount="indefinite"/>
@@ -412,25 +401,11 @@
 <animate attributeName="cy" values="500;133" dur="9.2s" begin="-1.0s" repeatCount="indefinite"/>
 <animate attributeName="cx" values="243;209;243" dur="9.2s" begin="-1.0s" repeatCount="indefinite"/>
 <animate attributeName="opacity" values="0;.95;.9;0" keyTimes="0;.15;.8;1" dur="9.2s" begin="-1.0s" repeatCount="indefinite"/></circle>
-<g transform="translate(600 218)">
-<circle r="168" fill="none" stroke="url(#ring)" stroke-width="2.5" stroke-dasharray="10 16" opacity=".75">
-<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="46s" repeatCount="indefinite"/></circle>
-<circle r="196" fill="none" stroke="#22d3ee" stroke-width="1.6" stroke-dasharray="3 22" opacity=".55">
-<animateTransform attributeName="transform" type="rotate" from="360" to="0" dur="64s" repeatCount="indefinite"/></circle>
-<circle r="140" fill="none" stroke="#f472b6" stroke-width="2" stroke-dasharray="60 26" opacity=".5">
-<animateTransform attributeName="transform" type="rotate" from="0" to="-360" dur="38s" repeatCount="indefinite"/>
-<animate attributeName="r" values="136;146;136" dur="7s" repeatCount="indefinite"/></circle>
-<circle r="118" fill="#0f172a" opacity=".38"><animate attributeName="r" values="112;124;112" dur="7s" repeatCount="indefinite"/></circle>
-</g>
 
 
 
 <g transform="translate(600 104)">
 <circle r="40" fill="#0f172a" opacity=".72"/>
-<circle r="40" fill="none" stroke="url(#ring)" stroke-width="4" filter="url(#glow)">
-<animate attributeName="r" values="38;43;38" dur="3.6s" repeatCount="indefinite"/></circle>
-<circle r="52" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="6 10" opacity=".65">
-<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="18s" repeatCount="indefinite"/></circle>
 <text y="17" text-anchor="middle" font-family="Verdana, Geneva, sans-serif" font-size="46" font-weight="bold" fill="url(#title)" filter="url(#glow)">N</text>
 </g>
 <text x="600" y="248" text-anchor="middle" font-family="Verdana, Geneva, sans-serif" font-size="104" font-weight="bold" letter-spacing="2" fill="#22d3ee" opacity=".55" filter="url(#blur14)">Your Nila
