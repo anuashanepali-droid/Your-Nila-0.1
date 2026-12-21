@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-label="Your Nila live terminal">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#050816"><animate attributeName="stop-color" values="#050816;#111033;#04202e;#050816" dur="15s" repeatCount="indefinite"/></stop>
+<stop offset="1" stop-color="#1b0533"><animate attributeName="stop-color" values="#1b0533;#3b0764;#082f49;#1b0533" dur="15s" repeatCount="indefinite"/></stop>
+</linearGradient>
+<linearGradient id="ring" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22d3ee"/><stop offset="0.5" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient>
+<filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="clip"><rect width="1200" height="340" rx="26"/></clipPath>
+<clipPath id="t0"><rect x="56" y="80" width="0" height="34"><animate attributeName="width" values="0;0;380;380" keyTimes="0;0.000;0.108;1" dur="13.0s" repeatCount="indefinite"/></rect></clipPath>
+<clipPath id="t1"><rect x="56" y="116" width="0" height="34"><animate attributeName="width" values="0;0;426;426" keyTimes="0;0.169;0.277;1" dur="13.0s" repeatCount="indefinite"/></rect></clipPath>
+<clipPath id="t2"><rect x="56" y="152" width="0" height="34"><animate attributeName="width" values="0;0;242;242" keyTimes="0;0.338;0.446;1" dur="13.0s" repeatCount="indefinite"/></rect></clipPath>
+<clipPath id="t3"><rect x="56" y="188" width="0" height="34"><animate attributeName="width" values="0;0;438;438" keyTimes="0;0.477;0.585;1" dur="13.0s" repeatCount="indefinite"/></rect></clipPath>
+<clipPath id="t4"><rect x="56" y="224" width="0" height="34"><animate attributeName="width" values="0;0;254;254" keyTimes="0;0.646;0.754;1" dur="13.0s" repeatCount="indefinite"/></rect></clipPath>
+<clipPath id="t5"><rect x="56" y="260" width="0" height="34"><animate attributeName="width" values="0;0;542;542" keyTimes="0;0.785;0.892;1" dur="13.0s" repeatCount="indefinite"/></rect></clipPath>
+
+</defs>
+<g clip-path="url(#clip)">
+<rect width="1200" height="340" fill="url(#bg)"/>
+<circle cx="735" cy="206" r="1.7" fill="#67e8f9" opacity="0.7" filter="url(#glow)"><animate attributeName="cy" values="206;141;206" dur="5.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.15;0.95;0.15" dur="5.4s" repeatCount="indefinite"/></circle>
+<circle cx="711" cy="124" r="2.7" fill="#f9a8d4" opacity="0.7" filter="url(#glow)"><animate attributeName="cy" values="124;23;124" dur="9.0s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.15;0.95;0.15" dur="9.0s" repeatCount="indefinite"/></circle>
+<circle cx="724" cy="63" r="3.6" fill="#67e8f9" opacity="0.7" filter="url(#glow)"><animate attributeName="cy" values="63;-77;63" dur="9.5s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.15;0.95;0.15" dur="9.5s" repeatCount="indefinite"/></circle>
+<circle cx="428" cy="264" r="3.7" fill="#c4b5fd" opacity="0.7" filter="url(#glow)"><animate attributeName="cy" values="264;182;264" dur="8.7s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.15;0.95;0.15" dur="8.7s" repeatCount="indefinite"/></circle>
+<circle cx="197" cy="222" r="2.7" fill="#f9a8d4" opacity="0.7" filter="url(#glow)"><animate attributeName="cy" values="222;90;222" dur="9.7s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.15;0.95;0.15" dur="9.7s" repeatCount="indefinite"/></circle>
+<circle cx="345" cy="107" r="4.0" fill="#67e8f9" opacity="0.7" filter="url(#glow)"><animate attributeName="cy" values="107;8;107" dur="4.9s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.15;0.95;0.15" dur="4.9s" repeatCount="indefinite"/></circle>
+<circle cx="319" cy="262" r="3.1" fill="#c4b5fd" opacity="0.7" filter="url(#glow)"><animate attributeName="cy" values="262;152;262" dur="4.9s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.15;0.95;0.15" dur="4.9s" repeatCount="indefinite"/></circle>
+<circle cx="288" cy="30" r="1.5" fill="#f9a8d4" opacity="0.7" filter="url(#glow)"><animate attributeName="cy" values="30;-77;30" dur="7.9s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.15;0.95;0.15" dur="7.9s" repeatCount="indefinite"/></circle>
+<circle cx="305" cy="242" r="4.0" fill="#67e8f9" opacity="0.7" filter="url(#glow)"><animate attributeName="cy" values="242;175;242" dur="9.0s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.15;0.95;0.15" dur="9.0s" repeatCount="indefinite"/></circle>
+<circle cx="77" cy="148" r="2.0" fill="#f9a8d4" opacity="0.7" filter="url(#glow)"><animate attributeName="cy" values="148;33;148" dur="5.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.15;0.95;0.15" dur="5.4s" repeatCount="indefinite"/></circle>
+<circle cx="687" cy="152" r="2.9" fill="#67e8f9" opacity="0.7" filter="url(#glow)"><animate attributeName="cy" values="152;18;152" dur="4.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.15;0.95;0.15" dur="4.4s" repeatCount="indefinite"/></circle>
+<circle cx="744" cy="254" r="3.2" fill="#f9a8d4" opacity="0.7" filter="url(#glow)"><animate attributeName="cy" values="254;150;254" dur="6.5s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.15;0.95;0.15" dur="6.5s" repeatCount="indefinite"/></circle>
+<circle cx="287" cy="292" r="1.9" fill="#f9a8d4" opacity="0.7" filter="url(#glow)"><animate attributeName="cy" values="292;196;292" dur="4.1s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.15;0.95;0.15" dur="4.1s" repeatCount="indefinite"/></circle>
+<circle cx="395" cy="22" r="3.4" fill="#67e8f9" opacity="0.7" filter="url(#glow)"><animate attributeName="cy" values="22;-78;22" dur="5.0s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.15;0.95;0.15" dur="5.0s" repeatCount="indefinite"/></circle>
+<circle cx="266" cy="304" r="1.7" fill="#f9a8d4" opacity="0.7" filter="url(#glow)"><animate attributeName="cy" values="304;193;304" dur="7.1s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.15;0.95;0.15" dur="7.1s" repeatCount="indefinite"/></circle>
+<circle cx="1008" cy="74" r="3.7" fill="#67e8f9" opacity="0.7" filter="url(#glow)"><animate attributeName="cy" values="74;-1;74" dur="5.5s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.15;0.95;0.15" dur="5.5s" repeatCount="indefinite"/></circle>
+<circle cx="106" cy="70" r="2.8" fill="#f9a8d4" opacity="0.7" filter="url(#glow)"><animate attributeName="cy" values="70;22;70" dur="4.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.15;0.95;0.15" dur="4.2s" repeatCount="indefinite"/></circle>
+<circle cx="927" cy="186" r="3.0" fill="#f9a8d4" opacity="0.7" filter="url(#glow)"><animate attributeName="cy" values="186;121;186" dur="7.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.15;0.95;0.15" dur="7.6s" repeatCount="indefinite"/></circle>
+<circle cx="587" cy="251" r="2.8" fill="#c4b5fd" opacity="0.7" filter="url(#glow)"><animate attributeName="cy" values="251;180;251" dur="7.0s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.15;0.95;0.15" dur="7.0s" repeatCount="indefinite"/></circle>
+<circle cx="1091" cy="152" r="3.8" fill="#67e8f9" opacity="0.7" filter="url(#glow)"><animate attributeName="cy" values="152;95;152" dur="9.0s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.15;0.95;0.15" dur="9.0s" repeatCount="indefinite"/></circle>
+<circle cx="873" cy="82" r="2.5" fill="#c4b5fd" opacity="0.7" filter="url(#glow)"><animate attributeName="cy" values="82;12;82" dur="4.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.15;0.95;0.15" dur="4.4s" repeatCount="indefinite"/></circle>
+<circle cx="897" cy="57" r="2.0" fill="#c4b5fd" opacity="0.7" filter="url(#glow)"><animate attributeName="cy" values="57;-82;57" dur="8.7s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.15;0.95;0.15" dur="8.7s" repeatCount="indefinite"/></circle>
+
+<rect x="28" y="24" width="1144" height="292" rx="18" fill="#0a0f24" fill-opacity="0.88" stroke="url(#ring)" stroke-width="2">
+<animate attributeName="stroke-opacity" values="0.5;1;0.5" dur="4s" repeatCount="indefinite"/></rect>
+<rect x="28" y="24" width="1144" height="46" rx="18" fill="#131a3a"/>
+<circle cx="62" cy="47" r="9" fill="#ff5f57"><animate attributeName="opacity" values="1;0.45;1" dur="2.4s" repeatCount="indefinite"/></circle>
+<circle cx="92" cy="47" r="9" fill="#febc2e"><animate attributeName="opacity" values="1;0.45;1" dur="2.4s" begin="0.4s" repeatCount="indefinite"/></circle>
+<circle cx="122" cy="47" r="9" fill="#28c840"><animate attributeName="opacity" values="1;0.45;1" dur="2.4s" begin="0.8s" repeatCount="indefinite"/></circle>
+<text x="600" y="55" text-anchor="middle" font-family="Consolas,Menlo,monospace" font-size="19" font-weight="700" fill="#c4b5fd">your-nila — live · pro-max by JABED</text>
+<g>
+<animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;0.92;0.97;0.99;1" dur="13.0s" repeatCount="indefinite"/>
+<text x="60" y="104" clip-path="url(#t0)" font-family="Consolas,Menlo,monospace" font-size="21" fill="#67e8f9">$ .provaotest avatar anger Ohho</text>
+<text x="60" y="140" clip-path="url(#t1)" font-family="Consolas,Menlo,monospace" font-size="21" fill="#f9a8d4">  Nila → Ohho  🎭 avatar effect sent</text>
+<text x="60" y="176" clip-path="url(#t2)" font-family="Consolas,Menlo,monospace" font-size="21" fill="#67e8f9">$ .provaotest music</text>
+<text x="60" y="212" clip-path="url(#t3)" font-family="Consolas,Menlo,monospace" font-size="21" fill="#f9a8d4">  Nila → SUZUME 🎵 music sticker sent</text>
+<text x="60" y="248" clip-path="url(#t4)" font-family="Consolas,Menlo,monospace" font-size="21" fill="#67e8f9">$ .provaotest health</text>
+<text x="60" y="284" clip-path="url(#t5)" font-family="Consolas,Menlo,monospace" font-size="21" fill="#86efac">  loggedIn: true · mqttConnected: true · OK ✓</text>
+
+</g>
+<text x="60" y="322" font-family="Consolas,Menlo,monospace" font-size="21" fill="#67e8f9">$</text>
+<rect x="84" y="304" width="12" height="22" fill="#67e8f9" filter="url(#glow)">
+<animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/></rect>
+</g>
+</svg>

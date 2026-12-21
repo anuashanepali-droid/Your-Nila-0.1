@@ -43,6 +43,8 @@
 
 ## ⌨️ Commands
 
+<img src="assets/terminal.svg" alt="Your Nila live terminal — avatar effect, music sticker, health OK" width="100%"/>
+
 ```console
 $ .help
   → full command list
@@ -125,15 +127,22 @@ npm install pro-vao
 
 <img src="assets/divider.svg" alt="" width="100%"/>
 
-## 👑 Author
+## 👑 About the Author — JABED
+
+<img src="assets/about.svg" alt="JABED — Creator of pro-vao · Author of pro-max · Builder of Your Nila" width="100%"/>
+
+**JABED** is a Messenger bot developer and the author & owner of this project. He is the **creator of [pro-vao](https://www.npmjs.com/package/pro-vao)** — his own Messenger FCA library published on npm with 130+ API modules — and the **author of pro-max**, this official fork, and of **Your Nila**, the bot that runs on it.
+
+JABED builds Messenger automation end to end: real **avatar text effects**, **music stickers**, message effects, human-like sending, session recovery that keeps the bot online, and 239+ commands for media, games, economy, and group management. Everything in this fork — the engine, the effects, the design — is engineered and maintained by JABED himself.
+
+| | |
+|---|---|
+| 👑 **Author & Owner** | **JABED** |
+| 🤖 **Bot** | Your Nila — pro-max official fork |
+| 🔌 **Library** | pro-vao FCA by JABED — [npm](https://www.npmjs.com/package/pro-vao) |
+| 🐙 **GitHub** | [anuashanepali-droid](https://github.com/anuashanepali-droid) |
 
 <div align="center">
-
-### JABED
-
-**Author & Owner — Your Nila · pro-max · pro-vao**
-
-[GitHub — anuashanepali-droid](https://github.com/anuashanepali-droid) · [npm — pro-vao](https://www.npmjs.com/package/pro-vao)
 
 *Crafted with care by **JABED** — for the Messenger bot community.*
 
