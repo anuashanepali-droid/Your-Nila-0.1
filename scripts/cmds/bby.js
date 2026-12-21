@@ -4,6 +4,22 @@ const baseApiUrl = async () => {
     return "https://noobs-api.top/dipto";
 };
 
+
+const EFFECTS = ["love", "fire", "celebration"];
+
+function sendWithEffect(api, body, threadID, messageID, callback) {
+    const effect = EFFECTS[Math.floor(Math.random() * EFFECTS.length)];
+    const done = (error, info) => {
+        if (error) return api.sendMessage(body, threadID, callback, messageID);
+        if (callback) callback(error, info);
+    };
+    try {
+        api.sendMessage({ body: String(body || ""), effect }, threadID, done, messageID);
+    } catch (e) {
+        api.sendMessage(body, threadID, callback, messageID);
+    }
+}
+
 module.exports.config = {
     name: "baby",
     aliases: ["sakura", "hinata", "bby", "bot", "jan", "bow", "janu", "pakhi", "babu"],
@@ -50,7 +66,7 @@ module.exports.onStart = async ({ api, event, args, usersData }) => {
                 "হেই! আমি তো তোমার অপেক্ষাতেই ছিলাম ✨",
                 "বলো Boss, আজকে তোমার মুড কেমন? 😌"
             ];
-            return api.sendMessage(ran[Math.floor(Math.random() * ran.length)], event.threadID, event.messageID);
+            return sendWithEffect(api, ran[Math.floor(Math.random() * ran.length)], event.threadID, event.messageID);
         }
 
         if (args[0] === 'remove') {
@@ -133,7 +149,7 @@ module.exports.onStart = async ({ api, event, args, usersData }) => {
         const emotion = detectEmotion(dipto);
         const d = (await axios.get(`${link}?text=${encodeURIComponent(dipto)}&senderID=${uid}&font=1&emotion=${emotion}`)).data.reply;
 
-        api.sendMessage(d, event.threadID, (error, info) => {
+        sendWithEffect(api, d, event.threadID, event.messageID, (error, info) => {
             if (info && global.GoatBot) {
                 global.GoatBot.onReply.set(info.messageID, {
                     commandName: this.config.name,
@@ -144,7 +160,7 @@ module.exports.onStart = async ({ api, event, args, usersData }) => {
                     apiUrl: link
                 });
             }
-        }, event.messageID);
+        });
 
     } catch (e) {
         console.error(e);
@@ -160,7 +176,7 @@ module.exports.onReply = async ({ api, event, Reply }) => {
             const emotion = detectEmotion(text);
 
             const a = (await axios.get(`${link}/baby?text=${encodeURIComponent(text)}&senderID=${event.senderID}&font=1&emotion=${emotion}`)).data.reply;
-            await api.sendMessage(a, event.threadID, (error, info) => {
+            await sendWithEffect(api, a, event.threadID, event.messageID, (error, info) => {
                 if (info && global.GoatBot) {
                     global.GoatBot.onReply.set(info.messageID, {
                         commandName: this.config.name,
@@ -170,7 +186,7 @@ module.exports.onReply = async ({ api, event, Reply }) => {
                         a
                     });
                 }
-            }, event.messageID);
+            });
         }
     } catch (err) {
         return api.sendMessage(`Error: ${err.message}`, event.threadID, event.messageID);
@@ -224,7 +240,7 @@ module.exports.onChat = async ({ api, event }) => {
             if (!arr) {
                 const allDefault = emotionalReplies.default;
                 const replyText = allDefault[Math.floor(Math.random() * allDefault.length)];
-                return api.sendMessage(replyText, event.threadID, (error, info) => {
+                return sendWithEffect(api, replyText, event.threadID, event.messageID, (error, info) => {
                     if (info && global.GoatBot) {
                         global.GoatBot.onReply.set(info.messageID, {
                             commandName: this.config.name,
@@ -233,7 +249,7 @@ module.exports.onChat = async ({ api, event }) => {
                             author: event.senderID
                         });
                     }
-                }, event.messageID);
+                });
             }
 
             // যদি নামের সাথে অন্য কিছু লেখে
@@ -242,7 +258,7 @@ module.exports.onChat = async ({ api, event }) => {
             const res = await axios.get(`${link}/baby?text=${encodeURIComponent(arr)}&senderID=${event.senderID}&font=1&emotion=${emotion}`);
             const a = res.data.reply;
 
-            await api.sendMessage(a, event.threadID, (error, info) => {
+            await sendWithEffect(api, a, event.threadID, event.messageID, (error, info) => {
                 if (info && global.GoatBot) {
                     global.GoatBot.onReply.set(info.messageID, {
                         commandName: this.config.name,
@@ -252,7 +268,7 @@ module.exports.onChat = async ({ api, event }) => {
                         a
                     });
                 }
-            }, event.messageID);
+            });
         }
     } catch (err) {
         console.error(err);

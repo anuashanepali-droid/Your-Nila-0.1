@@ -38,16 +38,16 @@ module.exports = {
 		const effectNames = known.map(e => e.name);
 
 		if (!args[0] || args[0] == "list")
-			return message.reply(getLang("list", known.map(e => e.name + (e.verified ? "" : " *")).join(", ")));
+			return message.reply({ body: getLang("list", known.map(e => e.name + (e.verified ? "" : " *")).join(", ")), noEffect: true });
 
 		const effect = args[0].toLowerCase();
 		if (!effectNames.includes(effect))
-			return message.reply(getLang("unknownEffect", effect));
+			return message.reply({ body: getLang("unknownEffect", effect), noEffect: true });
 
 		const isAvatar = effect.startsWith("avatar_");
 		const body = args.slice(1).join(" ");
 		if (!body && !isAvatar)
-			return message.reply(getLang("missingText"));
+			return message.reply({ body: getLang("missingText"), noEffect: true });
 
 		api.setMessageReaction("⏳", event.messageID, () => { }, true);
 		try {
@@ -58,7 +58,7 @@ module.exports = {
 		}
 		catch (err) {
 			api.setMessageReaction("❌", event.messageID, () => { }, true);
-			return message.reply(getLang("error", err.message || JSON.stringify(err)));
+			return message.reply({ body: getLang("error", err.message || JSON.stringify(err)), noEffect: true });
 		}
 	}
 };

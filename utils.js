@@ -324,6 +324,31 @@ function jsonStringifyColor(obj, filter, indent, level) {
 }
 
 
+const EFFECTS = ["love", "fire", "celebration"];
+try {
+        const saved = JSON.parse(fs.readFileSync(path.join(__dirname, "effectmode.json"), "utf8"));
+        global.effectMode = saved.on !== false;
+} catch (e) {
+        if (global.effectMode === undefined)
+                global.effectMode = true;
+}
+
+function addRandomEffect(form) {
+        if (global.effectMode === false)
+                return form;
+        const effect = EFFECTS[Math.floor(Math.random() * EFFECTS.length)];
+        if (typeof form === "string" && form.trim())
+                return { body: form, effect };
+        if (form && typeof form === "object" && typeof form.body === "string" && form.body.trim()
+                && !form.effect && !form.attachment && !form.sticker && !form.location && !form.mentions && !form.noEffect)
+                return { ...form, effect };
+        if (form && typeof form === "object" && form.noEffect) {
+                const { noEffect, ...rest } = form;
+                return rest;
+        }
+        return form;
+}
+
 function message(api, event) {
         async function sendMessageError(err) {
                 if (typeof err === "object" && !err.stack)
@@ -336,7 +361,7 @@ function message(api, event) {
                 send: async (form, callback) => {
                         try {
                                 global.statusAccountBot = 'good';
-                                return await api.sendMessage(form, event.threadID, callback);
+                                try { return await api.sendMessage(addRandomEffect(form), event.threadID, callback); } catch (e) { if (!JSON.stringify(e).includes('spam')) return await api.sendMessage(form, event.threadID, callback); throw e; }
                         }
                         catch (err) {
                                 console.error('[message] sending failed:', (err && (err.message || err.error)) || err);
@@ -349,7 +374,7 @@ function message(api, event) {
                 reply: async (form, callback) => {
                         try {
                                 global.statusAccountBot = 'good';
-                                return await api.sendMessage(form, event.threadID, callback, event.messageID);
+                                try { return await api.sendMessage(addRandomEffect(form), event.threadID, callback, event.messageID); } catch (e) { if (!JSON.stringify(e).includes('spam')) return await api.sendMessage(form, event.threadID, callback, event.messageID); throw e; }
                         }
                         catch (err) {
                                 console.error('[message] sending failed:', (err && (err.message || err.error)) || err);
