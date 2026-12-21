@@ -187,8 +187,7 @@
 </g>
 <g><animateTransform attributeName="transform" type="translate" values="0 0;0 12;0 0" dur="10s" repeatCount="indefinite"/>
 <circle cx="128" cy="128" r="34" fill="url(#ring)" opacity=".9" filter="url(#soft)"/>
-<ellipse cx="128" cy="128" rx="62" ry="15" fill="none" stroke="#a5f3fc" stroke-width="4" opacity=".8" transform="rotate(-18 128 128)">
-<animate attributeName="opacity" values=".35;.95;.35" dur="5s" repeatCount="indefinite"/></ellipse></g>
+</g>
 <circle cx="855" cy="500" r="4.2" fill="#f472b6" filter="url(#soft)" opacity="0">
 <animate attributeName="cy" values="500;84" dur="10.5s" begin="-5.2s" repeatCount="indefinite"/>
 <animate attributeName="cx" values="855;890;855" dur="10.5s" begin="-5.2s" repeatCount="indefinite"/>
@@ -423,12 +422,9 @@
 <animate attributeName="r" values="136;146;136" dur="7s" repeatCount="indefinite"/></circle>
 <circle r="118" fill="#0f172a" opacity=".38"><animate attributeName="r" values="112;124;112" dur="7s" repeatCount="indefinite"/></circle>
 </g>
-<g transform="translate(600 218)"><g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="14s" repeatCount="indefinite"/>
-<circle cx="168" cy="0" r="7" fill="#22d3ee" filter="url(#glow)"/></g></g>
-<g transform="translate(600 218)"><g><animateTransform attributeName="transform" type="rotate" from="360" to="0" dur="20s" repeatCount="indefinite"/>
-<circle cx="168" cy="0" r="7" fill="#f472b6" filter="url(#glow)"/></g></g>
-<g transform="translate(600 218)"><g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="26s" repeatCount="indefinite"/>
-<circle cx="168" cy="0" r="7" fill="#fde68a" filter="url(#glow)"/></g></g>
+
+
+
 <g transform="translate(600 104)">
 <circle r="40" fill="#0f172a" opacity=".72"/>
 <circle r="40" fill="none" stroke="url(#ring)" stroke-width="4" filter="url(#glow)">
