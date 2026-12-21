@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="assets/hero.svg" alt="Your Nila — pro-max by JABED · Official Fork · Author: JABED" width="100%"/>
+<img src="assets/hero.svg" alt="Your Nila — Official Repository by JABED · Author: JABED" width="100%"/>
 
 # 🤖 Your Nila
 
-### pro-max by JABED · Official Fork
+### Official Repository · by JABED
 
 **Author: JABED** — owner & maintainer
 
@@ -16,13 +16,17 @@
 
 ## ⚡ Overview
 
-**Your Nila** is the Messenger chat bot in **pro-max by JABED**, the **official fork** by **JABED**, powered by **[pro-vao](https://www.npmjs.com/package/pro-vao)** — the Messenger FCA library designed, built, and maintained by **JABED**.
+**Your Nila** is the Messenger chat bot and this is its **official repository** by **JABED** — bot and repository share one name: **Your Nila**, powered by **[pro-vao](https://www.npmjs.com/package/pro-vao)** — the Messenger FCA library designed, built, and maintained by **JABED**.
 
 | | |
 |---|---|
 | 🤖 **Bot** | Your Nila — Messenger chat bot, prefix `.`, Node.js 20.x |
 | 🧩 **Commands** | 239+ — media, games, economy, group tools, AI utilities |
 | 🔌 **Engine** | pro-vao FCA by JABED — 130+ API modules, published on npm |
+
+<img src="assets/galaxy.svg" alt="Your Nila galaxy — Commands, Avatar, Music, pro-vao orbiting by JABED" width="100%"/>
+
+<img src="assets/stats.svg" alt="239+ Commands · 130+ FCA Modules · 24/7 Session Recovery · 1 Author JABED" width="100%"/>
 
 <img src="assets/divider.svg" alt="" width="100%"/>
 
@@ -67,8 +71,8 @@ $ .provaotest health
 ## 📦 Install
 
 ```bash
-git clone https://github.com/anuashanepali-droid/pro-max-.git
-cd pro-max-
+git clone https://github.com/anuashanepali-droid/Your-Nila.git
+cd Your-Nila
 npm install
 npm start
 ```
@@ -129,16 +133,16 @@ npm install pro-vao
 
 ## 👑 About the Author — JABED
 
-<img src="assets/about.svg" alt="JABED — Creator of pro-vao · Author of pro-max · Builder of Your Nila" width="100%"/>
+<img src="assets/about.svg" alt="JABED — Creator of pro-vao · Author of Your Nila" width="100%"/>
 
-**JABED** is a Messenger bot developer and the author & owner of this project. He is the **creator of [pro-vao](https://www.npmjs.com/package/pro-vao)** — his own Messenger FCA library published on npm with 130+ API modules — and the **author of pro-max**, this official fork, and of **Your Nila**, the bot that runs on it.
+**JABED** is a Messenger bot developer and the author & owner of this project. He is the **creator of [pro-vao](https://www.npmjs.com/package/pro-vao)** — his own Messenger FCA library published on npm with 130+ API modules — and the **author of Your Nila** — both the bot and this official repository.
 
-JABED builds Messenger automation end to end: real **avatar text effects**, **music stickers**, message effects, human-like sending, session recovery that keeps the bot online, and 239+ commands for media, games, economy, and group management. Everything in this fork — the engine, the effects, the design — is engineered and maintained by JABED himself.
+JABED builds Messenger automation end to end: real **avatar text effects**, **music stickers**, message effects, human-like sending, session recovery that keeps the bot online, and 239+ commands for media, games, economy, and group management. Everything in Your Nila — the engine, the effects, the design — is engineered and maintained by JABED himself.
 
 | | |
 |---|---|
 | 👑 **Author & Owner** | **JABED** |
-| 🤖 **Bot** | Your Nila — pro-max official fork |
+| 🤖 **Bot & Repository** | Your Nila — official repository by JABED |
 | 🔌 **Library** | pro-vao FCA by JABED — [npm](https://www.npmjs.com/package/pro-vao) |
 | 🐙 **GitHub** | [anuashanepali-droid](https://github.com/anuashanepali-droid) |
 
@@ -152,7 +156,7 @@ JABED builds Messenger automation end to end: real **avatar text effects**, **mu
 
 ## 🚫 Anti-Copy
 
-> **All Rights Reserved © 2026 JABED** — copying, redistributing, or reusing this fork's code, branding, or assets without written permission from **JABED** is prohibited.
+> **All Rights Reserved © 2026 JABED** — copying, redistributing, or reusing Your Nila's code, branding, or assets without written permission from **JABED** is prohibited.
 
 Proprietary — **All Rights Reserved © 2026 JABED**. See [LICENSE](LICENSE) for details.
 

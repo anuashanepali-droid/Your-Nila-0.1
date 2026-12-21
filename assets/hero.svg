@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" role="img" aria-label="Your Nila - pro-max by JABED">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" role="img" aria-label="Your Nila - Official Repository by JABED">
 <defs>
 <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
 <stop offset="0" stop-color="#0b0620"><animate attributeName="stop-color" values="#0b0620;#1e1b4b;#0c2a4d;#0b0620" dur="14s" repeatCount="indefinite"/></stop>
@@ -75,7 +75,7 @@
 <text y="20" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="56" font-weight="900" fill="url(#title)">N</text>
 </g>
 <text x="600" y="252" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="92" font-weight="900" letter-spacing="2" fill="url(#title)" filter="url(#glow)">Your Nila</text>
-<text x="600" y="302" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="700" fill="#e9d5ff">pro-max by JABED · Official Fork</text>
+<text x="600" y="302" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="700" fill="#e9d5ff">Official Repository · by JABED</text>
 <g transform="translate(600 342)">
 <rect x="-150" y="-24" width="300" height="44" rx="22" fill="#ffffff" opacity="0.14" stroke="#a5f3fc" stroke-opacity="0.6"/>
 <text y="6" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="700" fill="#ffffff">★ Author: JABED ★</text>

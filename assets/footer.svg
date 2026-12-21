@@ -71,5 +71,5 @@
 <path d="M0 128 Q 150 100 300 128 T 600 128 T 900 128 T 1200 128 V180 H0 Z" fill="#22d3ee" opacity="0.3"><animateTransform attributeName="transform" type="translate" values="0 0;-55 6;0 0" dur="7s" repeatCount="indefinite"/></path>
 <path d="M0 148 Q 150 124 300 148 T 600 148 T 900 148 T 1200 148 V180 H0 Z" fill="#f472b6" opacity="0.38"><animateTransform attributeName="transform" type="translate" values="0 0;55 -5;0 0" dur="8s" repeatCount="indefinite"/></path>
 <text x="600" y="82" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="44" font-weight="900" fill="#ffffff" filter="url(#glow)">Crafted by JABED</text>
-<text x="600" y="118" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="21" fill="#e9d5ff">Your Nila · pro-max · pro-vao — made with care for the Messenger bot community</text>
+<text x="600" y="118" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="21" fill="#e9d5ff">Your Nila · pro-vao — made with care for the Messenger bot community</text>
 </g></svg>

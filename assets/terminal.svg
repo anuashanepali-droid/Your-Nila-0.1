@@ -46,7 +46,7 @@
 <circle cx="62" cy="47" r="9" fill="#ff5f57"><animate attributeName="opacity" values="1;0.45;1" dur="2.4s" repeatCount="indefinite"/></circle>
 <circle cx="92" cy="47" r="9" fill="#febc2e"><animate attributeName="opacity" values="1;0.45;1" dur="2.4s" begin="0.4s" repeatCount="indefinite"/></circle>
 <circle cx="122" cy="47" r="9" fill="#28c840"><animate attributeName="opacity" values="1;0.45;1" dur="2.4s" begin="0.8s" repeatCount="indefinite"/></circle>
-<text x="600" y="55" text-anchor="middle" font-family="Consolas,Menlo,monospace" font-size="19" font-weight="700" fill="#c4b5fd">your-nila — live · pro-max by JABED</text>
+<text x="600" y="55" text-anchor="middle" font-family="Consolas,Menlo,monospace" font-size="19" font-weight="700" fill="#c4b5fd">Your Nila — live · by JABED</text>
 <g>
 <animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;0.92;0.97;0.99;1" dur="13.0s" repeatCount="indefinite"/>
 <text x="60" y="104" clip-path="url(#t0)" font-family="Consolas,Menlo,monospace" font-size="21" fill="#67e8f9">$ .provaotest avatar anger Ohho</text>

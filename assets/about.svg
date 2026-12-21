@@ -92,7 +92,7 @@
 <text x="598" y="102" font-family="Segoe UI,Arial,sans-serif" font-size="24" font-weight="700" letter-spacing="6" fill="#67e8f9">ABOUT THE AUTHOR</text>
 <text x="594" y="190" font-family="Segoe UI,Arial,sans-serif" font-size="104" font-weight="900" letter-spacing="4" fill="url(#name)" filter="url(#glow)">JABED</text>
 <rect x="600" y="212" width="0" height="5" rx="2.5" fill="url(#bar)"><animate attributeName="width" values="0;460;460;0" keyTimes="0;0.3;0.85;1" dur="9s" repeatCount="indefinite"/></rect>
-<text x="600" y="252" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" fill="#ffffff">Creator of pro-vao · Author of pro-max</text>
+<text x="600" y="252" font-family="Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" fill="#ffffff">Creator of pro-vao · Author of Your Nila</text>
 <text x="600" y="284" font-family="Segoe UI,Arial,sans-serif" font-size="21" fill="#cbd5e1">Builder of Your Nila — Messenger automation,</text>
 <text x="600" y="310" font-family="Segoe UI,Arial,sans-serif" font-size="21" fill="#cbd5e1">avatar effects &amp; music stickers.</text>
 <text x="600" y="318" font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="600" fill="#cbd5e1">Messenger Automation</text>
