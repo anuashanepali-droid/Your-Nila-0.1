@@ -17,7 +17,7 @@ module.exports = {
 		role: 0,
 		description: { en: "Live test pro-vao avatar effect and music sticker (admin only)" },
 		category: "owner",
-		guide: { en: "   {pn} avatar love|anger|laugh|cry <message>\n   {pn} music\n   {pn} effect love|gift_wrap|celebration|fire <message>\n   {pn} health\n   {pn} update\n   {pn} search <song>\n   {pn} pending" }
+		guide: { en: "   {pn} avatar love|anger|laugh|cry <message>\n   {pn} music\n   {pn} effect love|gift_wrap|celebration|fire <message>\n   {pn} health\n   {pn} last\n   {pn} update\n   {pn} search <song>\n   {pn} pending" }
 	},
 
 	onStart: async function ({ api, args, event, message }) {
@@ -80,6 +80,36 @@ module.exports = {
 			}
 		}
 
+		if (mode === "last") {
+			if (typeof api.getThreadHistory !== "function")
+				return message.reply("❌ getThreadHistory পাওয়া যাচ্ছে না।");
+			try {
+				const history = await api.getThreadHistory(event.threadID, 10, null);
+				const botID = typeof api.getCurrentUserID === "function" ? String(api.getCurrentUserID()) : null;
+				const list = Array.isArray(history) ? history : [];
+				const mine = list.filter(m => botID && String(m.senderID) === botID && m.type === "message" && !String(m.body || "").startsWith("🧪") && !String(m.body || "").startsWith("🔎"));
+				const last = mine[mine.length - 1] || list[list.length - 1] || null;
+				if (!last)
+					return message.reply("❌ history-তে কোনো মেসেজ পাওয়া যায়নি।");
+				const raw = JSON.stringify(last);
+				const markers = ["avatar", "power_up", "style", "effect", "music", "xma", "extensible"]
+					.filter(k => raw.toLowerCase().includes(k));
+				const summary = {
+					body: last.body,
+					snippet: last.snippet,
+					senderID: last.senderID,
+					messageID: last.messageID,
+					timestamp: last.timestamp,
+					attachments: last.attachments,
+					keys: Object.keys(last),
+					markers
+				};
+				return message.reply("🔎 বটের শেষ মেসেজ (history থেকে):\n" + JSON.stringify(summary, null, 2).slice(0, 1800));
+			} catch (err) {
+				return message.reply("❌ ভুল: " + (err.message || JSON.stringify(err)));
+			}
+		}
+
 		if (mode === "update") {
 			if (typeof api.checkUpdate !== "function")
 				return message.reply("❌ checkUpdate পাওয়া যাচ্ছে না।");
@@ -116,6 +146,6 @@ module.exports = {
 			}
 		}
 
-		return message.reply("ব্যবহার:\n.provaotest avatar anger Ohho\n.provaotest music\n.provaotest effect celebration Hello\n.provaotest health\n.provaotest update\n.provaotest search love story\n.provaotest pending");
+		return message.reply("ব্যবহার:\n.provaotest avatar anger Ohho\n.provaotest music\n.provaotest effect celebration Hello\n.provaotest health\n.provaotest last\n.provaotest update\n.provaotest search love story\n.provaotest pending");
 	}
 };
