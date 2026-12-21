@@ -1,4 +1,5 @@
-const { sendWithBanner } = require("./assets/gameBanner");
+const { sendWithBanner, base, panel, roundRect } = require("./assets/gameBanner");
+const { sendWithGif } = require("./assets/gifMaker");
 const MIN_BET = 100;
 const MAX_BET = 10000000;
 const ROWS = 8;
@@ -100,6 +101,73 @@ function drawPlinko(bet, risk, path, slot, multi, payout) {
 	};
 }
 
+function drawPlinkoGif(bet, risk, path, slot, multi, payout) {
+	return (ctx, t) => {
+		base(ctx, "PLINKO", `Bet: ${fmt(bet)} coin  \u2022  ${risk.toUpperCase()} RISK`);
+		panel(ctx, 190, 150, 620, 330);
+		const cx = 500;
+		const px = (row, j) => cx + (j - (row + 1) / 2) * 52;
+		const py = row => 205 + row * 30;
+		for (let row = 0; row < ROWS; row++) {
+			for (let j = 0; j < row + 2; j++) {
+				ctx.fillStyle = "rgba(255,255,255,0.92)";
+				ctx.beginPath();
+				ctx.arc(px(row, j), py(row), 6, 0, Math.PI * 2);
+				ctx.fill();
+			}
+		}
+		TABLES[risk].forEach((m, j) => {
+			const sx = cx - 234 + j * 52;
+			const hot = t > 0.95 && j === slot;
+			ctx.fillStyle = hot ? "#f59e0b" : "rgba(219,39,119,0.75)";
+			roundRect(ctx, sx, 432, 48, 40, 8);
+			ctx.fill();
+			if (hot) {
+				ctx.strokeStyle = "#ffffff";
+				ctx.lineWidth = 3;
+				ctx.stroke();
+			}
+			ctx.textAlign = "center";
+			ctx.fillStyle = "#ffffff";
+			ctx.font = "bold 17px BanglaFont, Sans";
+			ctx.fillText(`${m}x`, sx + 24, 458);
+		});
+		const points = [[cx, 172]];
+		for (let row = 0; row < ROWS; row++) points.push([px(row, path[row]), py(row)]);
+		points.push([cx - 210 + slot * 52, 424]);
+		const total = points.length - 1;
+		const pos = Math.min(total - 0.001, t * total);
+		const seg = Math.floor(pos);
+		const frac = pos - seg;
+		const bx = points[seg][0] + (points[seg + 1][0] - points[seg][0]) * frac;
+		const by = points[seg][1] + (points[seg + 1][1] - points[seg][1]) * frac - Math.sin(frac * Math.PI) * 8;
+		ctx.strokeStyle = "rgba(244,114,182,0.55)";
+		ctx.lineWidth = 4;
+		ctx.lineJoin = "round";
+		ctx.beginPath();
+		ctx.moveTo(points[0][0], points[0][1]);
+		for (let i = 1; i <= seg; i++) ctx.lineTo(points[i][0], points[i][1]);
+		ctx.lineTo(bx, by);
+		ctx.stroke();
+		ctx.save();
+		ctx.shadowColor = "rgba(239,68,68,0.95)";
+		ctx.shadowBlur = 20;
+		ctx.fillStyle = "#ef4444";
+		ctx.beginPath();
+		ctx.arc(bx, by, 15, 0, Math.PI * 2);
+		ctx.fill();
+		ctx.restore();
+		ctx.fillStyle = "rgba(255,255,255,0.9)";
+		ctx.beginPath();
+		ctx.arc(bx - 5, by - 5, 5, 0, Math.PI * 2);
+		ctx.fill();
+		ctx.textAlign = "center";
+		ctx.fillStyle = "#ffffff";
+		ctx.font = "bold 34px BanglaFont, Sans";
+		ctx.fillText(t > 0.95 ? `${multi}x slot  \u2022  Payout: ${fmt(payout)} coin` : "Ball dropping...", 500, 528);
+	};
+}
+
 module.exports = {
 	config: {
 		name: "plinko",
@@ -143,7 +211,7 @@ module.exports = {
 			const result = payout > bet ? `🎉 জিতলে! পেলে ${fmt(payout)} coin (লাভ ${fmt(payout - bet)})`
 				: payout === bet ? "🤝 বাজি ফেরত পেলে।"
 				: `😢 পেলে মাত্র ${fmt(payout)} coin (ক্ষতি ${fmt(bet - payout)})`;
-			return sendWithBanner(message, frame("🎯 PLINKO", [
+			return sendWithGif(message, frame("🎯 PLINKO", [
 				`🎰 বাজি: ${fmt(bet)} coin · ঝুঁকি: ${risk.toUpperCase()}`,
 				...board,
 				slots,
@@ -151,7 +219,7 @@ module.exports = {
 				`🎯 বল পড়লো ${multi}x স্লটে!`,
 				result,
 				`💰 ব্যালেন্স: ${fmt(balance)} coin`
-			]), "plinko", drawPlinko(bet, risk, path, slot, multi, payout), null, { api, unsend: true });
+			]), "plinko", drawPlinkoGif(bet, risk, path, slot, multi, payout), 16, 110, null, { api, unsend: true });
 		} catch (e) {
 			return message.reply("❌ কিছু একটা ভুল হলো, আবার চেষ্টা করো।");
 		}

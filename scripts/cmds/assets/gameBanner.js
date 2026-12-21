@@ -115,4 +115,4 @@ async function sendWithBanner(message, body, name, draw, callback, options) {
 	}
 }
 
-module.exports = { sendWithBanner };
+module.exports = { sendWithBanner, base, panel, roundRect, W, H };

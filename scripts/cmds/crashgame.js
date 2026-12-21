@@ -1,4 +1,5 @@
-const { sendWithBanner } = require("./assets/gameBanner");
+const { sendWithBanner, base, panel, roundRect } = require("./assets/gameBanner");
+const { sendWithGif } = require("./assets/gifMaker");
 const MIN_BET = 100;
 const MAX_BET = 10000000;
 const GROWTH_PER_SEC = 0.35;
@@ -152,6 +153,106 @@ function drawCrash(bet, multi, state, extra) {
 	};
 }
 
+function drawCrashGif(bet, multi, state, extra) {
+	return (ctx, t) => {
+		const color = state === "crash" ? "#f87171" : state === "cashout" ? "#4ade80" : "#22d3ee";
+		const target = state === "start" ? 3 : Math.max(multi, 1.01);
+		const cur = Math.exp(Math.log(target) * t);
+		base(ctx, "CRASH", state === "crash" ? "CRASHED!" : state === "cashout" ? "CASHOUT!" : "Multiplier rising... reply cashout");
+		panel(ctx, 90, 160, 820, 300);
+		const gx = 150, gy = 190, gw = 700, gh = 230;
+		ctx.strokeStyle = "rgba(255,255,255,0.16)";
+		ctx.lineWidth = 1;
+		for (let g = 0; g <= 3; g++) {
+			ctx.beginPath();
+			ctx.moveTo(gx, gy + (gh / 3) * g);
+			ctx.lineTo(gx + gw, gy + (gh / 3) * g);
+			ctx.stroke();
+		}
+		const pts = [];
+		const steps = Math.max(2, Math.floor(40 * t));
+		for (let i = 0; i <= steps; i++) {
+			const u = (i / 40) * t;
+			pts.push([gx + gw * u, gy + gh - Math.pow(u, 1.7) * gh * 0.92]);
+		}
+		ctx.beginPath();
+		pts.forEach(([px, py], j) => j ? ctx.lineTo(px, py) : ctx.moveTo(px, py));
+		ctx.strokeStyle = color;
+		ctx.lineWidth = 7;
+		ctx.lineJoin = "round";
+		ctx.shadowColor = color;
+		ctx.shadowBlur = 16;
+		ctx.stroke();
+		ctx.shadowBlur = 0;
+		const [ex, ey] = pts[pts.length - 1];
+		ctx.save();
+		ctx.translate(ex, ey);
+		if (state === "crash" && t > 0.92) {
+			for (let k = 0; k < 12; k++) {
+				ctx.rotate(Math.PI / 6);
+				ctx.fillStyle = k % 2 ? "#f97316" : "#ef4444";
+				ctx.beginPath();
+				ctx.moveTo(0, -10);
+				ctx.lineTo(13, 0);
+				ctx.lineTo(0, 58);
+				ctx.lineTo(-13, 0);
+				ctx.closePath();
+				ctx.fill();
+			}
+			ctx.fillStyle = "#fde68a";
+			ctx.beginPath();
+			ctx.arc(0, 0, 24, 0, Math.PI * 2);
+			ctx.fill();
+		} else {
+			ctx.rotate(-0.25 - t * 0.45);
+			ctx.fillStyle = "#f97316";
+			ctx.beginPath();
+			ctx.moveTo(-38, -10);
+			ctx.lineTo(-72 - Math.sin(t * 40) * 10, 0);
+			ctx.lineTo(-38, 10);
+			ctx.closePath();
+			ctx.fill();
+			ctx.fillStyle = "#db2777";
+			ctx.beginPath();
+			ctx.moveTo(-28, -15);
+			ctx.lineTo(-50, -34);
+			ctx.lineTo(-12, -17);
+			ctx.closePath();
+			ctx.moveTo(-28, 15);
+			ctx.lineTo(-50, 34);
+			ctx.lineTo(-12, 17);
+			ctx.closePath();
+			ctx.fill();
+			ctx.fillStyle = "#ffffff";
+			ctx.beginPath();
+			ctx.ellipse(0, 0, 48, 19, 0, 0, Math.PI * 2);
+			ctx.fill();
+			ctx.fillStyle = "#7c3aed";
+			ctx.beginPath();
+			ctx.moveTo(27, -14);
+			ctx.lineTo(60, 0);
+			ctx.lineTo(27, 14);
+			ctx.closePath();
+			ctx.fill();
+			ctx.fillStyle = "#22d3ee";
+			ctx.beginPath();
+			ctx.arc(6, 0, 10, 0, Math.PI * 2);
+			ctx.fill();
+		}
+		ctx.restore();
+		ctx.textAlign = "center";
+		ctx.fillStyle = color;
+		ctx.font = "bold 64px BanglaFont, Sans";
+		ctx.shadowColor = color;
+		ctx.shadowBlur = 20;
+		ctx.fillText(`${cur.toFixed(2)}x`, 500, 240);
+		ctx.shadowBlur = 0;
+		ctx.fillStyle = "#ffffff";
+		ctx.font = "bold 34px BanglaFont, Sans";
+		ctx.fillText(`Bet: ${fmt(bet)} coin  \u2022  ${extra}`, 500, 528);
+	};
+}
+
 module.exports = {
 	config: {
 		name: "crashgame",
@@ -184,20 +285,20 @@ module.exports = {
 				game.done = true;
 				sessions.delete(senderID);
 				try {
-					await sendWithBanner(message, frame("💥 CRASH!", [
+					await sendWithGif(message, frame("💥 CRASH!", [
 						`📉 ${game.crash.toFixed(2)}x এ ক্র্যাশ করেছে!`,
 						`😢 হারলে ${fmt(game.bet)} coin।`,
 						"👉 পরেরবার আরেকটু তাড়াতাড়ি cashout করো!"
-					]), "crashgame", drawCrash(game.bet, game.crash, "crash", `Lost ${fmt(game.bet)} coin`), null, { api, unsend: true });
+					]), "crashgame", drawCrashGif(game.bet, game.crash, "crash", `Lost ${fmt(game.bet)} coin`), 14, 90, null, { api, unsend: true });
 				} catch (e) {}
 			}, Math.max(300, crashInMs));
-			return sendWithBanner(message, frame("🚀 CRASH শুরু!", [
+			return sendWithGif(message, frame("🚀 CRASH শুরু!", [
 				`🎰 বাজি: ${fmt(bet)} coin`,
 				"📈 মাল্টিপ্লায়ার বাড়ছে... 1.00x ⬆️",
 				"💥 যেকোনো মুহূর্তে ক্র্যাশ হতে পারে!",
 				"👉 এই মেসেজে cashout লিখে reply দিলেই জেতা টাকা তোমার।",
 				"⏱️ যত দেরি, তত বেশি লাভ — আবার তত বেশি ঝুঁকি!"
-			]), "crashgame", drawCrash(bet, 1, "start", "Reply: cashout"), (err, info) => {
+			]), "crashgame", drawCrashGif(bet, 1, "start", "Reply: cashout"), 14, 90, (err, info) => {
 				if (err || !info) return;
 				global.GoatBot.onReply.set(info.messageID, { commandName, messageID: info.messageID, author: senderID });
 			});
@@ -218,14 +319,14 @@ module.exports = {
 			clearTimeout(game.timer);
 			sessions.delete(event.senderID);
 			if (multi >= game.crash)
-				return sendWithBanner(message, frame("💥 CRASH!", [`📉 ${game.crash.toFixed(2)}x এ ক্র্যাশ করেছে!`, `😢 একটু দেরি হয়ে গেল, হারলে ${fmt(game.bet)} coin।`]), "crashgame", drawCrash(game.bet, game.crash, "crash", `Lost ${fmt(game.bet)} coin`), null, { api, unsend: true });
+				return sendWithGif(message, frame("💥 CRASH!", [`📉 ${game.crash.toFixed(2)}x এ ক্র্যাশ করেছে!`, `😢 একটু দেরি হয়ে গেল, হারলে ${fmt(game.bet)} coin।`]), "crashgame", drawCrashGif(game.bet, game.crash, "crash", `Lost ${fmt(game.bet)} coin`), 14, 90, null, { api, unsend: true });
 			const payout = Math.floor(game.bet * multi);
 			const balance = await changeMoney(usersData, event.senderID, payout);
-			return sendWithBanner(message, frame("💸 CASHOUT সফল!", [
+			return sendWithGif(message, frame("💸 CASHOUT সফল!", [
 				`📈 মাল্টিপ্লায়ার: ${multi.toFixed(2)}x`,
 				`🎉 পেলে: ${fmt(payout)} coin (লাভ ${fmt(payout - game.bet)})`,
 				`💰 ব্যালেন্স: ${fmt(balance)} coin`
-			]), "crashgame", drawCrash(game.bet, multi, "cashout", `Won ${fmt(payout)} coin`), null, { api, unsend: true });
+			]), "crashgame", drawCrashGif(game.bet, multi, "cashout", `Won ${fmt(payout)} coin`), 14, 90, null, { api, unsend: true });
 		} catch (e) {
 			return message.reply("❌ কিছু একটা ভুল হলো, আবার চেষ্টা করো।");
 		}
