@@ -2,6 +2,8 @@
 
 <img src="assets/hero.svg" alt="Your Nila — Official Repository by JABED · Author: JABED" width="100%"/>
 
+<img src="assets/typing.svg" alt="239+ Commands · Real Avatar Effects · Music Stickers · Powered by pro-vao · Author: JABED" width="100%"/>
+
 # 🤖 Your Nila
 
 ### Official Repository · by JABED
@@ -14,7 +16,7 @@
 
 <img src="assets/divider.svg" alt="" width="100%"/>
 
-## ⚡ Overview
+<img src="assets/heading-overview.svg" alt="Overview" width="100%"/>
 
 **Your Nila** is the Messenger chat bot and this is its **official repository** by **JABED** — bot and repository share one name: **Your Nila**, powered by **[pro-vao](https://www.npmjs.com/package/pro-vao)** — the Messenger FCA library designed, built, and maintained by **JABED**.
 
@@ -30,7 +32,7 @@
 
 <img src="assets/divider.svg" alt="" width="100%"/>
 
-## 🚀 Features
+<img src="assets/heading-features.svg" alt="Features" width="100%"/>
 
 <img src="assets/features.svg" alt="Avatar Effect · Music Sticker · 239+ Commands · Session Recovery" width="100%"/>
 
@@ -131,7 +133,7 @@ npm install pro-vao
 
 <img src="assets/divider.svg" alt="" width="100%"/>
 
-## 👑 About the Author — JABED
+<img src="assets/heading-author.svg" alt="About the Author — JABED" width="100%"/>
 
 <img src="assets/about.svg" alt="JABED — Creator of pro-vao · Author of Your Nila" width="100%"/>
 
@@ -161,6 +163,8 @@ JABED builds Messenger automation end to end: real **avatar text effects**, **mu
 Proprietary — **All Rights Reserved © 2026 JABED**. See [LICENSE](LICENSE) for details.
 
 <sub>Credits: built on the GoatBot V2 framework; upstream MIT copyright notices are retained in the license and credits files. This is an independent project by JABED and is not affiliated with Meta. Use responsibly and at your own risk.</sub>
+
+<img src="assets/marquee.svg" alt="Your Nila by JABED · Official Repository · pro-vao" width="100%"/>
 
 <img src="assets/footer.svg" alt="Crafted by JABED" width="100%"/>
 
