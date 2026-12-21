@@ -47,7 +47,7 @@
 
 <img src="assets/divider.svg" alt="" width="100%"/>
 
-## ⌨️ Commands
+<img src="assets/heading-commands.svg" alt="Commands" width="100%"/>
 
 <img src="assets/terminal.svg" alt="Your Nila live terminal — avatar effect, music sticker, health OK" width="100%"/>
 
@@ -70,7 +70,7 @@ $ .provaotest health
 
 <img src="assets/divider.svg" alt="" width="100%"/>
 
-## 📦 Install
+<img src="assets/heading-install.svg" alt="Install" width="100%"/>
 
 ```bash
 git clone https://github.com/anuashanepali-droid/Your-Nila.git
@@ -81,7 +81,7 @@ npm start
 
 <img src="assets/divider.svg" alt="" width="100%"/>
 
-## ⚙️ Config
+<img src="assets/heading-config.svg" alt="Config" width="100%"/>
 
 Set these in your host's **Variables** (Railway / Render). Never commit secrets to GitHub and never share them with anyone.
 
@@ -97,7 +97,7 @@ Set these in your host's **Variables** (Railway / Render). Never commit secrets 
 
 <img src="assets/divider.svg" alt="" width="100%"/>
 
-## ☁️ Deploy
+<img src="assets/heading-deploy.svg" alt="Deploy" width="100%"/>
 
 **Railway (recommended)**
 
@@ -121,7 +121,7 @@ npm install pro-vao
 
 <img src="assets/divider.svg" alt="" width="100%"/>
 
-## 🗺️ Roadmap
+<img src="assets/heading-roadmap.svg" alt="Roadmap" width="100%"/>
 
 - [x] pro-vao FCA published on npm
 - [x] 239+ commands running on Railway
@@ -156,7 +156,7 @@ JABED builds Messenger automation end to end: real **avatar text effects**, **mu
 
 <img src="assets/divider.svg" alt="" width="100%"/>
 
-## 🚫 Anti-Copy
+<img src="assets/heading-anti-copy.svg" alt="Anti-Copy" width="100%"/>
 
 > **All Rights Reserved © 2026 JABED** — copying, redistributing, or reusing Your Nila's code, branding, or assets without written permission from **JABED** is prohibited.
 
