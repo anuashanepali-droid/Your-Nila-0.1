@@ -1,4 +1,5 @@
-const { sendWithBanner } = require("./assets/gameBanner");
+const { sendWithBanner, base, panel, roundRect, W, H } = require("./assets/gameBanner");
+const { sendWithGif } = require("./assets/gifMaker");
 
 const PETS = {
 	cat: { emoji: "🐱", name: "বিড়াল", atk: 8, hp: 80 },
@@ -113,7 +114,43 @@ function drawPetHead(ctx, type, cx, cy, s) {
 	}
 }
 
-function battleDraw(a, b, winner) {
+
+const clamp01 = n => Math.max(0, Math.min(1, n));
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+
+function sendGameGif(message, body, name, draw, overlay, callback, options) {
+	return sendWithGif(message, body, name, (ctx, t, i) => {
+		draw(ctx, { W, H, base, panel, roundRect }, t, i);
+		if (overlay) overlay(ctx, t, i);
+	}, 14, 90, callback, options, cb => sendWithBanner(message, body, name, (ctx, helpers) => draw(ctx, helpers, 1, 0), cb));
+}
+
+function impactOverlay(ctx, t) {
+	if (t >= 0.98) return;
+	ctx.save();
+	ctx.translate(W / 2, 330);
+	ctx.rotate(t * Math.PI * 1.5);
+	ctx.globalAlpha = Math.sin(clamp01(t) * Math.PI) * 0.95;
+	for (let k = 0; k < 10; k++) {
+		ctx.rotate(Math.PI / 5);
+		ctx.fillStyle = k % 2 ? "#facc15" : "#f97316";
+		ctx.beginPath();
+		ctx.moveTo(0, -58);
+		ctx.lineTo(13, -18);
+		ctx.lineTo(58, 0);
+		ctx.lineTo(13, 18);
+		ctx.lineTo(0, 58);
+		ctx.lineTo(-13, 18);
+		ctx.lineTo(-58, 0);
+		ctx.lineTo(-13, -18);
+		ctx.closePath();
+		ctx.fill();
+	}
+	ctx.restore();
+	ctx.globalAlpha = 1;
+}
+
+function battleDraw(a, b, winner, progress = 1) {
 	return (ctx, { W, H, base, panel, roundRect }) => {
 		base(ctx, "PET BATTLE", winner ? `${winner.name} জিতলো!` : "ড্র! দুজনেই সমান শক্তিশালী");
 		const fighters = [
@@ -140,7 +177,8 @@ function battleDraw(a, b, winner) {
 				ctx.fillText("WINNER", x + 192, 180);
 			}
 			ctx.globalAlpha = winner && !isWinner ? 0.72 : 1;
-			drawPetHead(ctx, f.pet.type, x + 192, 282, 0.92);
+			const lunge = (x < W / 2 ? 1 : -1) * Math.max(0, Math.sin(progress * Math.PI * 4 + (x < W / 2 ? 0 : Math.PI))) * 30 * (1 - progress * 0.55);
+			drawPetHead(ctx, f.pet.type, x + 192 + lunge, 282 - Math.abs(Math.sin(progress * Math.PI * 4)) * 8, 0.92);
 			ctx.textAlign = "center";
 			ctx.fillStyle = "#ffffff";
 			ctx.font = "bold 36px BanglaFont, Sans";
@@ -153,11 +191,12 @@ function battleDraw(a, b, winner) {
 			ctx.fillStyle = "#fda4af";
 			ctx.fillText("HP", x + 35, 462);
 			ctx.textAlign = "right";
-			ctx.fillText(`${f.hp}/${f.maxHp}`, x + 350, 462);
+			const shownHp = Math.round(f.maxHp * (1 - (1 - (f.maxHp > 0 ? f.hp / f.maxHp : 0)) * easeOut(progress)));
+			ctx.fillText(`${shownHp}/${f.maxHp}`, x + 350, 462);
 			ctx.fillStyle = "rgba(255,255,255,0.16)";
 			roundRect(ctx, x + 35, 474, 315, 24, 12);
 			ctx.fill();
-			const ratio = f.maxHp > 0 ? f.hp / f.maxHp : 0;
+			const ratio = 1 - (1 - (f.maxHp > 0 ? f.hp / f.maxHp : 0)) * easeOut(progress);
 			if (ratio > 0) {
 				ctx.fillStyle = ratio > 0.5 ? "#4ade80" : ratio > 0.25 ? "#facc15" : "#f87171";
 				roundRect(ctx, x + 35, 474, Math.max(24, 315 * ratio), 24, 12);
@@ -244,7 +283,7 @@ module.exports = {
 				`💰 পুরস্কার: ${fmt(WIN_REWARD)} coin · ⭐ EXP +30`,
 				`🥀 ${loser.emoji} ${loser.name} হেরে গেলো, তবু EXP +10 পেলো।`
 			]);
-			return sendWithBanner(message, body, "battlepet", battleDraw(a, b, winner), null, { api, unsend: true });
+			return sendGameGif(message, body, "battlepet", (ctx, helpers, t) => battleDraw(a, b, winner, t)(ctx, helpers), impactOverlay, null, { api, unsend: true });
 		} catch (e) {
 			return message.reply("❌ কিছু একটা ভুল হলো, আবার চেষ্টা করো।");
 		}

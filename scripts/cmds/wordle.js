@@ -1,4 +1,5 @@
-const { sendWithBanner } = require("./assets/gameBanner");
+const { sendWithBanner, base, panel, roundRect, W, H } = require("./assets/gameBanner");
+const { sendWithGif } = require("./assets/gifMaker");
 
 const WORDS = ["apple", "brave", "crane", "dream", "eagle", "flame", "grape", "happy", "ivory", "jolly", "karma", "lemon", "mango", "night", "ocean", "piano", "queen", "river", "solar", "tiger", "ultra", "vivid", "water", "xenon", "yield", "zebra", "amber", "basil", "candy", "delta", "ember", "frost", "globe", "honey", "igloo", "jewel", "koala", "lunar", "maple", "noble", "olive", "pearl", "quilt", "robin", "storm", "tulip", "umbra", "viola", "waltz", "yacht", "zonal", "cloud", "dance", "earth", "flora", "giant", "heart", "input", "jelly", "kitty", "light", "magic", "novel", "orbit", "peach", "quest", "royal", "shine", "toast", "urban", "vocal", "wheat", "young", "zesty", "angel", "bloom", "cider", "drift", "eager", "fancy", "grace", "haven", "ideal", "jumbo", "knack", "lucky", "melon", "ninja", "oasis", "plaza", "quiet", "ranch", "salsa", "tango", "unity", "vapor", "witty", "yummy", "zippy", "abide", "bliss", "coral", "daisy", "elite", "fjord", "gleam", "heron", "inbox", "joker"];
 const MAX_GUESSES = 6;
@@ -69,6 +70,51 @@ function wordleDraw(game, subtitle) {
 	};
 }
 
+
+const clamp01 = n => Math.max(0, Math.min(1, n));
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+
+function sendGameGif(message, body, name, draw, overlay, callback, options) {
+	return sendWithGif(message, body, name, (ctx, t, i) => {
+		draw(ctx, { W, H, base, panel, roundRect }, t, i);
+		if (overlay) overlay(ctx, t, i);
+	}, 14, 90, callback, options, cb => sendWithBanner(message, body, name, (ctx, helpers) => draw(ctx, helpers, 1, 0), cb));
+}
+
+function tilesOverlay(game) {
+	return (ctx, t) => {
+		const row = Math.max(0, game.history.length - 1);
+		const entry = game.history[row];
+		const tile = 50;
+		const gap = 7;
+		const startX = (W - (tile * 5 + gap * 4)) / 2;
+		const colors = { "\uD83D\uDFE9": "#22c55e", "\uD83D\uDFE8": "#eab308", "\u2B1B": "#334155" };
+		const marks = entry ? Array.from(entry.marks) : [];
+		for (let col = 0; col < 5; col++) {
+			const p = clamp01(t * 1.6 - col * 0.13);
+			const flip = Math.max(0.06, Math.abs(Math.cos(p * Math.PI)));
+			const cx = startX + col * (tile + gap) + tile / 2;
+			const y = 166 + row * (tile + gap);
+			ctx.save();
+			ctx.translate(cx, y + tile / 2);
+			ctx.scale(flip, 1);
+			ctx.fillStyle = entry && p >= 0.5 ? colors[marks[col]] || "#334155" : "rgba(51,65,85,0.95)";
+			roundRect(ctx, -tile / 2, -tile / 2, tile, tile, 10);
+			ctx.fill();
+			ctx.strokeStyle = "rgba(255,255,255,0.5)";
+			ctx.lineWidth = 2;
+			ctx.stroke();
+			ctx.fillStyle = "#ffffff";
+			ctx.font = "bold 30px BanglaFont, Sans";
+			ctx.textAlign = "center";
+			ctx.textBaseline = "middle";
+			ctx.fillText(entry ? entry.guess[col].toUpperCase() : "?", 0, 1);
+			ctx.restore();
+		}
+		ctx.textBaseline = "alphabetic";
+	};
+}
+
 async function sendBoard(message, commandName, game, extra) {
 	const body = frame("🟩 WORDLE", [
 		...game.history.map(h => `${h.marks}  ${h.guess.toUpperCase()}`),
@@ -78,7 +124,7 @@ async function sendBoard(message, commandName, game, extra) {
 		`🎯 বাকি চেষ্টা: ${MAX_GUESSES - game.history.length}টা`,
 		"👉 5 অক্ষরের ইংরেজি শব্দ লিখে reply দাও"
 	]);
-	return sendWithBanner(message, body, "wordle", wordleDraw(game, `বাকি চেষ্টা: ${MAX_GUESSES - game.history.length}টা`), (err, info) => {
+	return sendGameGif(message, body, "wordle", wordleDraw(game, `বাকি চেষ্টা: ${MAX_GUESSES - game.history.length}টা`), tilesOverlay(game), (err, info) => {
 		if (err || !info) return;
 		global.GoatBot.onReply.set(info.messageID, { commandName, messageID: info.messageID, author: game.author });
 	});
@@ -132,7 +178,7 @@ module.exports = {
 					`🏆 শব্দটা ছিল: ${game.answer.toUpperCase()}`,
 					`💰 পুরস্কার: ${fmt(reward)} coin (${game.history.length} চেষ্টায়)`
 				]);
-				return sendWithBanner(message, body, "wordle", wordleDraw(game, `জিতলে! শব্দ: ${game.answer.toUpperCase()} · +${fmt(reward)} coin`), null, { api, unsend: true });
+				return sendGameGif(message, body, "wordle", wordleDraw(game, `জিতলে! শব্দ: ${game.answer.toUpperCase()} · +${fmt(reward)} coin`), tilesOverlay(game), null, { api, unsend: true });
 			}
 			if (game.history.length >= MAX_GUESSES) {
 				sessions.delete(event.senderID);
@@ -142,7 +188,7 @@ module.exports = {
 					`📌 শব্দটা ছিল: ${game.answer.toUpperCase()}`,
 					"👉 আবার খেলতে: .wordle"
 				]);
-				return sendWithBanner(message, body, "wordle", wordleDraw(game, `শব্দটা ছিল: ${game.answer.toUpperCase()}`), null, { api, unsend: true });
+				return sendGameGif(message, body, "wordle", wordleDraw(game, `শব্দটা ছিল: ${game.answer.toUpperCase()}`), tilesOverlay(game), null, { api, unsend: true });
 			}
 			return sendBoard(message, commandName, game);
 		} catch (e) {

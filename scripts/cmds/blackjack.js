@@ -1,4 +1,5 @@
-const { sendWithBanner } = require("./assets/gameBanner");
+const { sendWithBanner, base, panel, roundRect, W, H } = require("./assets/gameBanner");
+const { sendWithGif } = require("./assets/gifMaker");
 const MIN_BET = 100;
 const MAX_BET = 10000000;
 const sessions = new Map();
@@ -102,12 +103,54 @@ function drawBlackjack(game, reveal, status) {
 	};
 }
 
+
+const clamp01 = n => Math.max(0, Math.min(1, n));
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+
+function sendGameGif(message, body, name, draw, overlay, callback, options) {
+	return sendWithGif(message, body, name, (ctx, t, i) => {
+		draw(ctx, { W, H, base, panel, roundRect }, t, i);
+		if (overlay) overlay(ctx, t, i);
+	}, 14, 90, callback, options, cb => sendWithBanner(message, body, name, (ctx, helpers) => draw(ctx, helpers, 1, 0), cb));
+}
+
+function cardsOverlay(game) {
+	return (ctx, t) => {
+		const total = game.dealer.length + game.player.length;
+		ctx.save();
+		ctx.globalAlpha = t > 0.9 ? Math.max(0, (1 - t) * 10) : 1;
+		for (let k = 0; k < total; k++) {
+			const p = easeOut(clamp01(t * 1.5 - k * 0.14));
+			if (p <= 0) continue;
+			const x = 860 + (330 + k * 92 - 860) * p;
+			const y = 105 + (255 - 105) * p - Math.sin(p * Math.PI) * 55;
+			const flip = Math.max(0.08, Math.abs(Math.cos(p * Math.PI)));
+			ctx.save();
+			ctx.translate(x, y);
+			ctx.rotate((1 - p) * 0.7 - 0.15);
+			ctx.scale(flip, 1);
+			ctx.shadowColor = "rgba(0,0,0,0.5)";
+			ctx.shadowBlur = 14;
+			ctx.fillStyle = p < 0.5 ? "#7c3aed" : "#ffffff";
+			roundRect(ctx, -36, -48, 72, 96, 11);
+			ctx.fill();
+			ctx.shadowBlur = 0;
+			ctx.fillStyle = p < 0.5 ? "#ffffff" : "#db2777";
+			ctx.font = "bold 40px BanglaFont, Sans";
+			ctx.textAlign = "center";
+			ctx.fillText(p < 0.5 ? "?" : "\u2665", 0, 14);
+			ctx.restore();
+		}
+		ctx.restore();
+	};
+}
+
 async function finish(message, usersData, game, resultLines, payout, status, api) {
 	sessions.delete(game.author);
 	let balance = null;
 	if (payout > 0) balance = await changeMoney(usersData, game.author, payout);
 	if (balance !== null) resultLines.push(`💰 ব্যালেন্স: ${fmt(balance)} coin`);
-	return sendWithBanner(message, frame("🃏 BLACKJACK", [...boardText(game, true), "─────────", ...resultLines]), "blackjack", drawBlackjack(game, true, status || "RESULT"), null, { api, unsend: true });
+	return sendGameGif(message, frame("🃏 BLACKJACK", [...boardText(game, true), "─────────", ...resultLines]), "blackjack", drawBlackjack(game, true, status || "RESULT"), cardsOverlay(game), null, { api, unsend: true });
 }
 
 module.exports = {
@@ -143,7 +186,7 @@ module.exports = {
 				return finish(message, usersData, game, ["😢 ডিলারের Blackjack! তুমি হারলে।"], 0, "DEALER BLACKJACK", api);
 			}
 			sessions.set(senderID, game);
-			return sendWithBanner(message, frame("🃏 BLACKJACK", [...boardText(game, false), "─────────", "👉 এই মেসেজে reply দাও:", "🃏 hit = আরেকটা কার্ড", "✋ stand = থামো"]), "blackjack", drawBlackjack(game, false, "HIT OR STAND"), (err, info) => {
+			return sendGameGif(message, frame("🃏 BLACKJACK", [...boardText(game, false), "─────────", "👉 এই মেসেজে reply দাও:", "🃏 hit = আরেকটা কার্ড", "✋ stand = থামো"]), "blackjack", drawBlackjack(game, false, "HIT OR STAND"), cardsOverlay(game), (err, info) => {
 				if (err || !info) return;
 				game.messageID = info.messageID;
 				global.GoatBot.onReply.set(info.messageID, { commandName, messageID: info.messageID, author: senderID });
@@ -164,7 +207,7 @@ module.exports = {
 				if (value > 21)
 					return finish(message, usersData, game, [`💥 BUST! ${value} হয়ে গেছে, তুমি হারলে ${fmt(game.bet)} coin।`], 0, "BUST!", api);
 				if (value < 21) {
-					return sendWithBanner(message, frame("🃏 BLACKJACK", [...boardText(game, false), "─────────", "👉 আবার reply দাও: hit / stand"]), "blackjack", drawBlackjack(game, false, "HIT OR STAND"), (err, info) => {
+					return sendGameGif(message, frame("🃏 BLACKJACK", [...boardText(game, false), "─────────", "👉 আবার reply দাও: hit / stand"]), "blackjack", drawBlackjack(game, false, "HIT OR STAND"), cardsOverlay(game), (err, info) => {
 						if (err || !info) return;
 						game.messageID = info.messageID;
 						global.GoatBot.onReply.set(info.messageID, { commandName, messageID: info.messageID, author: event.senderID });

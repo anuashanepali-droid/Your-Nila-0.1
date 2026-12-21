@@ -1,4 +1,5 @@
-const { sendWithBanner } = require("./assets/gameBanner");
+const { sendWithBanner, base, panel, roundRect, W, H } = require("./assets/gameBanner");
+const { sendWithGif } = require("./assets/gifMaker");
 const DAY = 24 * 60 * 60 * 1000;
 const INTEREST_PER_DAY = 0.10;
 
@@ -27,8 +28,47 @@ function statusLines(loan) {
 }
 
 
+
+const clamp01 = n => Math.max(0, Math.min(1, n));
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+
+function sendGameGif(message, body, name, draw, overlay, callback, options) {
+	return sendWithGif(message, body, name, (ctx, t, i) => {
+		draw(ctx, { W, H, base, panel, roundRect }, t, i);
+		if (overlay) overlay(ctx, t, i);
+	}, 14, 90, callback, options, cb => sendWithBanner(message, body, name, (ctx, helpers) => draw(ctx, helpers, 1, 0), cb));
+}
+
+function coinsOverlay(ctx, t) {
+	for (let k = 0; k < 16; k++) {
+		const x = 90 + ((k * 127) % 820);
+		const y = 130 + ((t * 520 + k * 83) % 420);
+		const r = 15 + (k % 3) * 5;
+		const squash = Math.max(0.25, Math.abs(Math.cos(t * Math.PI * 5 + k)));
+		ctx.save();
+		ctx.translate(x, y);
+		ctx.scale(squash, 1);
+		ctx.globalAlpha = 0.9;
+		ctx.fillStyle = "#facc15";
+		ctx.beginPath();
+		ctx.arc(0, 0, r, 0, Math.PI * 2);
+		ctx.fill();
+		ctx.strokeStyle = "#b45309";
+		ctx.lineWidth = 3;
+		ctx.stroke();
+		ctx.fillStyle = "#92400e";
+		ctx.font = `bold ${r}px BanglaFont, Sans`;
+		ctx.textAlign = "center";
+		ctx.textBaseline = "middle";
+		ctx.fillText("$", 0, 1);
+		ctx.restore();
+	}
+	ctx.globalAlpha = 1;
+	ctx.textBaseline = "alphabetic";
+}
+
 function drawLoan(status, label, amount, lines, hint) {
-	return (ctx, { W, base, panel, roundRect }) => {
+	return (ctx, { W, base, panel, roundRect }, t = 1) => {
 		base(ctx, "LOAN BANK", status);
 		ctx.save();
 		ctx.shadowColor = "rgba(0,0,0,0.5)";
@@ -85,7 +125,7 @@ function drawLoan(status, label, amount, lines, hint) {
 		ctx.fillText(label, 160, 348);
 		ctx.fillStyle = "#ffffff";
 		ctx.font = "bold 62px BanglaFont, Sans";
-		ctx.fillText(`${fmt(amount)} coin`, 160, 412);
+		ctx.fillText(`${fmt(Math.floor(amount * easeOut(t)))} coin`, 160, 412);
 		ctx.font = "26px BanglaFont, Sans";
 		ctx.fillStyle = "rgba(255,255,255,0.92)";
 		lines.slice(0, 2).forEach((line, i) => ctx.fillText(line, 560, 382 + i * 38));
@@ -118,13 +158,13 @@ module.exports = {
 
 			if (!sub || sub === "status") {
 				if (!loan)
-					return sendWithBanner(message, frame("🏦 LOAN", [
+					return sendGameGif(message, frame("🏦 LOAN", [
 						"✅ তোমার কোনো ধার নেই।",
 						`💳 তুমি সর্বোচ্চ ধার নিতে পারবে: ${fmt(loanLimit(user))} coin`,
 						"📈 সুদ: প্রতিদিন 10% · মেয়াদ: 3 দিন",
 						"👉 ধার নিতে: .loan <পরিমাণ>"
-					]), "loan", drawLoan("NO LOAN", "MAX LOAN LIMIT", loanLimit(user), ["Interest: 10% per day", "Term: 3 days"], "Borrow: .loan <amount>"));
-				return sendWithBanner(message, frame("🏦 LOAN STATUS", statusLines(loan)), "loan", drawLoan(Date.now() > loan.due ? "OVERDUE" : "ACTIVE LOAN", "AMOUNT DUE", amountDue(loan), [`Borrowed: ${fmt(loan.amount)} coin`, `Due date: ${new Date(loan.due).toLocaleDateString("en-GB")}`], "Repay: .loan repay"));
+					]), "loan", drawLoan("NO LOAN", "MAX LOAN LIMIT", loanLimit(user), ["Interest: 10% per day", "Term: 3 days"], "Borrow: .loan <amount>"), coinsOverlay);
+				return sendGameGif(message, frame("🏦 LOAN STATUS", statusLines(loan)), "loan", drawLoan(Date.now() > loan.due ? "OVERDUE" : "ACTIVE LOAN", "AMOUNT DUE", amountDue(loan), [`Borrowed: ${fmt(loan.amount)} coin`, `Due date: ${new Date(loan.due).toLocaleDateString("en-GB")}`], "Repay: .loan repay"), coinsOverlay);
 			}
 
 			if (sub === "repay") {
@@ -140,8 +180,8 @@ module.exports = {
 				user.data.loan = remaining > 0 ? { amount: remaining, takenAt: Date.now(), due: loan.due } : null;
 				await usersData.set(senderID, { money: (user.money || 0) - pay, data: user.data });
 				if (remaining > 0)
-					return sendWithBanner(message, frame("🏦 LOAN", [`✅ ${fmt(pay)} coin শোধ হলো।`, `📌 বাকি আছে: ${fmt(remaining)} coin (সুদ চলতেই থাকবে)`]), "loan", drawLoan("PARTLY REPAID", "REMAINING", remaining, [`Paid: ${fmt(pay)} coin`, `Balance: ${fmt((user.money || 0) - pay)} coin`], "Repay rest: .loan repay"), null, { api, unsend: true });
-				return sendWithBanner(message, frame("🏦 LOAN", [`🎉 পুরো ${fmt(pay)} coin শোধ হয়ে গেছে!`, "✅ এখন তুমি ধারমুক্ত।"]), "loan", drawLoan("LOAN CLEARED", "PAID IN FULL", pay, [`Balance: ${fmt((user.money || 0) - pay)} coin`, "You are debt free"], "Borrow again: .loan <amount>"), null, { api, unsend: true });
+					return sendGameGif(message, frame("🏦 LOAN", [`✅ ${fmt(pay)} coin শোধ হলো।`, `📌 বাকি আছে: ${fmt(remaining)} coin (সুদ চলতেই থাকবে)`]), "loan", drawLoan("PARTLY REPAID", "REMAINING", remaining, [`Paid: ${fmt(pay)} coin`, `Balance: ${fmt((user.money || 0) - pay)} coin`], "Repay rest: .loan repay"), coinsOverlay, null, { api, unsend: true });
+				return sendGameGif(message, frame("🏦 LOAN", [`🎉 পুরো ${fmt(pay)} coin শোধ হয়ে গেছে!`, "✅ এখন তুমি ধারমুক্ত।"]), "loan", drawLoan("LOAN CLEARED", "PAID IN FULL", pay, [`Balance: ${fmt((user.money || 0) - pay)} coin`, "You are debt free"], "Borrow again: .loan <amount>"), coinsOverlay, null, { api, unsend: true });
 			}
 
 			const amount = Math.floor(Number(args[0]));
@@ -149,23 +189,23 @@ module.exports = {
 				return message.reply(frame("🏦 LOAN", ["❌ সঠিক পরিমাণ দাও।", "👉 উদাহরণ: .loan 10000 · .loan status · .loan repay"]));
 			if (loan) {
 				const overdue = Date.now() > loan.due;
-				return sendWithBanner(message, frame("🏦 LOAN", [
+				return sendGameGif(message, frame("🏦 LOAN", [
 					overdue ? "🚫 মেয়াদ শেষ হওয়া ধার আছে! আগে শোধ করো, তারপর নতুন ধার।" : "⚠️ তোমার আগের ধার এখনো বাকি আছে, আগে সেটা শোধ করো।",
 					...statusLines(loan)
-				]), "loan", drawLoan(overdue ? "OVERDUE" : "ACTIVE LOAN", "AMOUNT DUE", amountDue(loan), [`Borrowed: ${fmt(loan.amount)} coin`, `Due date: ${new Date(loan.due).toLocaleDateString("en-GB")}`], "Repay first: .loan repay"));
+				]), "loan", drawLoan(overdue ? "OVERDUE" : "ACTIVE LOAN", "AMOUNT DUE", amountDue(loan), [`Borrowed: ${fmt(loan.amount)} coin`, `Due date: ${new Date(loan.due).toLocaleDateString("en-GB")}`], "Repay first: .loan repay"), coinsOverlay);
 			}
 			const limit = loanLimit(user);
 			if (amount > limit)
 				return message.reply(frame("🏦 LOAN", [`❌ তোমার ধারের সীমা ${fmt(limit)} coin (ব্যালেন্স/লেভেল অনুযায়ী)।`, "💡 ব্যালেন্স আর exp বাড়ালে সীমা বাড়বে।"]));
 			user.data.loan = { amount, takenAt: Date.now(), due: Date.now() + 3 * DAY };
 			await usersData.set(senderID, { money: (user.money || 0) + amount, data: user.data });
-			return sendWithBanner(message, frame("🏦 LOAN মঞ্জুর!", [
+			return sendGameGif(message, frame("🏦 LOAN মঞ্জুর!", [
 				`💸 পেলে: ${fmt(amount)} coin`,
 				`💰 ব্যালেন্স: ${fmt((user.money || 0) + amount)} coin`,
 				"📈 সুদ: প্রতিদিন 10% · মেয়াদ: 3 দিন",
 				"⚠️ দেরি করলে সুদ বাড়তেই থাকবে!",
 				"👉 শোধ করতে: .loan repay"
-			]), "loan", drawLoan("LOAN APPROVED", "YOU RECEIVED", amount, [`Balance: ${fmt((user.money || 0) + amount)} coin`, "Interest: 10% per day"], "Repay in 3 days: .loan repay"), null, { api, unsend: true });
+			]), "loan", drawLoan("LOAN APPROVED", "YOU RECEIVED", amount, [`Balance: ${fmt((user.money || 0) + amount)} coin`, "Interest: 10% per day"], "Repay in 3 days: .loan repay"), coinsOverlay, null, { api, unsend: true });
 		} catch (e) {
 			return message.reply("❌ কিছু একটা ভুল হলো, আবার চেষ্টা করো।");
 		}

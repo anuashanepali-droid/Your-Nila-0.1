@@ -1,4 +1,5 @@
-const { sendWithBanner } = require("./assets/gameBanner");
+const { sendWithBanner, base, panel, roundRect, W, H } = require("./assets/gameBanner");
+const { sendWithGif } = require("./assets/gifMaker");
 
 const PETS = {
 	cat: { emoji: "🐱", name: "বিড়াল", atk: 8, hp: 80 },
@@ -159,14 +160,44 @@ function drawPet(ctx, type, cx, cy, s) {
 	}
 }
 
+
+const clamp01 = n => Math.max(0, Math.min(1, n));
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+
+function sendGameGif(message, body, name, draw, overlay, callback, options) {
+	return sendWithGif(message, body, name, (ctx, t, i) => {
+		draw(ctx, { W, H, base, panel, roundRect }, t, i);
+		if (overlay) overlay(ctx, t, i);
+	}, 14, 90, callback, options, cb => sendWithBanner(message, body, name, (ctx, helpers) => draw(ctx, helpers, 1, 0), cb));
+}
+
+function heartsOverlay(ctx, t) {
+	for (let k = 0; k < 9; k++) {
+		const x = 105 + ((k * 61) % 270) + Math.sin(t * Math.PI * 2 + k) * 12;
+		const y = 455 - ((t * 300 + k * 57) % 300);
+		const s = 9 + (k % 3) * 4;
+		ctx.save();
+		ctx.translate(x, y);
+		ctx.globalAlpha = 0.25 + 0.7 * Math.sin(clamp01((455 - y) / 300) * Math.PI);
+		ctx.fillStyle = k % 2 ? "#f472b6" : "#fb7185";
+		ctx.beginPath();
+		ctx.moveTo(0, s * 0.9);
+		ctx.bezierCurveTo(-s * 1.5, -s * 0.2, -s * 0.7, -s * 1.3, 0, -s * 0.45);
+		ctx.bezierCurveTo(s * 0.7, -s * 1.3, s * 1.5, -s * 0.2, 0, s * 0.9);
+		ctx.fill();
+		ctx.restore();
+	}
+	ctx.globalAlpha = 1;
+}
+
 function sendPet(message, body, pet, subtitle) {
 	const basePet = PETS[pet.type] || PETS.cat;
 	const hp = basePet.hp + pet.level * 10;
 	const atk = basePet.atk + pet.level * 2;
-	return sendWithBanner(message, body, "petcare", (ctx, { W, H, base, panel, roundRect }) => {
+	return sendGameGif(message, body, "petcare", (ctx, { W, H, base, panel, roundRect }, t = 1) => {
 		base(ctx, "PET CARE", subtitle);
 		panel(ctx, 55, 165, 365, 375);
-		drawPet(ctx, pet.type, 237, 335, 0.95);
+		drawPet(ctx, pet.type, 237, 335 - Math.abs(Math.sin(t * Math.PI * 2)) * 22, 0.95);
 		ctx.textAlign = "center";
 		ctx.fillStyle = "#ffffff";
 		ctx.font = "bold 38px BanglaFont, Sans";
@@ -205,7 +236,7 @@ function sendPet(message, body, pet, subtitle) {
 				ctx.fill();
 			}
 		});
-	});
+	}, heartsOverlay);
 }
 
 module.exports = {

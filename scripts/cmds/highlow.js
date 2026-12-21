@@ -1,4 +1,5 @@
-const { sendWithBanner } = require("./assets/gameBanner");
+const { sendWithBanner, base, panel, roundRect, W, H } = require("./assets/gameBanner");
+const { sendWithGif } = require("./assets/gifMaker");
 const MIN_BET = 100;
 const MAX_BET = 10000000;
 const sessions = new Map();
@@ -93,8 +94,55 @@ function drawHighLow(game, status, shown, cash) {
 	};
 }
 
+
+const clamp01 = n => Math.max(0, Math.min(1, n));
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+
+function sendGameGif(message, body, name, draw, overlay, callback, options) {
+	return sendWithGif(message, body, name, (ctx, t, i) => {
+		draw(ctx, { W, H, base, panel, roundRect }, t, i);
+		if (overlay) overlay(ctx, t, i);
+	}, 14, 90, callback, options, cb => sendWithBanner(message, body, name, (ctx, helpers) => draw(ctx, helpers, 1, 0), cb));
+}
+
+function rollingOverlay(shown) {
+	return (ctx, t, i) => {
+		const settled = t >= 1;
+		const value = settled ? shown : 1 + ((i * 53 + 17) % 100);
+		const bounce = settled ? 0 : Math.sin(t * Math.PI * 6) * 7 * (1 - t);
+		ctx.save();
+		ctx.shadowColor = "rgba(219,39,119,0.9)";
+		ctx.shadowBlur = 35;
+		const g = ctx.createRadialGradient(465, 260 + bounce, 20, 500, 300 + bounce, 115);
+		g.addColorStop(0, "#a855f7");
+		g.addColorStop(1, "#db2777");
+		ctx.fillStyle = g;
+		ctx.beginPath();
+		ctx.arc(500, 300 + bounce, 108, 0, Math.PI * 2);
+		ctx.fill();
+		ctx.restore();
+		ctx.strokeStyle = "rgba(255,255,255,0.85)";
+		ctx.lineWidth = 4;
+		ctx.beginPath();
+		ctx.arc(500, 300 + bounce, 108, 0, Math.PI * 2);
+		ctx.stroke();
+		ctx.textAlign = "center";
+		ctx.fillStyle = "#ffffff";
+		ctx.font = "bold 105px BanglaFont, Sans";
+		ctx.fillText(String(value), 500, 340 + bounce);
+		ctx.font = "bold 30px BanglaFont, Sans";
+		ctx.fillStyle = "#22d3ee";
+		ctx.globalAlpha = 0.45 + 0.55 * Math.abs(Math.sin(t * Math.PI * 3));
+		ctx.fillText("\u25bc LOW", 185, 452);
+		ctx.fillStyle = "#4ade80";
+		ctx.globalAlpha = 0.45 + 0.55 * Math.abs(Math.cos(t * Math.PI * 3));
+		ctx.fillText("HIGH \u25b2", 815, 452);
+		ctx.globalAlpha = 1;
+	};
+}
+
 async function sendBoard(message, commandName, game, extra) {
-	return sendWithBanner(message, frame("🔢 HIGH-LOW", [
+	return sendGameGif(message, frame("🔢 HIGH-LOW", [
 		`🎰 বাজি: ${fmt(game.bet)} coin`,
 		`🔥 স্ট্রিক: ${game.streak} · মাল্টিপ্লায়ার: ${game.multi.toFixed(2)}x`,
 		`💵 এখন cashout করলে: ${fmt(game.bet * game.multi)} coin`,
@@ -102,7 +150,7 @@ async function sendBoard(message, commandName, game, extra) {
 		`🎲 বর্তমান সংখ্যা: ${game.current}`,
 		...(extra || []),
 		"👉 reply দাও: high (বেশি) / low (কম) / cashout"
-	]), "highlow", drawHighLow(game, "HIGH OR LOW?", game.current), (err, info) => {
+	]), "highlow", drawHighLow(game, "HIGH OR LOW?", game.current), rollingOverlay(game.current), (err, info) => {
 		if (err || !info) return;
 		global.GoatBot.onReply.set(info.messageID, { commandName, messageID: info.messageID, author: game.author });
 	});
@@ -149,11 +197,11 @@ module.exports = {
 				sessions.delete(event.senderID);
 				const payout = Math.floor(game.bet * game.multi);
 				const balance = await changeMoney(usersData, event.senderID, payout);
-				return sendWithBanner(message, frame("💸 CASHOUT সফল!", [
+				return sendGameGif(message, frame("💸 CASHOUT সফল!", [
 					`🔥 স্ট্রিক: ${game.streak} · মাল্টিপ্লায়ার: ${game.multi.toFixed(2)}x`,
 					`🎉 পেলে: ${fmt(payout)} coin`,
 					`💰 ব্যালেন্স: ${fmt(balance)} coin`
-				]), "highlow", drawHighLow(game, "CASHOUT!", game.current, payout), null, { api, unsend: true });
+				]), "highlow", drawHighLow(game, "CASHOUT!", game.current, payout), rollingOverlay(game.current), null, { api, unsend: true });
 			}
 			if (!["high", "low", "h", "l"].includes(text))
 				return message.reply("👉 high / low / cashout — এর একটা লিখে reply দাও।");
@@ -166,10 +214,10 @@ module.exports = {
 			if (!won) {
 				sessions.delete(event.senderID);
 				const reason = next === game.current ? "একই সংখ্যা এসেছে!" : "ভুল অনুমান!";
-				return sendWithBanner(message, frame("💥 HIGH-LOW শেষ!", [
+				return sendGameGif(message, frame("💥 HIGH-LOW শেষ!", [
 					`🎲 ${game.current} → ${next} · ${reason}`,
 					`😢 হারলে ${fmt(game.bet)} coin (স্ট্রিক ছিল ${game.streak})।`
-				]), "highlow", drawHighLow(game, `${game.current}  ->  ${next}`, next, 0), null, { api, unsend: true });
+				]), "highlow", drawHighLow(game, `${game.current}  ->  ${next}`, next, 0), rollingOverlay(next), null, { api, unsend: true });
 			}
 			game.streak++;
 			game.multi = Math.floor(game.multi * step * 100) / 100;

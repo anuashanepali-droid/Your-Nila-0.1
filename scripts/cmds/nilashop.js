@@ -1,4 +1,5 @@
-const { sendWithBanner } = require("./assets/gameBanner");
+const { sendWithBanner, base, panel, roundRect, W, H } = require("./assets/gameBanner");
+const { sendWithGif } = require("./assets/gifMaker");
 
 const ITEMS = [
 	{ id: "charm", emoji: "🧿", name: "Lucky Charm", price: 5000, desc: "ভাগ্যের তাবিজ (সাজের জিনিস)" },
@@ -123,6 +124,44 @@ function inventoryDraw(owned, inv, total) {
 	};
 }
 
+
+const clamp01 = n => Math.max(0, Math.min(1, n));
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+
+function sendGameGif(message, body, name, draw, overlay, callback, options) {
+	return sendWithGif(message, body, name, (ctx, t, i) => {
+		draw(ctx, { W, H, base, panel, roundRect }, t, i);
+		if (overlay) overlay(ctx, t, i);
+	}, 14, 90, callback, options, cb => sendWithBanner(message, body, name, (ctx, helpers) => draw(ctx, helpers, 1, 0), cb));
+}
+
+function sparkleOverlay(ctx, t) {
+	for (let k = 0; k < 28; k++) {
+		const x = 55 + ((k * 173) % 890);
+		const y = 150 + ((k * 97) % 385);
+		const phase = Math.sin(t * Math.PI * 4 + k * 1.7);
+		const s = 5 + Math.max(0, phase) * 11;
+		ctx.save();
+		ctx.translate(x, y);
+		ctx.rotate(t * Math.PI + k);
+		ctx.globalAlpha = 0.25 + Math.max(0, phase) * 0.75;
+		ctx.fillStyle = k % 3 ? "#fde68a" : "#f0abfc";
+		ctx.beginPath();
+		ctx.moveTo(0, -s);
+		ctx.lineTo(s * 0.28, -s * 0.28);
+		ctx.lineTo(s, 0);
+		ctx.lineTo(s * 0.28, s * 0.28);
+		ctx.lineTo(0, s);
+		ctx.lineTo(-s * 0.28, s * 0.28);
+		ctx.lineTo(-s, 0);
+		ctx.lineTo(-s * 0.28, -s * 0.28);
+		ctx.closePath();
+		ctx.fill();
+		ctx.restore();
+	}
+	ctx.globalAlpha = 1;
+}
+
 module.exports = {
 	config: {
 		name: "nilashop",
@@ -148,7 +187,7 @@ module.exports = {
 				const owned = ITEMS.filter(i => (inv[i.id] || 0) > 0);
 				if (!owned.length) {
 					const body = frame("🎒 INVENTORY", ["😢 তোমার কাছে এখনো কিছু নেই।", "👉 কেনাকাটা করতে: .nilashop"]);
-					return sendWithBanner(message, body, "nilashop", inventoryDraw([], inv, 0));
+					return sendGameGif(message, body, "nilashop", inventoryDraw([], inv, 0), sparkleOverlay);
 				}
 				const total = owned.reduce((s, i) => s + i.price * inv[i.id], 0);
 				const body = frame("🎒 INVENTORY", [
@@ -157,7 +196,7 @@ module.exports = {
 					`💎 মোট মূল্য: ${fmt(total)} coin`,
 					"👉 বিক্রি করতে: .nilashop sell <নাম> (অর্ধেক দামে)"
 				]);
-				return sendWithBanner(message, body, "nilashop", inventoryDraw(owned, inv, total));
+				return sendGameGif(message, body, "nilashop", inventoryDraw(owned, inv, total), sparkleOverlay);
 			}
 
 			if (sub === "buy" || sub === "sell") {
@@ -177,7 +216,7 @@ module.exports = {
 						`💰 ব্যালেন্স: ${fmt((user.money || 0) - cost)} coin`,
 						"🎒 দেখতে: .nilashop inventory"
 					]);
-					return sendWithBanner(message, body, "nilashop", tradeDraw(item, qty, cost, (user.money || 0) - cost, true), null, { api, unsend: true });
+					return sendGameGif(message, body, "nilashop", tradeDraw(item, qty, cost, (user.money || 0) - cost, true), sparkleOverlay, null, { api, unsend: true });
 				}
 				if ((inv[item.id] || 0) < qty)
 					return message.reply(frame("🛍️ NILA SHOP", [`❌ তোমার কাছে ${item.emoji} ${item.name} আছে মাত্র ${inv[item.id] || 0}টা।`]));
@@ -190,7 +229,7 @@ module.exports = {
 					`🎉 পেলে: ${fmt(gain)} coin (অর্ধেক দামে)`,
 					`💰 ব্যালেন্স: ${fmt((user.money || 0) + gain)} coin`
 				]);
-				return sendWithBanner(message, body, "nilashop", tradeDraw(item, qty, gain, (user.money || 0) + gain, false), null, { api, unsend: true });
+				return sendGameGif(message, body, "nilashop", tradeDraw(item, qty, gain, (user.money || 0) + gain, false), sparkleOverlay, null, { api, unsend: true });
 			}
 
 			const body = frame("🛍️ NILA SHOP", [
@@ -201,7 +240,7 @@ module.exports = {
 				"👉 কিনতে: .nilashop buy <নাম/নম্বর> [পরিমাণ]",
 				"👉 বিক্রি: .nilashop sell <নাম> · 🎒 .nilashop inventory"
 			]);
-			return sendWithBanner(message, body, "nilashop", shopDraw(user, inv));
+			return sendGameGif(message, body, "nilashop", shopDraw(user, inv), sparkleOverlay);
 		} catch (e) {
 			return message.reply("❌ কিছু একটা ভুল হলো, আবার চেষ্টা করো।");
 		}
