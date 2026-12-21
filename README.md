@@ -1,114 +1,47 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0ea5e9,50:7c3aed,100:db2777&height=220&section=header&text=Your%20Nila&fontSize=64&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=pro-max%20by%20JABED%20%C2%B7%20Official%20Fork&descAlignY=62&descSize=22&descFontColor=ffffff" alt="Your Nila — pro-max by JABED, Official Fork" width="100%"/>
+<img src="assets/hero.svg" alt="Your Nila — pro-max by JABED · Official Fork · Author: JABED" width="100%"/>
 
-<h1>🤖 Your Nila</h1>
+# 🤖 Your Nila
 
-<h3>pro-max by JABED · Official Fork</h3>
+### pro-max by JABED · Official Fork
 
-<p><b>Author: JABED</b> — owner &amp; maintainer</p>
+**Author: JABED** — owner & maintainer
 
-<a href="https://github.com/anuashanepali-droid/pro-max-">
-  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=20&duration=2600&pause=900&color=7C3AED&center=true&vCenter=true&width=600&height=36&lines=Your+Nila+%E2%80%94+Messenger+Chat+Bot;239%2B+Commands+%C2%B7+Prefix+.+;Avatar+Effects+%C2%B7+Music+Stickers;Powered+by+pro-vao+FCA+by+JABED" alt="Typing animation" width="100%"/>
-</a>
-
-<p>
-<img src="https://img.shields.io/badge/Node.js-20.x-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 20.x"/>
-<img src="https://img.shields.io/badge/Messenger-Bot-00B2FF?style=flat-square&logo=messenger&logoColor=white" alt="Messenger Bot"/>
-<a href="https://www.npmjs.com/package/pro-vao"><img src="https://img.shields.io/npm/v/pro-vao?style=flat-square&label=pro-vao&color=CB3837&logo=npm&logoColor=white" alt="pro-vao on npm"/></a>
-<img src="https://img.shields.io/badge/Commands-239%2B-7c3aed?style=flat-square" alt="239+ commands"/>
-<img src="https://img.shields.io/badge/Author-JABED-facc15?style=flat-square&logo=github&logoColor=black" alt="Author JABED"/>
-</p>
-
-<img src="https://skillicons.dev/icons?i=nodejs,js,github,sqlite&theme=dark&perline=4" alt="Tech stack"/>
+*One bot. 239+ commands. Real Messenger effects, music, media, games, group management, and self-healing session recovery — engineered to stay online.*
 
 </div>
 
-<img src="https://capsule-render.vercel.app/api?type=slice&color=0:db2777,50:7c3aed,100:0ea5e9&height=50&section=header&text=&fontSize=1" alt="divider" width="100%"/>
+<img src="assets/divider.svg" alt="" width="100%"/>
 
 ## ⚡ Overview
 
 **Your Nila** is the Messenger chat bot in **pro-max by JABED**, the **official fork** by **JABED**, powered by **[pro-vao](https://www.npmjs.com/package/pro-vao)** — the Messenger FCA library designed, built, and maintained by **JABED**.
 
-One bot. 239+ commands. Real Messenger effects, music, media, games, group management, and self-healing session recovery — engineered to stay online.
+| | |
+|---|---|
+| 🤖 **Bot** | Your Nila — Messenger chat bot, prefix `.`, Node.js 20.x |
+| 🧩 **Commands** | 239+ — media, games, economy, group tools, AI utilities |
+| 🔌 **Engine** | pro-vao FCA by JABED — 130+ API modules, published on npm |
 
-<table>
-  <tr>
-    <td align="center" width="33%">
-      <h3>🤖 Your Nila</h3>
-      <p>Messenger chat bot<br/>Prefix <code>.</code> · Node.js 20.x</p>
-    </td>
-    <td align="center" width="33%">
-      <h3>🧩 239+ Commands</h3>
-      <p>Media · Games · Economy<br/>Group tools · AI utilities</p>
-    </td>
-    <td align="center" width="33%">
-      <h3>🔌 pro-vao FCA</h3>
-      <p>130+ API modules<br/>by <b>JABED</b> · on npm</p>
-    </td>
-  </tr>
-</table>
+<img src="assets/divider.svg" alt="" width="100%"/>
 
 ## 🚀 Features
 
-<table>
-  <tr>
-    <td width="50%">
-      <h4>🎭 Avatar Effects</h4>
-      <p>Messenger avatar text effects — love, anger, laugh, cry — with pop-up animation and tap-to-replay.</p>
-    </td>
-    <td width="50%">
-      <h4>🎵 Music Stickers</h4>
-      <p>Real music sticker cards, song search, and instant audio previews inside chat.</p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <h4>💥 Message Effects</h4>
-      <p>Love, gift wrap, celebration, and fire power-up effects on any message.</p>
-    </td>
-    <td width="50%">
-      <h4>🛡️ Session Recovery</h4>
-      <p>Watchdog reconnect with backoff, health checks, checkpoint protection, and automatic runtime refresh.</p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <h4>🧠 Human-Like Sending</h4>
-      <p>Send queue, smart pacing, typing indicators, and duplicate-event filtering.</p>
-    </td>
-    <td width="50%">
-      <h4>👥 Group Management</h4>
-      <p>Admin tools, welcome/leave messages, moderation, rank, and economy systems.</p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <h4>🖼️ Media Engine</h4>
-      <p>Image, video, sticker, GIF, and canvas-generated artwork commands.</p>
-    </td>
-    <td width="50%">
-      <h4>🌐 Multi-Language</h4>
-      <p>English and Bengali command support with per-group language settings.</p>
-    </td>
-  </tr>
-</table>
+<img src="assets/features.svg" alt="Avatar Effect · Music Sticker · 239+ Commands · Session Recovery" width="100%"/>
 
-## 🏗️ Architecture
+- 🎭 **Avatar Effects** — Messenger avatar text effects (love, anger, laugh, cry) with pop-up animation and tap-to-replay.
+- 🎵 **Music Stickers** — real music sticker cards, song search, and instant audio previews inside chat.
+- 💥 **Message Effects** — love, gift wrap, celebration, and fire power-up effects on any message.
+- 🛡️ **Session Recovery** — watchdog reconnect with backoff, health checks, checkpoint protection, and automatic runtime refresh.
+- 🧠 **Human-Like Sending** — send queue, smart pacing, typing indicators, and duplicate-event filtering.
+- 👥 **Group Management** — admin tools, welcome/leave messages, moderation, rank, and economy systems.
+- 🖼️ **Media Engine** — image, video, sticker, GIF, and canvas-generated artwork commands.
+- 🌐 **Multi-Language** — English and Bengali command support with per-group language settings.
 
-```mermaid
-flowchart LR
-    U[👤 Messenger Users] -->|commands| FB[💬 Messenger]
-    FB -->|MQTT events| FCA[🔌 pro-vao FCA<br/>by JABED]
-    FCA --> CORE[🤖 Your Nila<br/>pro-max Core]
-    CORE --> CMD[🧩 239+ Commands]
-    CORE --> DB[(🗄️ SQLite)]
-    CORE -->|replies + effects| FCA
-    FCA -->|avatar · music · effects| FB
-    HOST[☁️ Railway / Render] -.->|hosts| CORE
-```
+<img src="assets/divider.svg" alt="" width="100%"/>
 
-## ⌨️ Command Highlights
+## ⌨️ Commands
 
 ```console
 $ .help
@@ -127,7 +60,9 @@ $ .provaotest health
   → live bot health status
 ```
 
-## 📦 Installation
+<img src="assets/divider.svg" alt="" width="100%"/>
+
+## 📦 Install
 
 ```bash
 git clone https://github.com/anuashanepali-droid/pro-max-.git
@@ -136,10 +71,9 @@ npm install
 npm start
 ```
 
-<details>
-<summary><b>⚙️ Configuration — environment variables</b></summary>
+<img src="assets/divider.svg" alt="" width="100%"/>
 
-<br/>
+## ⚙️ Config
 
 Set these in your host's **Variables** (Railway / Render). Never commit secrets to GitHub and never share them with anyone.
 
@@ -153,12 +87,9 @@ Set these in your host's **Variables** (Railway / Render). Never commit secrets 
 
 > 🔒 **Security:** your cookie, password, and tokens are account keys. Keep them only in your host's Variables — never in chat, never in code, never in screenshots.
 
-</details>
+<img src="assets/divider.svg" alt="" width="100%"/>
 
-<details>
-<summary><b>☁️ Deployment — Railway &amp; Render</b></summary>
-
-<br/>
+## ☁️ Deploy
 
 **Railway (recommended)**
 
@@ -172,26 +103,15 @@ Set these in your host's **Variables** (Railway / Render). Never commit secrets 
 2. Build command: `npm install` · Start command: `npm start`
 3. Add the environment variables, then deploy.
 
-</details>
+**Powered by pro-vao — the FCA by JABED**
 
-<details>
-<summary><b>🔌 Powered by pro-vao — the FCA by JABED</b></summary>
-
-<br/>
-
-**Your Nila** runs on **[pro-vao](https://www.npmjs.com/package/pro-vao)**, the Messenger FCA library by **JABED**:
-
-- 130+ API modules in one package
-- Avatar effects, music stickers, and message effects
-- Cookie login, email/password login with web fallback, checkpoint protection
-- Login-only proxy support for home-IP login
-- Session recovery, health checks, and update notifications
+**Your Nila** runs on **[pro-vao](https://www.npmjs.com/package/pro-vao)**, the Messenger FCA library by **JABED**: 130+ API modules in one package, avatar effects, music stickers, message effects, cookie and email/password login with web fallback, checkpoint protection, login-only proxy support, session recovery, health checks, and update notifications.
 
 ```bash
 npm install pro-vao
 ```
 
-</details>
+<img src="assets/divider.svg" alt="" width="100%"/>
 
 ## 🗺️ Roadmap
 
@@ -203,7 +123,7 @@ npm install pro-vao
 - [ ] Music sticker card rendering from the bot account
 - [ ] One-click deploy template
 
-<img src="https://capsule-render.vercel.app/api?type=slice&color=0:0ea5e9,50:7c3aed,100:db2777&height=50&section=footer&text=&fontSize=1" alt="divider" width="100%"/>
+<img src="assets/divider.svg" alt="" width="100%"/>
 
 ## 👑 Author
 
@@ -213,37 +133,25 @@ npm install pro-vao
 
 **Author & Owner — Your Nila · pro-max · pro-vao**
 
-<p>
-<a href="https://github.com/anuashanepali-droid"><img src="https://img.shields.io/badge/GitHub-anuashanepali--droid-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub"/></a>
-<a href="https://www.npmjs.com/package/pro-vao"><img src="https://img.shields.io/badge/npm-pro--vao-CB3837?style=flat-square&logo=npm&logoColor=white" alt="npm pro-vao"/></a>
-</p>
-
-<img src="https://github-readme-stats.vercel.app/api?username=anuashanepali-droid&show_icons=true&theme=tokyonight&hide_border=true&bg_color=0D1117&title_color=22d3ee&icon_color=a78bfa&text_color=c9d1d9" alt="JABED GitHub stats" width="49%"/>
-<img src="https://github-readme-stats.vercel.app/api/top-langs/?username=anuashanepali-droid&layout=compact&theme=tokyonight&hide_border=true&bg_color=0D1117&title_color=22d3ee&text_color=c9d1d9" alt="Top languages" width="49%"/>
-
-<img src="https://streak-stats.demolab.com/?user=anuashanepali-droid&theme=tokyonight&hide_border=true&background=0D1117&ring=22d3ee&fire=a78bfa&currStreakLabel=22d3ee" alt="GitHub streak" width="100%"/>
-
-<img src="https://github-readme-activity-graph.vercel.app/graph?username=anuashanepali-droid&theme=tokyo-night&hide_border=true&bg_color=0D1117&color=22d3ee&line=a78bfa&point=ffffff&area=true&area_color=7c3aed" alt="Contribution activity graph" width="100%"/>
-
-<img src="https://github-profile-trophy.vercel.app/?username=anuashanepali-droid&theme=tokyonight&no-frame=true&no-bg=true&column=4&margin-w=8" alt="GitHub trophies" width="100%"/>
+[GitHub — anuashanepali-droid](https://github.com/anuashanepali-droid) · [npm — pro-vao](https://www.npmjs.com/package/pro-vao)
 
 *Crafted with care by **JABED** — for the Messenger bot community.*
 
 </div>
 
-## 🚫 Anti-Copy Notice
+<img src="assets/divider.svg" alt="" width="100%"/>
+
+## 🚫 Anti-Copy
 
 > **All Rights Reserved © 2026 JABED** — copying, redistributing, or reusing this fork's code, branding, or assets without written permission from **JABED** is prohibited.
-
-## 📄 License
 
 Proprietary — **All Rights Reserved © 2026 JABED**. See [LICENSE](LICENSE) for details.
 
 <sub>Credits: built on the GoatBot V2 framework; upstream MIT copyright notices are retained in the license and credits files. This is an independent project by JABED and is not affiliated with Meta. Use responsibly and at your own risk.</sub>
 
-<div align="center">
+<img src="assets/footer.svg" alt="Crafted by JABED" width="100%"/>
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:db2777,50:7c3aed,100:0ea5e9&height=120&section=footer&animation=fadeIn" alt="footer" width="100%"/>
+<div align="center">
 
 ### 👀 Visitors
 

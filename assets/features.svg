@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="Your Nila features">
+<defs><linearGradient id="fbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b0620"/><stop offset="1" stop-color="#1e1038"/></linearGradient>
+<filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="1200" height="360" rx="28" fill="url(#fbg)"/>
+<g transform="translate(24 34)" opacity="0">
+<animate attributeName="opacity" values="0;1" dur="0.9s" begin="0.0s" fill="freeze"/>
+<animateTransform attributeName="transform" type="translate" values="24 70;24 34" dur="0.9s" begin="0.0s" fill="freeze" additive="replace"/>
+<rect width="270" height="292" rx="26" fill="#14092f" stroke="#f472b6" stroke-width="2.5">
+<animate attributeName="stroke-opacity" values="1;0.35;1" dur="2.6s" begin="0.0s" repeatCount="indefinite"/></rect>
+<rect width="270" height="292" rx="26" fill="#f472b6" opacity="0.07"><animate attributeName="opacity" values="0.05;0.16;0.05" dur="2.6s" begin="0.0s" repeatCount="indefinite"/></rect>
+<g transform="translate(135 92)">
+<circle r="46" fill="none" stroke="#f472b6" stroke-width="2" opacity="0.6"><animate attributeName="r" values="46;58;46" dur="2.6s" begin="0.0s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.7;0;0.7" dur="2.6s" begin="0.0s" repeatCount="indefinite"/></circle>
+<circle r="40" fill="#0b0620" stroke="#f472b6" stroke-width="3" filter="url(#glow)"/>
+<g transform="translate(0 0)"><animateTransform attributeName="transform" type="translate" values="0 0;0 -6;0 0" dur="2.2s" begin="0.0s" repeatCount="indefinite"/>
+<path d="M0 -26 C14 -26 24 -16 24 -3 C24 12 12 24 0 24 C-12 24 -24 12 -24 -3 C-24 -16 -14 -26 0 -26 M-9 -6 a3.5 3.5 0 1 0 0.1 0 M9 -6 a3.5 3.5 0 1 0 0.1 0 M-9 9 Q0 17 9 9" fill="none" stroke="#f472b6" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g>
+<text x="135" y="188" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="29" font-weight="800" fill="#ffffff">Avatar Effect</text>
+<text x="135" y="226" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="21" fill="#cbd5e1">Pop-up avatar</text>
+<text x="135" y="256" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="21" fill="#cbd5e1">tap to replay</text>
+</g>
+<g transform="translate(318 34)" opacity="0">
+<animate attributeName="opacity" values="0;1" dur="0.9s" begin="0.45s" fill="freeze"/>
+<animateTransform attributeName="transform" type="translate" values="318 70;318 34" dur="0.9s" begin="0.45s" fill="freeze" additive="replace"/>
+<rect width="270" height="292" rx="26" fill="#14092f" stroke="#22d3ee" stroke-width="2.5">
+<animate attributeName="stroke-opacity" values="1;0.35;1" dur="2.6s" begin="0.45s" repeatCount="indefinite"/></rect>
+<rect width="270" height="292" rx="26" fill="#22d3ee" opacity="0.07"><animate attributeName="opacity" values="0.05;0.16;0.05" dur="2.6s" begin="0.45s" repeatCount="indefinite"/></rect>
+<g transform="translate(135 92)">
+<circle r="46" fill="none" stroke="#22d3ee" stroke-width="2" opacity="0.6"><animate attributeName="r" values="46;58;46" dur="2.6s" begin="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.7;0;0.7" dur="2.6s" begin="0.45s" repeatCount="indefinite"/></circle>
+<circle r="40" fill="#0b0620" stroke="#22d3ee" stroke-width="3" filter="url(#glow)"/>
+<g transform="translate(0 0)"><animateTransform attributeName="transform" type="translate" values="0 0;0 -6;0 0" dur="2.2s" begin="0.45s" repeatCount="indefinite"/>
+<path d="M6 -26 V14 M6 -26 L26 -20 V8 M-8 14 a9 8 0 1 0 0.1 0 M12 8 a9 8 0 1 0 0.1 0" fill="none" stroke="#22d3ee" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g>
+<text x="135" y="188" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="29" font-weight="800" fill="#ffffff">Music Sticker</text>
+<text x="135" y="226" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="21" fill="#cbd5e1">Real song card</text>
+<text x="135" y="256" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="21" fill="#cbd5e1">tap to play</text>
+</g>
+<g transform="translate(612 34)" opacity="0">
+<animate attributeName="opacity" values="0;1" dur="0.9s" begin="0.9s" fill="freeze"/>
+<animateTransform attributeName="transform" type="translate" values="612 70;612 34" dur="0.9s" begin="0.9s" fill="freeze" additive="replace"/>
+<rect width="270" height="292" rx="26" fill="#14092f" stroke="#a78bfa" stroke-width="2.5">
+<animate attributeName="stroke-opacity" values="1;0.35;1" dur="2.6s" begin="0.9s" repeatCount="indefinite"/></rect>
+<rect width="270" height="292" rx="26" fill="#a78bfa" opacity="0.07"><animate attributeName="opacity" values="0.05;0.16;0.05" dur="2.6s" begin="0.9s" repeatCount="indefinite"/></rect>
+<g transform="translate(135 92)">
+<circle r="46" fill="none" stroke="#a78bfa" stroke-width="2" opacity="0.6"><animate attributeName="r" values="46;58;46" dur="2.6s" begin="0.9s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.7;0;0.7" dur="2.6s" begin="0.9s" repeatCount="indefinite"/></circle>
+<circle r="40" fill="#0b0620" stroke="#a78bfa" stroke-width="3" filter="url(#glow)"/>
+<g transform="translate(0 0)"><animateTransform attributeName="transform" type="translate" values="0 0;0 -6;0 0" dur="2.2s" begin="0.9s" repeatCount="indefinite"/>
+<path d="M-24 -18 H24 V14 H-8 L-22 26 V14 H-24 Z M-14 -6 h.1 M0 -6 h.1 M14 -6 h.1" fill="none" stroke="#a78bfa" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g>
+<text x="135" y="188" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="29" font-weight="800" fill="#ffffff">239+ Commands</text>
+<text x="135" y="226" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="21" fill="#cbd5e1">Media · games</text>
+<text x="135" y="256" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="21" fill="#cbd5e1">group tools</text>
+</g>
+<g transform="translate(906 34)" opacity="0">
+<animate attributeName="opacity" values="0;1" dur="0.9s" begin="1.35s" fill="freeze"/>
+<animateTransform attributeName="transform" type="translate" values="906 70;906 34" dur="0.9s" begin="1.35s" fill="freeze" additive="replace"/>
+<rect width="270" height="292" rx="26" fill="#14092f" stroke="#34d399" stroke-width="2.5">
+<animate attributeName="stroke-opacity" values="1;0.35;1" dur="2.6s" begin="1.35s" repeatCount="indefinite"/></rect>
+<rect width="270" height="292" rx="26" fill="#34d399" opacity="0.07"><animate attributeName="opacity" values="0.05;0.16;0.05" dur="2.6s" begin="1.35s" repeatCount="indefinite"/></rect>
+<g transform="translate(135 92)">
+<circle r="46" fill="none" stroke="#34d399" stroke-width="2" opacity="0.6"><animate attributeName="r" values="46;58;46" dur="2.6s" begin="1.35s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.7;0;0.7" dur="2.6s" begin="1.35s" repeatCount="indefinite"/></circle>
+<circle r="40" fill="#0b0620" stroke="#34d399" stroke-width="3" filter="url(#glow)"/>
+<g transform="translate(0 0)"><animateTransform attributeName="transform" type="translate" values="0 0;0 -6;0 0" dur="2.2s" begin="1.35s" repeatCount="indefinite"/>
+<path d="M0 -28 L24 -18 V2 C24 16 13 25 0 29 C-13 25 -24 16 -24 2 V-18 Z M-10 0 L-3 8 L12 -9" fill="none" stroke="#34d399" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g>
+<text x="135" y="188" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="29" font-weight="800" fill="#ffffff">Session Recovery</text>
+<text x="135" y="226" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="21" fill="#cbd5e1">Self-healing</text>
+<text x="135" y="256" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="21" fill="#cbd5e1">always online</text>
+</g>
+</svg>
