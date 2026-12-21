@@ -1,108 +1,162 @@
-<h1 align="center"><img 
- <h2><img width="25" src="https://github.com/DalpatRathore/dalpatrathore/blob/main/assets/icons/icon-skills.png" /><i> 𝐑𝐎𝐂𝐊𝐘 𝐂𝐇𝐎𝐖𝐃𝐇𝐔𝐑𝐘 𝗦𝗧𝗔𝗖𝗞 & 𝗗𝗘𝗕 𝗧𝗢𝗢𝗟𝗫 𝗞𝗜𝗡𝗚 𝗢𝗙 𝗩𝗜𝗥𝗧𝗨𝗔𝗟 𝗢𝗞𝗛 𝗕𝗬𝗘:</i></h2>
+<div align="center">
 
-<!-- ─── Front‑End ───────────────────────────────────────────────────────────── -->
-![ONLINE README KING SHANTO OKH BYE](https://img.shields.io/badge/ONLINE!AR!README!KING!ROCKY-E34F26?style=plastic&logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=plastic&logo=css3&logoColor=white)
-![Bootstrap](https://img.shields.io/badge/Bootstrap-563D7C?style=plastic&logo=bootstrap&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=plastic&logo=tailwind-css&logoColor=white)
-![Radix UI](https://img.shields.io/badge/Radix_UI-4CC38E?style=plastic)
-![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-111111?style=plastic)
-![Framer Motion](https://img.shields.io/badge/Framer_Motion-0055FF?style=plastic&logo=framer&logoColor=white)
-![React Hook Form](https://img.shields.io/badge/React_Hook_Form-EC5990?style=plastic&logo=react&logoColor=white)
-![Zod](https://img.shields.io/badge/Zod-3B83F6?style=plastic)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=plastic&logo=javascript&logoColor=black)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=plastic&logo=typescript&logoColor=white)
-![React JS](https://img.shields.io/badge/React_JS-20232A?style=plastic&logo=react&logoColor=61DAFB)
-![React Router](https://img.shields.io/badge/React_Router-CA4245?style=plastic&logo=react-router&logoColor=white)
-![Redux Toolkit](https://img.shields.io/badge/Redux_Toolkit-764ABC?style=plastic&logo=redux&logoColor=white)
-![Next JS](https://img.shields.io/badge/Next.js-000000?style=plastic&logo=next.js&logoColor=white)
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f2027,50:203a43,100:2c5364&height=220&section=header&text=pro-max%20by%20JABED&fontSize=64&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=Official%20Fork%20by%20JABED&descAlignY=58&descSize=22" alt="pro-max by JABED" width="100%"/>
 
-<!-- ─── Back‑End & Database ─────────────────────────────────────────────────── -->
-![Node JS](https://img.shields.io/badge/Node_JS-6DA55F?style=plastic&logo=node.js&logoColor=white)
-![Express JS](https://img.shields.io/badge/Express_JS-404d59?style=plastic&logo=express&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=plastic&logo=postgresql&logoColor=white)
-![MongoDB](https://img.shields.io/badge/MongoDB-4EA94B?style=plastic&logo=mongodb&logoColor=white)
-![Mongoose](https://img.shields.io/badge/Mongoose-880000?style=plastic)
-![Prisma](https://img.shields.io/badge/Prisma-2D3748?style=plastic&logo=prisma&logoColor=white)
-![GraphQL](https://img.shields.io/badge/GraphQL-E10098?style=plastic&logo=graphql&logoColor=white)
-![Apollo Client](https://img.shields.io/badge/Apollo_Client-311C87?style=plastic&logo=apollo-graphql&logoColor=white)
-![Firebase](https://img.shields.io/badge/Firebase-039BE5?style=plastic&logo=firebase&logoColor=white)
-![Axios](https://img.shields.io/badge/Axios-5A29E4?style=plastic)
-![Strapi CMS](https://img.shields.io/badge/Strapi_CMS-8E75FF?style=plastic&logo=strapi&logoColor=white)
+[![Typing SVG](https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=24&pause=1000&color=2C9CDB&center=true&vCenter=true&width=720&lines=Your+Nila+%E2%80%94+Messenger+Chat+Bot;239%2B+Commands+%C2%B7+Prefix+.+;Real+Avatar+Effects+%C2%B7+Music+Stickers;Powered+by+pro-vao+FCA+by+JABED)](https://github.com/anuashanepali-droid/pro-max-)
 
-<!-- ─── Dev Ops / Utilities ─────────────────────────────────────────────────── -->
-![Shanto](https://img.shields.io/badge/Git-F05033?style=plastic&logo=git&logoColor=white)
-![GitHub](https://img.shields.io/badge/GitHub-181717?style=plastic&logo=github&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=plastic&logo=docker&logoColor=white)
-![Nginx](https://img.shields.io/badge/Nginx-009639?style=plastic&logo=nginx&logoColor=white)
-![Vercel](https://img.shields.io/badge/Vercel-000000?style=plastic&logo=vercel&logoColor=white)
+<br/>
 
-<!-- ─── Collaboration & Misc ────────────────────────────────────────────────── -->
-![Figma](https://img.shields.io/badge/Figma-F24E1E?style=plastic&logo=figma&logoColor=white)
-![Postman](https://img.shields.io/badge/Postman-FF6C37?style=plastic&logo=postman&logoColor=white)
-![Markdown](https://img.shields.io/badge/Markdown-000000?style=plastic&logo=markdown&logoColor=white)
-![Canva](https://img.shields.io/badge/Canva-%2300C4CC.svg?style=plastic&logo=Canva&logoColor=white)                    
->
-<h1 align="center"><img 
- <h2><img width="25" src="https://github.com/DalpatRathore/dalpatrathore/blob/main/assets/icons/icon-skills.png"-E34F26? /><i> 𝐑𝐎𝐂𝐊𝐘-𝗕𝗢𝗧 - 𝗬𝗢𝗨𝗥 𝐒𝐇𝐈𝐙𝐔𝐊𝐀  𝗠𝗘𝗦𝗦𝗘𝗡𝗚𝗘𝗥 𝗖𝗛𝗔𝗧 𝗕𝗢𝗧</h1>
-<!-- Github README -->
-<img src="https://i.ibb.co/gLfjn2L7/image0.jpg"
-<p align="center"><img src="://img.shields.io/badge/I Am %20httpsBANGLADESHI- NOOB PROGRAMMER-green?colorA=%23ff0000&colorB=%23017e40&style=flat-square">
+![Node.js](https://img.shields.io/badge/Node.js-20.x-339933?style=for-the-badge&logo=node.js&logoColor=white)
+![Messenger](https://img.shields.io/badge/Messenger-Bot-00B2FF?style=for-the-badge&logo=messenger&logoColor=white)
+![pro-vao](https://img.shields.io/npm/v/pro-vao?style=for-the-badge&label=pro-vao&color=CB3837&logo=npm&logoColor=white)
+![Commands](https://img.shields.io/badge/Commands-239%2B-8A2BE2?style=for-the-badge)
+![Author](https://img.shields.io/badge/Author-JABED-FF6B6B?style=for-the-badge)
+![License](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)
 
-</i></b></h3>
-<h3 align="center">
-  <img src="https://emoji.discord.st/emojis/768b108d-274f-4f44-a634-8477b16efce7.gif" width="25">
-  &nbsp; 𝚆𝙴𝙻𝙲𝙾𝙼𝙴 𝚃𝙾 𝙼𝚈 𝙿𝚁𝙾𝙵𝙸𝙻𝙴&nbsp;
-  <img src="https://emoji.discord.st/emojis/768b108d-274f-4f44-a634-8477b16efce7.gif" width="25">
-</h3>
-<img align="center" alt="line" src="https://github.com/DalpatRathore/dalpatrathore/blob/main/assets/images/line-1.svg">
+<br/>
 
+<img src="https://skillicons.dev/icons?i=nodejs,js,github,sqlite&theme=dark" alt="Tech Stack"/>
 
+</div>
 
-[![Typing SVG](https://readme-typing-svg.herokuapp.com?color=%23F70B10&size=27&lines=𝙸+𝙰𝙼+𝙸𝙽𝙽𝙾𝙲𝙴𝙽𝚃+𝙱𝙾𝚈;+𝙸𝚃'𝚜+𝙽𝙾𝚃+𝙹𝚄𝚂𝚃+𝙰+𝙽𝙰𝙼𝙴+𝙱𝚁𝙾;𝙸𝚃'R+A+𝙱𝚁𝙰𝙽𝙳;𝚃𝙷𝙰𝙽𝙺+𝚈𝙾𝚄+𝙴𝚅𝙴𝚁𝚈𝙾𝙽𝙴;𝙻𝙾𝚅e+𝚄+𝙰𝙻𝙻+𝙵𝚁𝙸𝙴𝙽𝙳𝚂)](https://git.io/typing-svg)
+---
 
+## ✨ About
 
-<h3><b><i>🏆 Github Statistics :</i></b></h3>
-<a href="https://github.com/rocky-bot-320"><img width=550 src="https://github-profile-trophy.vercel.app/?username=𝐘𝐎𝐔𝐑 𝐑𝐎𝐂𝐊𝐘 &theme=dracula&no-frame=true&title=Followers,Stars,Commit,Repository,Issues"/></a>
+**pro-max by JABED** is the official fork of the **Your Nila** Messenger chat bot, built on the GoatBot V2 framework and powered by **[pro-vao](https://www.npmjs.com/package/pro-vao)** — the Messenger FCA library created and maintained by **JABED**.
 
-</p>
-<p align="center"> 
- 𝚅𝙸𝚂𝙸𝚃𝙾𝚁𝚂 𝙲𝙾𝚄𝙽𝚃
- <img src="https://profile-counter.glitch.me/your rocky 320/count.svg" alt="Visitors">
-</p>
+Fast, stable, and feature-rich: real Messenger avatar effects, music stickers, message effects, human-like sending, and automatic session recovery — all in one bot.
 
-<img align="center" alt="line" src="https://github.com/DalpatRathore/dalpatrathore/blob/main/assets/images/line-1.svg">
+| | |
+|---|---|
+| 🤖 **Bot name** | Your Nila |
+| ⌨️ **Prefix** | `.` |
+| 🧩 **Commands** | 239+ |
+| ⚙️ **Runtime** | Node.js 20.x |
+| 🔌 **FCA library** | [pro-vao](https://www.npmjs.com/package/pro-vao) by JABED |
+| 👑 **Author & Owner** | **JABED** |
 
-<h3 align="center">A Passionate Frontend Developer From Bangladesh ROCKY</h3>
+---
 
-<img align="center" alt="line" src="https://github.com/DalpatRathore/dalpatrathore/blob/main/assets/images/line-2.svg">
+## 🚀 Features
 
-- ➪ 𝗡𝗔𝗠𝗘      : 𝐑𝐎𝐂𝐊𝐘
+- 🎭 **Real avatar effects** — love, anger, laugh, and cry avatar text effects
+- 🎵 **Music stickers & music search** — send songs, search, and play previews
+- 💥 **Message effects** — love, gift wrap, celebration, and fire
+- 🛡️ **Automatic session recovery** — watchdog reconnect with backoff, session checks
+- 🔄 **Automatic runtime refresh** — live LightSpeed version and page-token refresh
+- 🧠 **Human-like sending** — send queue, pacing, and typing indicators
+- 🖼️ **Media commands** — image, video, sticker, GIF, and canvas tools
+- 🎮 **Games & fun** — quizzes, rank, economy, and group entertainment
+- 👥 **Group management** — admin tools, welcome/leave messages, moderation
+- 🌐 **Multi-language support** — English and Bengali
 
-<img align="center" alt="line" src="https://github.com/DalpatRathore/dalpatrathore/blob/main/assets/images/line-2.svg">
+---
 
-- ➪  𝗥𝗘𝗟𝗜𝗚𝗜𝗢𝗡   : 𝗜𝗦𝗟𝗔𝗠
+## ⌨️ Command Highlights
 
-<img align="center" alt="line" src="https://github.com/DalpatRathore/dalpatrathore/blob/main/assets/images/line-2.svg">
+```text
+.provaotest avatar anger Ohho   →  real avatar effect test
+.provaotest music               →  music sticker test
+.provaotest effect celebration Hello
+.provaotest health              →  bot health status
+.help                           →  full command list
+```
 
-- ➪ 𝗘𝗗𝗨𝗖𝗔𝗧𝗜𝗢𝗡 :- 𝗦𝗧𝗨𝗗𝗬
+> Type `.help` in any chat with the bot to see every available command.
 
-<img align="center" alt="line" src="https://github.com/DalpatRathore/dalpatrathore/blob/main/assets/images/line-2.svg">
+---
 
-- ➪ 𝗥𝗘𝗟𝗔𝗧𝗜𝗢𝗡𝗦𝗛𝗜𝗣 :- 𝗦𝗜𝗡𝗚𝗟𝗘
+## 📦 Installation
 
-<img align="center" alt="line" src="https://github.com/DalpatRathore/dalpatrathore/blob/main/assets/images/line-2.svg">
+```bash
+git clone https://github.com/anuashanepali-droid/pro-max-.git
+cd pro-max-
+npm install
+npm start
+```
 
-- ➪ 𝗙𝗔𝗖𝗘𝗕𝗢𝗢𝗞 :- [𝐑𝐎𝐂𝐊𝐘 𝐂𝐇𝐎𝐖𝐃𝐇𝐔𝐑𝐘](https://www.facebook.com/owner.mcf.rocky.404)
-<img align="center" alt="line" src="https://github.com/DalpatRathore/dalpatrathore/blob/main/assets/images/line-2.svg">
+---
 
-- ➪ 𝗜𝗡𝗦𝗧𝗔𝗚𝗥𝗔𝗠 :- [ROCKY CHOWDHURY ](https://www.instagram.com/rockyvai3733?igsh=b2t5ZTJieDlyYjI1)
+## ⚙️ Configuration
 
-<img align="center" alt="line" src="https://github.com/DalpatRathore/dalpatrathore/blob/main/assets/images/line-2.svg">
+Set these as **environment variables** on your host (Railway / Render → Variables). Never commit secrets to GitHub and never share them with anyone.
 
-<h3><b><i> Contact me in Touch :</i></b></h3>
-<a href="https://github.com/rocky-bot-320"><img align="left" title="Github" alt="Github" width="30px" src="https://cdn.jsdelivr.net/npm/simple-icons@3.0.1/icons/github.svg" /></a>
-<a href="https://www.facebook.com/owner.mcf.rocky.404"><img align="left" title="Facebook" alt="Facebook" width="30px" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/facebook.svg" /></a>
-<a href="https://www.instagram.com/rocky404bot4
-_islam"><img align="left" title="Instagram" alt="Instagram" width="30px" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/instagram.svg" /></a>
+| Variable | Description |
+|---|---|
+| `FB_COOKIE` | Facebook cookie / appstate for cookie login (recommended) |
+| `FB_EMAIL` | Bot account email (email/password login) |
+| `FB_PASSWORD` | Bot account password |
+| `FB_2FA_SECRET` | Two-factor secret, if 2FA is enabled |
+| `FB_LOGIN_PROXY` | Optional login-only proxy (home-IP login) |
+
+> 🔒 **Security:** your cookie, password, and tokens are account keys. Keep them only in your host's Variables — never in chat, never in code, never in screenshots.
+
+---
+
+## ☁️ Deployment
+
+### Railway (recommended)
+
+1. Create a new project and deploy from this GitHub repository.
+2. Add the environment variables above under **Variables**.
+3. Deploy — the bot starts automatically with `npm start`.
+
+### Render
+
+1. Create a **Web Service** from this repository.
+2. Build command: `npm install` · Start command: `npm start`
+3. Add the environment variables, then deploy.
+
+---
+
+## 🔌 Powered by pro-vao
+
+This bot runs on **[pro-vao](https://www.npmjs.com/package/pro-vao)**, the Messenger FCA library by **JABED**:
+
+- 130+ API modules in one package
+- Avatar effects, music stickers, and message effects
+- Cookie login, email/password login with web fallback, checkpoint protection
+- Login-only proxy support for home-IP login
+- Session recovery, health checks, and update notifications
+
+```bash
+npm install pro-vao
+```
+
+---
+
+## 👑 Author
+
+<div align="center">
+
+### JABED
+
+**Author & Owner — pro-max · pro-vao**
+
+[![GitHub](https://img.shields.io/badge/GitHub-anuashanepali--droid-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/anuashanepali-droid)
+[![npm](https://img.shields.io/badge/npm-pro--vao-CB3837?style=for-the-badge&logo=npm&logoColor=white)](https://www.npmjs.com/package/pro-vao)
+
+*Crafted with care by **JABED** — for the Messenger bot community.*
+
+</div>
+
+---
+
+## 📄 License
+
+Released under the **MIT License**. See [LICENSE](LICENSE) for details.
+
+<sub>Credits: built on the GoatBot V2 framework; upstream MIT copyright notices are retained in the license and credits files. This is an independent project by JABED and is not affiliated with Meta. Use responsibly and at your own risk.</sub>
+
+---
+
+<div align="center">
+
+### 👀 Visitors
+
+<img src="https://komarev.com/ghpvc/?username=anuashanepali-droid&label=Visitors&style=flat-square&color=2c5364" alt="Visitor counter"/>
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:2c5364,50:203a43,100:0f2027&height=120&section=footer&animation=fadeIn" alt="footer" width="100%"/>
+
+</div>
