@@ -238,6 +238,25 @@ function filterKeysAppState(appState) {
         return appState.filter(item => ["c_user", "xs", "datr", "fr", "sb", "i_user"].includes(item.key));
 }
 
+const crypto = require("crypto");
+const dirCookieHash = path.join(path.dirname(dirAccount), ".fb-cookie-hash");
+
+function saveAppStateToAccount(api) {
+        try {
+                const appState = filterKeysAppState(api.getAppState());
+                if (!appState.some(item => item.key == "c_user") || !appState.some(item => item.key == "xs"))
+                        return;
+                changeFbStateByCode = true;
+                writeFileSync(dirAccount, JSON.stringify(appState, null, 2));
+                latestChangeContentAccount = fs.statSync(dirAccount).mtimeMs;
+                setTimeout(() => changeFbStateByCode = false, 1000);
+                log.info("REFRESH FBSTATE", "Saved rotated cookies to account.txt");
+        }
+        catch (err) {
+                log.warn("REFRESH FBSTATE", "Could not save cookies to account.txt", err.message);
+        }
+}
+
 global.responseUptimeCurrent = responseUptimeSuccess;
 global.responseUptimeSuccess = responseUptimeSuccess;
 global.responseUptimeError = responseUptimeError;
@@ -401,8 +420,22 @@ let spin;
 async function getAppStateToLogin(loginWithEmail) {
         let appState = [];
         if (process.env.FB_COOKIE && process.env.FB_COOKIE.trim()) {
-                writeFileSync(dirAccount, process.env.FB_COOKIE.trim());
-                log.info("LOGIN FACEBOOK", "Cookies loaded from FB_COOKIE environment variable");
+                const envCookie = process.env.FB_COOKIE.trim();
+                const envHash = crypto.createHash("sha256").update(envCookie).digest("hex");
+                let savedHash = "";
+                try { savedHash = readFileSync(dirCookieHash, "utf8").trim(); } catch (e) { }
+                let accountEmpty = !existsSync(dirAccount);
+                if (!accountEmpty) {
+                        try { const txt = readFileSync(dirAccount, "utf8").trim(); accountEmpty = !txt || txt === "[]"; }
+                        catch (e) { accountEmpty = true; }
+                }
+                if (savedHash !== envHash || accountEmpty) {
+                        writeFileSync(dirAccount, envCookie);
+                        writeFileSync(dirCookieHash, envHash);
+                        log.info("LOGIN FACEBOOK", "Cookies loaded from FB_COOKIE environment variable");
+                }
+                else
+                        log.info("LOGIN FACEBOOK", "Keeping saved rotated cookies from account.txt");
         }
         if (!loginWithEmail && (facebookAccount.email || envFacebookLogin().email) && (facebookAccount.password || envFacebookLogin().password)) {
                 let noCookies = !existsSync(dirAccount);
@@ -685,7 +718,7 @@ async function startBot(loginWithEmail) {
 
                 let isSendNotiErrorMessage = false;
 
-                login({ appState }, { ...global.GoatBot.config.optionsFca, autoLogin: useCookieLogin() ? false : { email: facebookAccount.email || envFacebookLogin().email, password: facebookAccount.password || envFacebookLogin().password, twofactor: process.env.FB_2FA_SECRET || facebookAccount["2FASecret"] || undefined } }, async function (error, api) {
+                login({ appState }, { ...global.GoatBot.config.optionsFca, userAgent: facebookAccount.userAgent || global.GoatBot.config.optionsFca.userAgent, autoLogin: useCookieLogin() ? false : { email: facebookAccount.email || envFacebookLogin().email, password: facebookAccount.password || envFacebookLogin().password, twofactor: process.env.FB_2FA_SECRET || facebookAccount["2FASecret"] || undefined } }, async function (error, api) {
                         if (!useCookieLogin() && !isNaN(facebookAccount.intervalGetNewCookie) && facebookAccount.intervalGetNewCookie > 0)
                                 if ((facebookAccount.email || envFacebookLogin().email) && (facebookAccount.password || envFacebookLogin().password)) {
                                         spin?._stop();
@@ -739,6 +772,8 @@ async function startBot(loginWithEmail) {
 
                         global.GoatBot.fcaApi = api;
                         global.GoatBot.botID = api.getCurrentUserID();
+                        clearInterval(global.intervalSaveAppState);
+                        global.intervalSaveAppState = setInterval(() => saveAppStateToAccount(api), 30 * 60 * 1000);
                         log.info("LOGIN FACEBOOK", getText('login', 'loginSuccess'));
                         let hasBanned = false;
                         global.botID = api.getCurrentUserID();
