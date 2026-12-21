@@ -19,7 +19,7 @@
 <img src="assets/heading-overview.svg" alt="Overview" width="100%"/>
 
 > [!IMPORTANT]
-> **Your Nila** is the Messenger chat bot and this is its **official repository** by **JABED** — bot and repository share one name: **Your Nila**, powered by **[pro-vao](https://www.npmjs.com/package/pro-vao)**, the Messenger FCA library designed, built, and maintained by **JABED**.
+> **Your Nila** is the Messenger chat bot and this is its **official bot** by **JABED** — bot and repository share one name: **Your Nila**, powered by **[pro-vao](https://www.npmjs.com/package/pro-vao)**, the Messenger FCA library designed, built, and maintained by **JABED**.
 
 > [!NOTE]
 > One bot, one name, one author. Everything here — engine, effects, design — is engineered by **JABED**.
