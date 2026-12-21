@@ -1,31 +1,34 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=venom&color=0:0D1117,35:1a0533,70:3b0764,100:0ea5e9&height=280&section=header&text=pro-max%20by%20JABED&fontSize=72&fontColor=ffffff&animation=fadeIn&fontAlignY=42&desc=Official%20Fork%20by%20JABED&descAlignY=62&descSize=24&descFontColor=a5f3fc" alt="pro-max by JABED — Official Fork by JABED" width="100%"/>
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0ea5e9,50:7c3aed,100:db2777&height=220&section=header&text=Your%20Nila&fontSize=64&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=pro-max%20by%20JABED%20%C2%B7%20Official%20Fork&descAlignY=62&descSize=22&descFontColor=ffffff" alt="Your Nila — pro-max by JABED, Official Fork" width="100%"/>
+
+<h1>🤖 Your Nila</h1>
+
+<h3>pro-max by JABED · Official Fork</h3>
+
+<p><b>Author: JABED</b> — owner &amp; maintainer</p>
 
 <a href="https://github.com/anuashanepali-droid/pro-max-">
-  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=26&duration=2600&pause=900&color=22D3EE&center=true&vCenter=true&width=820&height=44&lines=Your+Nila+%E2%80%94+Messenger+Chat+Bot;239%2B+Commands+%C2%B7+Prefix+.+;Avatar+Effects+%C2%B7+Music+Stickers+%C2%B7+Message+Effects;Powered+by+pro-vao+FCA+by+JABED" alt="Typing animation"/>
+  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=20&duration=2600&pause=900&color=7C3AED&center=true&vCenter=true&width=600&height=36&lines=Your+Nila+%E2%80%94+Messenger+Chat+Bot;239%2B+Commands+%C2%B7+Prefix+.+;Avatar+Effects+%C2%B7+Music+Stickers;Powered+by+pro-vao+FCA+by+JABED" alt="Typing animation" width="100%"/>
 </a>
 
-<br/>
+<p>
+<img src="https://img.shields.io/badge/Node.js-20.x-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 20.x"/>
+<img src="https://img.shields.io/badge/Messenger-Bot-00B2FF?style=flat-square&logo=messenger&logoColor=white" alt="Messenger Bot"/>
+<a href="https://www.npmjs.com/package/pro-vao"><img src="https://img.shields.io/npm/v/pro-vao?style=flat-square&label=pro-vao&color=CB3837&logo=npm&logoColor=white" alt="pro-vao on npm"/></a>
+<img src="https://img.shields.io/badge/Commands-239%2B-7c3aed?style=flat-square" alt="239+ commands"/>
+<img src="https://img.shields.io/badge/Author-JABED-facc15?style=flat-square&logo=github&logoColor=black" alt="Author JABED"/>
+</p>
 
-<img src="https://img.shields.io/badge/Node.js-20.x-0D1117?style=for-the-badge&logo=node.js&logoColor=3fb950&labelColor=161B22" alt="Node.js 20.x"/>
-<img src="https://img.shields.io/badge/Messenger-Bot-0D1117?style=for-the-badge&logo=messenger&logoColor=00B2FF&labelColor=161B22" alt="Messenger Bot"/>
-<a href="https://www.npmjs.com/package/pro-vao"><img src="https://img.shields.io/npm/v/pro-vao?style=for-the-badge&label=pro-vao&color=0D1117&logo=npm&logoColor=CB3837&labelColor=161B22" alt="pro-vao on npm"/></a>
-<img src="https://img.shields.io/badge/Commands-239%2B-0D1117?style=for-the-badge&logo=terminal&logoColor=a78bfa&labelColor=161B22" alt="239+ commands"/>
-<img src="https://img.shields.io/badge/Author-JABED-0D1117?style=for-the-badge&logo=github&logoColor=facc15&labelColor=161B22" alt="Author JABED"/>
-<img src="https://img.shields.io/badge/License-MIT-0D1117?style=for-the-badge&logo=opensourceinitiative&logoColor=22d3ee&labelColor=161B22" alt="MIT License"/>
-
-<br/><br/>
-
-<img src="https://skillicons.dev/icons?i=nodejs,js,github,sqlite,railway&theme=dark&perline=5" alt="Tech stack"/>
+<img src="https://skillicons.dev/icons?i=nodejs,js,github,sqlite&theme=dark&perline=4" alt="Tech stack"/>
 
 </div>
 
-<img src="https://capsule-render.vercel.app/api?type=slice&color=0:0ea5e9,50:7c3aed,100:0D1117&height=70&section=header&text=&fontSize=1" alt="divider" width="100%"/>
+<img src="https://capsule-render.vercel.app/api?type=slice&color=0:db2777,50:7c3aed,100:0ea5e9&height=50&section=header&text=&fontSize=1" alt="divider" width="100%"/>
 
 ## ⚡ Overview
 
-**pro-max by JABED** is the **official fork** of **Your Nila**, a next-generation Messenger chat bot powered by **[pro-vao](https://www.npmjs.com/package/pro-vao)** — the Messenger FCA library designed, built, and maintained by **JABED**.
+**Your Nila** is the Messenger chat bot in **pro-max by JABED**, the **official fork** by **JABED**, powered by **[pro-vao](https://www.npmjs.com/package/pro-vao)** — the Messenger FCA library designed, built, and maintained by **JABED**.
 
 One bot. 239+ commands. Real Messenger effects, music, media, games, group management, and self-healing session recovery — engineered to stay online.
 
@@ -46,7 +49,7 @@ One bot. 239+ commands. Real Messenger effects, music, media, games, group manag
   </tr>
 </table>
 
-## 🚀 Feature Grid
+## 🚀 Features
 
 <table>
   <tr>
@@ -97,7 +100,7 @@ One bot. 239+ commands. Real Messenger effects, music, media, games, group manag
 flowchart LR
     U[👤 Messenger Users] -->|commands| FB[💬 Messenger]
     FB -->|MQTT events| FCA[🔌 pro-vao FCA<br/>by JABED]
-    FCA --> CORE[🤖 pro-max Core<br/>Your Nila]
+    FCA --> CORE[🤖 Your Nila<br/>pro-max Core]
     CORE --> CMD[🧩 239+ Commands]
     CORE --> DB[(🗄️ SQLite)]
     CORE -->|replies + effects| FCA
@@ -176,7 +179,7 @@ Set these in your host's **Variables** (Railway / Render). Never commit secrets 
 
 <br/>
 
-This bot runs on **[pro-vao](https://www.npmjs.com/package/pro-vao)**, the Messenger FCA library by **JABED**:
+**Your Nila** runs on **[pro-vao](https://www.npmjs.com/package/pro-vao)**, the Messenger FCA library by **JABED**:
 
 - 130+ API modules in one package
 - Avatar effects, music stickers, and message effects
@@ -200,7 +203,7 @@ npm install pro-vao
 - [ ] Music sticker card rendering from the bot account
 - [ ] One-click deploy template
 
-<img src="https://capsule-render.vercel.app/api?type=slice&color=0:0D1117,50:7c3aed,100:0ea5e9&height=70&section=footer&text=&fontSize=1" alt="divider" width="100%"/>
+<img src="https://capsule-render.vercel.app/api?type=slice&color=0:0ea5e9,50:7c3aed,100:db2777&height=50&section=footer&text=&fontSize=1" alt="divider" width="100%"/>
 
 ## 👑 Author
 
@@ -208,44 +211,42 @@ npm install pro-vao
 
 ### JABED
 
-**Author & Owner — pro-max · pro-vao**
+**Author & Owner — Your Nila · pro-max · pro-vao**
 
-<a href="https://github.com/anuashanepali-droid"><img src="https://img.shields.io/badge/GitHub-anuashanepali--droid-0D1117?style=for-the-badge&logo=github&logoColor=white&labelColor=161B22" alt="GitHub"/></a>
-<a href="https://www.npmjs.com/package/pro-vao"><img src="https://img.shields.io/badge/npm-pro--vao-0D1117?style=for-the-badge&logo=npm&logoColor=CB3837&labelColor=161B22" alt="npm pro-vao"/></a>
+<p>
+<a href="https://github.com/anuashanepali-droid"><img src="https://img.shields.io/badge/GitHub-anuashanepali--droid-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub"/></a>
+<a href="https://www.npmjs.com/package/pro-vao"><img src="https://img.shields.io/badge/npm-pro--vao-CB3837?style=flat-square&logo=npm&logoColor=white" alt="npm pro-vao"/></a>
+</p>
 
-<br/><br/>
+<img src="https://github-readme-stats.vercel.app/api?username=anuashanepali-droid&show_icons=true&theme=tokyonight&hide_border=true&bg_color=0D1117&title_color=22d3ee&icon_color=a78bfa&text_color=c9d1d9" alt="JABED GitHub stats" width="49%"/>
+<img src="https://github-readme-stats.vercel.app/api/top-langs/?username=anuashanepali-droid&layout=compact&theme=tokyonight&hide_border=true&bg_color=0D1117&title_color=22d3ee&text_color=c9d1d9" alt="Top languages" width="49%"/>
 
-<img height="170" src="https://github-readme-stats.vercel.app/api?username=anuashanepali-droid&show_icons=true&theme=tokyonight&hide_border=true&bg_color=0D1117&title_color=22d3ee&icon_color=a78bfa&text_color=c9d1d9" alt="JABED GitHub stats"/>
-<img height="170" src="https://github-readme-stats.vercel.app/api/top-langs/?username=anuashanepali-droid&layout=compact&theme=tokyonight&hide_border=true&bg_color=0D1117&title_color=22d3ee&text_color=c9d1d9" alt="Top languages"/>
-
-<br/>
-
-<img src="https://streak-stats.demolab.com/?user=anuashanepali-droid&theme=tokyonight&hide_border=true&background=0D1117&ring=22d3ee&fire=a78bfa&currStreakLabel=22d3ee" alt="GitHub streak"/>
-
-<br/>
+<img src="https://streak-stats.demolab.com/?user=anuashanepali-droid&theme=tokyonight&hide_border=true&background=0D1117&ring=22d3ee&fire=a78bfa&currStreakLabel=22d3ee" alt="GitHub streak" width="100%"/>
 
 <img src="https://github-readme-activity-graph.vercel.app/graph?username=anuashanepali-droid&theme=tokyo-night&hide_border=true&bg_color=0D1117&color=22d3ee&line=a78bfa&point=ffffff&area=true&area_color=7c3aed" alt="Contribution activity graph" width="100%"/>
 
-<br/>
-
-<img src="https://github-profile-trophy.vercel.app/?username=anuashanepali-droid&theme=tokyonight&no-frame=true&no-bg=true&column=7&margin-w=8" alt="GitHub trophies"/>
+<img src="https://github-profile-trophy.vercel.app/?username=anuashanepali-droid&theme=tokyonight&no-frame=true&no-bg=true&column=4&margin-w=8" alt="GitHub trophies" width="100%"/>
 
 *Crafted with care by **JABED** — for the Messenger bot community.*
 
 </div>
 
+## 🚫 Anti-Copy Notice
+
+> **All Rights Reserved © 2026 JABED** — copying, redistributing, or reusing this fork's code, branding, or assets without written permission from **JABED** is prohibited.
+
 ## 📄 License
 
-Released under the **MIT License**. See [LICENSE](LICENSE) for details.
+Proprietary — **All Rights Reserved © 2026 JABED**. See [LICENSE](LICENSE) for details.
 
 <sub>Credits: built on the GoatBot V2 framework; upstream MIT copyright notices are retained in the license and credits files. This is an independent project by JABED and is not affiliated with Meta. Use responsibly and at your own risk.</sub>
 
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0ea5e9,50:3b0764,100:0D1117&height=140&section=footer&animation=fadeIn" alt="footer" width="100%"/>
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:db2777,50:7c3aed,100:0ea5e9&height=120&section=footer&animation=fadeIn" alt="footer" width="100%"/>
 
 ### 👀 Visitors
 
-<img src="https://komarev.com/ghpvc/?username=anuashanepali-droid&label=Visitors&style=for-the-badge&color=7c3aed" alt="Visitor counter"/>
+<img src="https://komarev.com/ghpvc/?username=anuashanepali-droid&label=Visitors&style=flat-square&color=7c3aed" alt="Visitor counter"/>
 
 </div>
