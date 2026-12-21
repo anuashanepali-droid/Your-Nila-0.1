@@ -475,7 +475,9 @@ async function getAppStateToLogin(loginWithEmail) {
                                 spin._start();
                                 appState = accountText.split(';')
                                         .map(i => {
-                                                const [key, value] = i.split('=');
+                                                const eq = i.indexOf('=');
+                                                const key = eq > -1 ? i.slice(0, eq) : i;
+                                                const value = eq > -1 ? i.slice(eq + 1) : "";
                                                 return {
                                                         key: (key || "").trim(),
                                                         value: (value || "").trim(),
