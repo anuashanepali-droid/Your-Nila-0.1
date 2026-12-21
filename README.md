@@ -6,7 +6,7 @@
 
 # 🤖 Your Nila
 
-### Official Repository · by JABED
+### Official BOT · by JABED
 
 **Author: JABED** — owner & maintainer
 
