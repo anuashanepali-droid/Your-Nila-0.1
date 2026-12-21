@@ -18,7 +18,11 @@
 
 <img src="assets/heading-overview.svg" alt="Overview" width="100%"/>
 
-**Your Nila** is the Messenger chat bot and this is its **official repository** by **JABED** — bot and repository share one name: **Your Nila**, powered by **[pro-vao](https://www.npmjs.com/package/pro-vao)** — the Messenger FCA library designed, built, and maintained by **JABED**.
+> [!IMPORTANT]
+> **Your Nila** is the Messenger chat bot and this is its **official repository** by **JABED** — bot and repository share one name: **Your Nila**, powered by **[pro-vao](https://www.npmjs.com/package/pro-vao)**, the Messenger FCA library designed, built, and maintained by **JABED**.
+
+> [!NOTE]
+> One bot, one name, one author. Everything here — engine, effects, design — is engineered by **JABED**.
 
 | | |
 |---|---|
@@ -36,14 +40,33 @@
 
 <img src="assets/features.svg" alt="Avatar Effect · Music Sticker · 239+ Commands · Session Recovery" width="100%"/>
 
-- 🎭 **Avatar Effects** — Messenger avatar text effects (love, anger, laugh, cry) with pop-up animation and tap-to-replay.
-- 🎵 **Music Stickers** — real music sticker cards, song search, and instant audio previews inside chat.
-- 💥 **Message Effects** — love, gift wrap, celebration, and fire power-up effects on any message.
-- 🛡️ **Session Recovery** — watchdog reconnect with backoff, health checks, checkpoint protection, and automatic runtime refresh.
-- 🧠 **Human-Like Sending** — send queue, smart pacing, typing indicators, and duplicate-event filtering.
-- 👥 **Group Management** — admin tools, welcome/leave messages, moderation, rank, and economy systems.
-- 🖼️ **Media Engine** — image, video, sticker, GIF, and canvas-generated artwork commands.
-- 🌐 **Multi-Language** — English and Bengali command support with per-group language settings.
+| ✨ Feature | 📖 What it does |
+|---|---|
+| 🎭 **Avatar Effects** | Messenger avatar text effects (love, anger, laugh, cry) with pop-up animation and tap-to-replay |
+| 🎵 **Music Stickers** | Real music sticker cards, song search, and instant audio previews inside chat |
+| 💥 **Message Effects** | Love, gift wrap, celebration, and fire power-up effects on any message |
+| 🛡️ **Session Recovery** | Watchdog reconnect with backoff, health checks, checkpoint protection, automatic runtime refresh |
+| 🧠 **Human-Like Sending** | Send queue, smart pacing, typing indicators, duplicate-event filtering |
+| 👥 **Group Management** | Admin tools, welcome/leave messages, moderation, rank, and economy systems |
+| 🖼️ **Media Engine** | Image, video, sticker, GIF, and canvas-generated artwork commands |
+| 🌐 **Multi-Language** | English and Bengali command support with per-group language settings |
+
+> [!TIP]
+> Try `.provaotest avatar anger Ohho` and `.provaotest music` to see the flagship effects live.
+
+<details>
+<summary><b>🔍 More about the engine</b></summary>
+
+<br>
+
+| ⚙️ System | 📖 Detail |
+|---|---|
+| 🔌 **FCA** | pro-vao by JABED — 130+ API modules in one package |
+| 🔐 **Login** | Cookie login, email/password with web fallback, checkpoint protection |
+| ❤️ **Health** | Live health checks, MQTT watchdog, automatic reconnect |
+| 🔔 **Updates** | Update notifications — the library never downloads code by itself |
+
+</details>
 
 <img src="assets/divider.svg" alt="" width="100%"/>
 
@@ -68,22 +91,37 @@ $ .provaotest health
   → live bot health status
 ```
 
+| ⌨️ Command | 🎯 Purpose |
+|---|---|
+| `.help` | Full command list |
+| `.provaotest avatar anger Ohho` | Avatar effect test |
+| `.provaotest music` | Music sticker test |
+| `.provaotest effect celebration Hello` | Message effect test |
+| `.provaotest health` | Live bot health status |
+
+> [!TIP]
+> Prefix is `.` — type `.help` in any chat to explore all 239+ commands.
+
 <img src="assets/divider.svg" alt="" width="100%"/>
 
 <img src="assets/heading-install.svg" alt="Install" width="100%"/>
 
-```bash
-git clone https://github.com/anuashanepali-droid/Your-Nila.git
-cd Your-Nila
-npm install
-npm start
-```
+| #️⃣ Step | 💻 Command |
+|---|---|
+| 1️⃣ Clone | `git clone https://github.com/anuashanepali-droid/Your-Nila.git` |
+| 2️⃣ Enter | `cd Your-Nila` |
+| 3️⃣ Install | `npm install` |
+| 4️⃣ Start | `npm start` |
+
+> [!NOTE]
+> Requires **Node.js 20.x**. Set your variables first (see Config below), then start the bot.
 
 <img src="assets/divider.svg" alt="" width="100%"/>
 
 <img src="assets/heading-config.svg" alt="Config" width="100%"/>
 
-Set these in your host's **Variables** (Railway / Render). Never commit secrets to GitHub and never share them with anyone.
+> [!IMPORTANT]
+> Set these in your host's **Variables** (Railway / Render). Never commit secrets to GitHub and never share them with anyone.
 
 | Variable | Description |
 |---|---|
@@ -93,31 +131,35 @@ Set these in your host's **Variables** (Railway / Render). Never commit secrets 
 | `FB_2FA_SECRET` | Two-factor secret, if 2FA is enabled |
 | `FB_LOGIN_PROXY` | Optional login-only proxy for home-IP login |
 
+> [!WARNING]
 > 🔒 **Security:** your cookie, password, and tokens are account keys. Keep them only in your host's Variables — never in chat, never in code, never in screenshots.
 
 <img src="assets/divider.svg" alt="" width="100%"/>
 
 <img src="assets/heading-deploy.svg" alt="Deploy" width="100%"/>
 
-**Railway (recommended)**
+| ☁️ Host | #️⃣ Steps |
+|---|---|
+| 🚂 **Railway** ⭐ recommended | 1. Create a project from this GitHub repository<br>2. Add variables under **Variables**<br>3. Deploy — bot starts with `npm start` |
+| 🎨 **Render** | 1. Create a **Web Service** from this repository<br>2. Build: `npm install` · Start: `npm start`<br>3. Add variables, then deploy |
 
-1. Create a new project and deploy from this GitHub repository.
-2. Add the environment variables under **Variables**.
-3. Deploy — the bot starts automatically with `npm start`.
+> [!TIP]
+> **Powered by pro-vao — the FCA by JABED.** Your Nila runs on **[pro-vao](https://www.npmjs.com/package/pro-vao)**: 130+ API modules, avatar effects, music stickers, message effects, cookie and email/password login with web fallback, checkpoint protection, login-only proxy support, session recovery, health checks, and update notifications.
 
-**Render**
+<details>
+<summary><b>🔌 Use pro-vao in your own project</b></summary>
 
-1. Create a **Web Service** from this repository.
-2. Build command: `npm install` · Start command: `npm start`
-3. Add the environment variables, then deploy.
-
-**Powered by pro-vao — the FCA by JABED**
-
-**Your Nila** runs on **[pro-vao](https://www.npmjs.com/package/pro-vao)**, the Messenger FCA library by **JABED**: 130+ API modules in one package, avatar effects, music stickers, message effects, cookie and email/password login with web fallback, checkpoint protection, login-only proxy support, session recovery, health checks, and update notifications.
+<br>
 
 ```bash
 npm install pro-vao
 ```
+
+| 📦 Package | 👑 Author |
+|---|---|
+| [pro-vao on npm](https://www.npmjs.com/package/pro-vao) | **JABED** |
+
+</details>
 
 <img src="assets/divider.svg" alt="" width="100%"/>
 
@@ -131,15 +173,34 @@ npm install pro-vao
 - [ ] Music sticker card rendering from the bot account
 - [ ] One-click deploy template
 
+> [!NOTE]
+> Avatar and music rendering from the bot account are the flagship goals — in active testing.
+
 <img src="assets/divider.svg" alt="" width="100%"/>
 
 <img src="assets/heading-author.svg" alt="About the Author — JABED" width="100%"/>
 
 <img src="assets/about.svg" alt="JABED — Creator of pro-vao · Author of Your Nila" width="100%"/>
 
-**JABED** is a Messenger bot developer and the author & owner of this project. He is the **creator of [pro-vao](https://www.npmjs.com/package/pro-vao)** — his own Messenger FCA library published on npm with 130+ API modules — and the **author of Your Nila** — both the bot and this official repository.
+> [!IMPORTANT]
+> **JABED** is a Messenger bot developer and the author & owner of this project — **creator of [pro-vao](https://www.npmjs.com/package/pro-vao)** (130+ API modules on npm) and **author of Your Nila**, both the bot and this official repository.
 
-JABED builds Messenger automation end to end: real **avatar text effects**, **music stickers**, message effects, human-like sending, session recovery that keeps the bot online, and 239+ commands for media, games, economy, and group management. Everything in Your Nila — the engine, the effects, the design — is engineered and maintained by JABED himself.
+| 🛠️ JABED builds | 📖 Detail |
+|---|---|
+| 🎭 **Avatar text effects** | Real Messenger avatar pop-up effects |
+| 🎵 **Music stickers** | Real music sticker cards in chat |
+| 🧠 **Human-like sending** | Pacing, typing indicators, send queue |
+| 🛡️ **Session recovery** | Keeps the bot online automatically |
+| 🧩 **239+ commands** | Media, games, economy, group management |
+
+<details>
+<summary><b>👑 More about JABED</b></summary>
+
+<br>
+
+Everything in Your Nila — the engine, the effects, the design — is engineered and maintained by **JABED** himself. He builds Messenger automation end to end and publishes his own FCA library, **pro-vao**, for the community.
+
+</details>
 
 | | |
 |---|---|
@@ -158,6 +219,7 @@ JABED builds Messenger automation end to end: real **avatar text effects**, **mu
 
 <img src="assets/heading-anti-copy.svg" alt="Anti-Copy" width="100%"/>
 
+> [!CAUTION]
 > **All Rights Reserved © 2026 JABED** — copying, redistributing, or reusing Your Nila's code, branding, or assets without written permission from **JABED** is prohibited.
 
 Proprietary — **All Rights Reserved © 2026 JABED**. See [LICENSE](LICENSE) for details.
