@@ -1,4 +1,11 @@
 const Canvas = require("canvas");
+const fs = require("fs");
+function safeRegisterFont(name, options) {
+	try {
+		const file = name.includes("/") ? name : __dirname + "/assets/font/" + name;
+		if (fs.existsSync(file)) Canvas.registerFont(file, options);
+	} catch (e) { }
+}
 const { uploadZippyshare } = global.utils;
 
 const defaultFontName = "BeVietnamPro-SemiBold";
@@ -6,10 +13,10 @@ const defaultPathFontName = `${__dirname}/assets/font/BeVietnamPro-SemiBold.ttf`
 const { randomString } = global.utils;
 const percentage = total => total / 100;
 
-Canvas.registerFont(`${__dirname}/assets/font/BeVietnamPro-Bold.ttf`, {
+safeRegisterFont("BeVietnamPro-Bold.ttf", {
 	family: "BeVietnamPro-Bold"
 });
-Canvas.registerFont(defaultPathFontName, {
+safeRegisterFont("BeVietnamPro-SemiBold.ttf", {
 	family: defaultFontName
 });
 
@@ -222,7 +229,7 @@ class RankCard {
 	 * 	.registerFont("path/to/font.ttf", "FontName");
 	 */
 	registerFont(path, name) {
-		Canvas.registerFont(path, {
+		safeRegisterFont(path, {
 			family: name
 		});
 		return this;

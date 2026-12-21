@@ -3,6 +3,12 @@ const fs = require("fs-extra");
 const axios = require("axios");
 const cheerio = require("cheerio");
 const Canvas = require("canvas");
+function safeRegisterFont(name, options) {
+	try {
+		const file = __dirname + "/assets/font/" + name;
+		if (fs.existsSync(file)) Canvas.registerFont(file, options);
+	} catch (e) { }
+}
 const https = require("https");
 const agent = new https.Agent({
 	rejectUnauthorized: false
@@ -112,8 +118,7 @@ module.exports = {
 };
 
 
-const pathFont = __dirname + "/assets/font/Kanit-SemiBoldItalic.ttf";
-Canvas.registerFont(pathFont, {
+safeRegisterFont("Kanit-SemiBoldItalic.ttf", {
 	family: "Kanit SemiBold"
 });
 

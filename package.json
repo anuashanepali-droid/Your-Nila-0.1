@@ -60,8 +60,7 @@
     "ffmpeg-static": "^5.3.0"
   },
   "scripts": {
-    "prestart": "node scripts/download-fonts.js",
-    "start": "node scripts/download-fonts.js && node index.js",
+    "start": "node index.js",
     "dev": "NODE_ENV=development node index.js",
     "prod": "NODE_ENV=production node index.js"
   },

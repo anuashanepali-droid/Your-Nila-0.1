@@ -1,14 +1,18 @@
 const axios = require("axios");
 const moment = require("moment-timezone");
 const Canvas = require("canvas");
+function safeRegisterFont(name, options) {
+	try {
+		const file = __dirname + "/assets/font/" + name;
+		if (fs.existsSync(file)) Canvas.registerFont(file, options);
+	} catch (e) { }
+}
 const fs = require("fs-extra");
 
-Canvas.registerFont(
-	__dirname + "/assets/font/BeVietnamPro-SemiBold.ttf", {
+safeRegisterFont("BeVietnamPro-SemiBold.ttf", {
 	family: "BeVietnamPro-SemiBold"
 });
-Canvas.registerFont(
-	__dirname + "/assets/font/BeVietnamPro-Regular.ttf", {
+safeRegisterFont("BeVietnamPro-Regular.ttf", {
 	family: "BeVietnamPro-Regular"
 });
 

@@ -464,6 +464,45 @@ async function download(urls, file) {
 	return { ok: false, report };
 }
 
+const CMD_FONT_BASE = "https://raw.githubusercontent.com/google/fonts/main/ofl";
+const CMD_FONTS = [
+	["BeVietnamPro-Bold.ttf", CMD_FONT_BASE + "/bevietnampro/BeVietnamPro-Bold.ttf", "BeVietnamPro", "bold"],
+	["BeVietnamPro-Regular.ttf", CMD_FONT_BASE + "/bevietnampro/BeVietnamPro-Regular.ttf", "BeVietnamPro", "normal"],
+	["BeVietnamPro-SemiBold.ttf", CMD_FONT_BASE + "/bevietnampro/BeVietnamPro-SemiBold.ttf", "BeVietnamPro-SemiBold", "600"],
+	["Kanit-SemiBoldItalic.ttf", CMD_FONT_BASE + "/kanit/Kanit-SemiBoldItalic.ttf", "Kanit SemiBold", "normal"],
+	["NotoSans-Bold.ttf", CMD_FONT_BASE + "/notosans/NotoSans%5Bwdth%2Cwght%5D.ttf", "NotoSans", "bold"],
+	["NotoSans-Regular.ttf", CMD_FONT_BASE + "/notosans/NotoSans%5Bwdth%2Cwght%5D.ttf", "NotoSans", "normal"],
+	["NotoSans-SemiBold.ttf", CMD_FONT_BASE + "/notosans/NotoSans%5Bwdth%2Cwght%5D.ttf", "NotoSans", "600"],
+	["BeVietnamPro-Bold.ttf", CMD_FONT_BASE + "/bevietnampro/BeVietnamPro-Bold.ttf", "BeVietnamPro-Bold", "bold"],
+	["BeVietnamPro-Regular.ttf", CMD_FONT_BASE + "/bevietnampro/BeVietnamPro-Regular.ttf", "BeVietnamPro-Regular", "normal"]
+];
+
+function registerCmdFonts() {
+	let ok = 0;
+	try {
+		const canvas = require("canvas");
+		for (const [name, , family, weight] of CMD_FONTS) {
+			const file = path.join(FONT_DIR, name);
+			try {
+				if (fs.existsSync(file) && fs.statSync(file).size > 0) {
+					canvas.registerFont(file, { family, weight });
+					ok++;
+				}
+			} catch (e) { }
+		}
+	} catch (e) { }
+	return ok;
+}
+
+async function ensureCmdFonts() {
+	for (const [name, url] of CMD_FONTS) {
+		const file = path.join(FONT_DIR, name);
+		if (fs.existsSync(file) && fs.statSync(file).size > 0) continue;
+		await download([url], file);
+	}
+	return registerCmdFonts();
+}
+
 const TEST_LINES = ["🤖 BOT UPTIME ⚡ 🔥", "╭──── 𝗛𝗘𝗟𝗣 ────╮", "বাংলা: আমি বাংলায় গান গাই", "ᴘʀᴇꜰɪx ➤ ~ ✅ ❤️ 👍🏽 🇧🇩 👨‍👩‍👧"];
 
 function testImage() {
@@ -496,6 +535,8 @@ module.exports = {
 
 	onLoad: function () {
 		loadState();
+		registerCmdFonts();
+		ensureCmdFonts().catch(() => { });
 		registerBangla();
 		applyPatch();
 		// বাংলা ফন্ট না থাকলে নিজে নামিয়ে বসিয়ে নেয় (রিডিপ্লয়ের পরেও আবার নামবে)
