@@ -17,7 +17,7 @@ module.exports = {
 		role: 0,
 		description: { en: "Live test pro-vao avatar effect and music sticker (admin only)" },
 		category: "owner",
-		guide: { en: "   {pn} avatar love|anger|laugh|cry <message>\n   {pn} music\n   {pn} effect love|gift_wrap|celebration|fire <message>\n   {pn} health\n   {pn} last\n   {pn} update\n   {pn} search <song>\n   {pn} pending" }
+		guide: { en: "   {pn} avatar love|anger|laugh|cry <message>\n   {pn} music\n   {pn} effect love|gift_wrap|celebration|fire <message>\n   {pn} health\n   {pn} last\n   {pn} native\n   {pn} update\n   {pn} search <song>\n   {pn} pending" }
 	},
 
 	onStart: async function ({ api, args, event, message }) {
@@ -110,6 +110,23 @@ module.exports = {
 			}
 		}
 
+		if (mode === "native") {
+			try {
+				const login = require("pro-vao");
+				if (typeof login.exchangeCookiesForNativeSession !== "function")
+					return message.reply("❌ native exchange পাওয়া যাচ্ছে না — বটে নতুন pro-vao বসেছে কিনা দেখো।");
+				if (typeof api.getAppState !== "function")
+					return message.reply("❌ getAppState পাওয়া যাচ্ছে না।");
+				const appstate = await api.getAppState();
+				const session = await login.exchangeCookiesForNativeSession(appstate);
+				const token = !!(session && session.accessToken);
+				const cookies = !!(session && Array.isArray(session.sessionCookies) && session.sessionCookies.length);
+				return message.reply("🧪 native session exchange: সফল ✅\naccess token পাওয়া গেছে: " + (token ? "হ্যাঁ" : "না") + "\nsession cookies পাওয়া গেছে: " + (cookies ? "হ্যাঁ" : "না") + "\n(native avatar পাঠানো এখনো তৈরি না — শুধু exchange পরীক্ষা হলো)");
+			} catch (err) {
+				return message.reply("🧪 native session exchange: ব্যর্থ ❌\n" + (err.code ? err.code + ": " : "") + (err.message || "অজানা ভুল"));
+			}
+		}
+
 		if (mode === "update") {
 			if (typeof api.checkUpdate !== "function")
 				return message.reply("❌ checkUpdate পাওয়া যাচ্ছে না।");
@@ -146,6 +163,6 @@ module.exports = {
 			}
 		}
 
-		return message.reply("ব্যবহার:\n.provaotest avatar anger Ohho\n.provaotest music\n.provaotest effect celebration Hello\n.provaotest health\n.provaotest last\n.provaotest update\n.provaotest search love story\n.provaotest pending");
+		return message.reply("ব্যবহার:\n.provaotest avatar anger Ohho\n.provaotest music\n.provaotest effect celebration Hello\n.provaotest health\n.provaotest last\n.provaotest native\n.provaotest update\n.provaotest search love story\n.provaotest pending");
 	}
 };
