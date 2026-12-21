@@ -143,13 +143,13 @@ function rollingOverlay(shown) {
 
 async function sendBoard(message, commandName, game, extra) {
 	return sendGameGif(message, frame("🔢 HIGH-LOW", [
-		`🎰 বাজি: ${fmt(game.bet)} coin`,
-		`🔥 স্ট্রিক: ${game.streak} · মাল্টিপ্লায়ার: ${game.multi.toFixed(2)}x`,
-		`💵 এখন cashout করলে: ${fmt(game.bet * game.multi)} coin`,
+		`🎰 Bet: ${fmt(game.bet)} coin`,
+		`🔥 Streak: ${game.streak} · Multiplier: ${game.multi.toFixed(2)}x`,
+		`💵 Cash out now for: ${fmt(game.bet * game.multi)} coin`,
 		"─────────",
-		`🎲 বর্তমান সংখ্যা: ${game.current}`,
+		`🎲 Current number: ${game.current}`,
 		...(extra || []),
-		"👉 reply দাও: high (বেশি) / low (কম) / cashout"
+		"👉 Reply: high (higher) / low (lower) / cashout"
 	]), "highlow", drawHighLow(game, "HIGH OR LOW?", game.current), rollingOverlay(game.current), (err, info) => {
 		if (err || !info) return;
 		global.GoatBot.onReply.set(info.messageID, { commandName, messageID: info.messageID, author: game.author });
@@ -172,19 +172,19 @@ module.exports = {
 		try {
 			const senderID = event.senderID;
 			if (sessions.has(senderID))
-				return message.reply(frame("🔢 HIGH-LOW", ["⚠️ তোমার একটা খেলা ইতিমধ্যে চলছে!", "👉 ওই মেসেজে reply দাও: high / low / cashout"]));
+				return message.reply(frame("🔢 HIGH-LOW", ["⚠️ You already have a game in progress!", "👉 Reply to that message: high / low / cashout"]));
 			const bet = Math.floor(Number(args[0]));
 			if (!args[0] || !Number.isFinite(bet) || bet < MIN_BET || bet > MAX_BET)
-				return message.reply(frame("🔢 HIGH-LOW", [`❌ বাজি ${fmt(MIN_BET)} – ${fmt(MAX_BET)} coin এর মধ্যে দাও।`, "👉 উদাহরণ: .highlow 1000"]));
+				return message.reply(frame("🔢 HIGH-LOW", [`❌ Bet must be between ${fmt(MIN_BET)} – ${fmt(MAX_BET)} coin.`, "👉 Example: .highlow 1000"]));
 			const user = await usersData.get(senderID);
 			if ((user.money || 0) < bet)
-				return message.reply(frame("🔢 HIGH-LOW", [`❌ ব্যালেন্স কম! তোমার আছে ${fmt(user.money || 0)} coin।`]));
+				return message.reply(frame("🔢 HIGH-LOW", [`❌ Not enough balance! You have ${fmt(user.money || 0)} coin.`]));
 			await changeMoney(usersData, senderID, -bet);
 			const game = { author: senderID, bet, current: roll(), streak: 0, multi: 1 };
 			sessions.set(senderID, game);
-			return sendBoard(message, commandName, game, ["🤔 পরের সংখ্যাটা কি এর চেয়ে বেশি হবে, নাকি কম?"]);
+			return sendBoard(message, commandName, game, ["🤔 Will the next number be higher or lower than this?"]);
 		} catch (e) {
-			return message.reply("❌ কিছু একটা ভুল হলো, আবার চেষ্টা করো।");
+			return message.reply("❌ Something went wrong, please try again.");
 		}
 	},
 
@@ -197,34 +197,34 @@ module.exports = {
 				sessions.delete(event.senderID);
 				const payout = Math.floor(game.bet * game.multi);
 				const balance = await changeMoney(usersData, event.senderID, payout);
-				return sendGameGif(message, frame("💸 CASHOUT সফল!", [
-					`🔥 স্ট্রিক: ${game.streak} · মাল্টিপ্লায়ার: ${game.multi.toFixed(2)}x`,
-					`🎉 পেলে: ${fmt(payout)} coin`,
-					`💰 ব্যালেন্স: ${fmt(balance)} coin`
+				return sendGameGif(message, frame("💸 CASHOUT SUCCESSFUL!", [
+					`🔥 Streak: ${game.streak} · Multiplier: ${game.multi.toFixed(2)}x`,
+					`🎉 You got: ${fmt(payout)} coin`,
+					`💰 Balance: ${fmt(balance)} coin`
 				]), "highlow", drawHighLow(game, "CASHOUT!", game.current, payout), rollingOverlay(game.current), null, { api, unsend: true });
 			}
 			if (!["high", "low", "h", "l"].includes(text))
-				return message.reply("👉 high / low / cashout — এর একটা লিখে reply দাও।");
+				return message.reply("👉 Reply with one of: high / low / cashout.");
 			const guess = text === "h" ? "high" : text === "l" ? "low" : text;
 			const step = stepMultiplier(game.current, guess);
 			if (step === 0)
-				return message.reply(`⚠️ ${game.current} এর ${guess === "high" ? "বেশি" : "কম"} হওয়া অসম্ভব! অন্য দিকে বাজি ধরো অথবা cashout করো।`);
+				return message.reply(`⚠️ It is impossible to go ${guess === "high" ? "higher" : "lower"} than ${game.current}! Guess the other way or cash out.`);
 			const next = roll();
 			const won = guess === "high" ? next > game.current : next < game.current;
 			if (!won) {
 				sessions.delete(event.senderID);
-				const reason = next === game.current ? "একই সংখ্যা এসেছে!" : "ভুল অনুমান!";
-				return sendGameGif(message, frame("💥 HIGH-LOW শেষ!", [
+				const reason = next === game.current ? "The same number came up!" : "Wrong guess!";
+				return sendGameGif(message, frame("💥 HIGH-LOW OVER!", [
 					`🎲 ${game.current} → ${next} · ${reason}`,
-					`😢 হারলে ${fmt(game.bet)} coin (স্ট্রিক ছিল ${game.streak})।`
+					`😢 You lost ${fmt(game.bet)} coin (streak was ${game.streak}).`
 				]), "highlow", drawHighLow(game, `${game.current}  ->  ${next}`, next, 0), rollingOverlay(next), null, { api, unsend: true });
 			}
 			game.streak++;
 			game.multi = Math.floor(game.multi * step * 100) / 100;
 			game.current = next;
-			return sendBoard(message, commandName, game, [`✅ ঠিক! সংখ্যা হলো ${next} (+${step.toFixed(2)}x)`]);
+			return sendBoard(message, commandName, game, [`✅ Correct! The number is ${next} (+${step.toFixed(2)}x)`]);
 		} catch (e) {
-			return message.reply("❌ কিছু একটা ভুল হলো, আবার চেষ্টা করো।");
+			return message.reply("❌ Something went wrong, please try again.");
 		}
 	}
 };

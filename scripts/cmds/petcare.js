@@ -2,12 +2,12 @@ const { sendWithBanner, base, panel, roundRect, W, H } = require("./assets/gameB
 const { sendWithGif } = require("./assets/gifMaker");
 
 const PETS = {
-	cat: { emoji: "🐱", name: "বিড়াল", atk: 8, hp: 80 },
-	dog: { emoji: "🐶", name: "কুকুর", atk: 10, hp: 100 },
-	bird: { emoji: "🦜", name: "পাখি", atk: 7, hp: 60 },
-	rabbit: { emoji: "🐰", name: "খরগোশ", atk: 6, hp: 70 },
-	fox: { emoji: "🦊", name: "শিয়াল", atk: 12, hp: 90 },
-	dragon: { emoji: "🐲", name: "ড্রাগন", atk: 15, hp: 120 }
+	cat: { emoji: "🐱", name: "Cat", atk: 8, hp: 80 },
+	dog: { emoji: "🐶", name: "Dog", atk: 10, hp: 100 },
+	bird: { emoji: "🦜", name: "Bird", atk: 7, hp: 60 },
+	rabbit: { emoji: "🐰", name: "Rabbit", atk: 6, hp: 70 },
+	fox: { emoji: "🦊", name: "Fox", atk: 12, hp: 90 },
+	dragon: { emoji: "🐲", name: "Dragon", atk: 15, hp: 120 }
 };
 const ADOPT_COST = 1000;
 const FEED_COST = 100;
@@ -45,8 +45,8 @@ function statusLines(pet) {
 		`${base.emoji} ${pet.name} (${base.name}) · Level ${pet.level}`,
 		`⭐ EXP: ${pet.exp}/${pet.level * 100}`,
 		`❤️ HP: ${base.hp + pet.level * 10} · ⚔️ ATK: ${base.atk + pet.level * 2}`,
-		`🍖 পেট ভরা: ${bar(pet.hunger)} ${clamp(pet.hunger)}%`,
-		`😊 খুশি: ${bar(pet.happiness)} ${clamp(pet.happiness)}%`
+		`🍖 Fullness: ${bar(pet.hunger)} ${clamp(pet.hunger)}%`,
+		`😊 Happiness: ${bar(pet.happiness)} ${clamp(pet.happiness)}%`
 	];
 }
 
@@ -216,8 +216,8 @@ function sendPet(message, body, pet, subtitle) {
 		ctx.fillText(`ATK ${atk}`, 800, 272);
 		const bars = [
 			["EXP", clamp((pet.exp / (pet.level * 100)) * 100), "#c084fc", `${pet.exp}/${pet.level * 100}`],
-			["পেট ভরা", clamp(pet.hunger), "#4ade80", `${clamp(pet.hunger)}%`],
-			["খুশি", clamp(pet.happiness), "#f472b6", `${clamp(pet.happiness)}%`]
+			["Fullness", clamp(pet.hunger), "#4ade80", `${clamp(pet.hunger)}%`],
+			["Happiness", clamp(pet.happiness), "#f472b6", `${clamp(pet.happiness)}%`]
 		];
 		bars.forEach(([label, value, color, text], idx) => {
 			const y = 305 + idx * 78;
@@ -263,15 +263,15 @@ module.exports = {
 				const type = (args[1] || "").toLowerCase();
 				if (!PETS[type])
 					return message.reply(frame("🐾 PET CARE", [
-						"👉 কোন পোষা প্রাণী নেবে বেছে নাও:",
+						"👉 Choose a pet to adopt:",
 						...Object.entries(PETS).map(([id, p]) => `${p.emoji} ${id} (${p.name}) · ⚔️${p.atk} ❤️${p.hp}`),
-						`💸 দত্তক নিতে লাগবে ${fmt(ADOPT_COST)} coin`,
-						"👉 উদাহরণ: .petcare adopt cat মিনি"
+						`💸 Adoption cost: ${fmt(ADOPT_COST)} coins`,
+						"👉 Example: .petcare adopt cat Mini"
 					]));
 				if (pet)
-					return message.reply(frame("🐾 PET CARE", [`⚠️ তোমার ইতিমধ্যে ${PETS[pet.type].emoji} ${pet.name} আছে!`, "একজনই যথেষ্ট, ওকে ভালোবাসো। 💖"]));
+					return message.reply(frame("🐾 PET CARE", [`⚠️ You already have ${PETS[pet.type].emoji} ${pet.name}!`, "One pet is enough — give them all your love. 💖"]));
 				if ((user.money || 0) < ADOPT_COST)
-					return message.reply(frame("🐾 PET CARE", [`❌ ব্যালেন্স কম! লাগবে ${fmt(ADOPT_COST)} coin, তোমার আছে ${fmt(user.money || 0)} coin।`]));
+					return message.reply(frame("🐾 PET CARE", [`❌ Not enough balance! You need ${fmt(ADOPT_COST)} coins, you have ${fmt(user.money || 0)} coins.`]));
 				pet = {
 					type,
 					name: args.slice(2).join(" ").slice(0, 20) || PETS[type].name,
@@ -283,58 +283,58 @@ module.exports = {
 				};
 				user.data.pet = pet;
 				await usersData.set(senderID, { money: (user.money || 0) - ADOPT_COST, data: user.data });
-				const body = frame("🐾 নতুন বন্ধু!", [
-					`🎉 ${PETS[type].emoji} ${pet.name} এখন তোমার পোষা প্রাণী!`,
+				const body = frame("🐾 New Friend!", [
+					`🎉 ${PETS[type].emoji} ${pet.name} is now your pet!`,
 					...statusLines(pet),
-					"👉 খাওয়াতে: .petcare feed · খেলতে: .petcare play",
-					"⚔️ যুদ্ধ করতে: .battlepet @mention"
+					"👉 Feed: .petcare feed · Play: .petcare play",
+					"⚔️ Battle: .battlepet @mention"
 				]);
-				return sendPet(message, body, pet, "নতুন বন্ধু!");
+				return sendPet(message, body, pet, "New Friend!");
 			}
 
 			if (!pet)
-				return message.reply(frame("🐾 PET CARE", ["😢 তোমার কোনো পোষা প্রাণী নেই।", "👉 দত্তক নিতে: .petcare adopt"]));
+				return message.reply(frame("🐾 PET CARE", ["😢 You don't have a pet yet.", "👉 Adopt one: .petcare adopt"]));
 			applyDecay(pet);
 
 			if (sub === "feed") {
 				if ((user.money || 0) < FEED_COST)
-					return message.reply(frame("🐾 PET CARE", [`❌ খাবার কিনতে ${fmt(FEED_COST)} coin লাগবে, তোমার আছে ${fmt(user.money || 0)} coin।`]));
+					return message.reply(frame("🐾 PET CARE", [`❌ Food costs ${fmt(FEED_COST)} coins, you have ${fmt(user.money || 0)} coins.`]));
 				pet.hunger = clamp(pet.hunger + 30);
 				pet.happiness = clamp(pet.happiness + 5);
 				const leveled = gainExp(pet, 10);
 				user.data.pet = pet;
 				await usersData.set(senderID, { money: (user.money || 0) - FEED_COST, data: user.data });
-				const body = frame("🍖 খাওয়ানো হলো!", [
-					`${PETS[pet.type].emoji} ${pet.name} মজা করে খেলো! 😋`,
+				const body = frame("🍖 Fed!", [
+					`${PETS[pet.type].emoji} ${pet.name} enjoyed the meal! 😋`,
 					...statusLines(pet),
-					...(leveled ? [`🎉 Level Up! এখন Level ${pet.level}`] : [])
+					...(leveled ? [`🎉 Level Up! Now Level ${pet.level}`] : [])
 				]);
-				return sendPet(message, body, pet, "খাওয়ানো হলো!");
+				return sendPet(message, body, pet, "Fed!");
 			}
 
 			if (sub === "play") {
 				if (pet.hunger < 15)
-					return message.reply(frame("🐾 PET CARE", [`😢 ${pet.name} খুব ক্ষুধার্ত, খেলতে পারছে না।`, "👉 আগে খাওয়াও: .petcare feed"]));
+					return message.reply(frame("🐾 PET CARE", [`😢 ${pet.name} is too hungry to play.`, "👉 Feed first: .petcare feed"]));
 				pet.happiness = clamp(pet.happiness + 25);
 				pet.hunger = clamp(pet.hunger - 10);
 				const leveled = gainExp(pet, 15);
 				user.data.pet = pet;
 				await usersData.set(senderID, { data: user.data });
-				const body = frame("🎾 খেলা হলো!", [
-					`${PETS[pet.type].emoji} ${pet.name} খুব খুশি! 🥰`,
+				const body = frame("🎾 Play Time!", [
+					`${PETS[pet.type].emoji} ${pet.name} is very happy! 🥰`,
 					...statusLines(pet),
-					...(leveled ? [`🎉 Level Up! এখন Level ${pet.level}`] : [])
+					...(leveled ? [`🎉 Level Up! Now Level ${pet.level}`] : [])
 				]);
-				return sendPet(message, body, pet, "খেলা হলো!");
+				return sendPet(message, body, pet, "Play Time!");
 			}
 
 			user.data.pet = pet;
 			await usersData.set(senderID, { data: user.data });
-			const mood = pet.hunger < 30 ? "😢 ও ক্ষুধার্ত, খাওয়াও!" : pet.happiness < 30 ? "🥺 ও মন খারাপ, একটু খেলো!" : "🥰 ও খুব ভালো আছে!";
+			const mood = pet.hunger < 30 ? "😢 Your pet is hungry — feed them!" : pet.happiness < 30 ? "🥺 Your pet is feeling down — play a little!" : "🥰 Your pet is doing great!";
 			const body = frame("🐾 PET STATUS", [...statusLines(pet), mood, "👉 .petcare feed · .petcare play · ⚔️ .battlepet @mention"]);
-			return sendPet(message, body, pet, "তোমার পোষা প্রাণী");
+			return sendPet(message, body, pet, "Your Pet");
 		} catch (e) {
-			return message.reply("❌ কিছু একটা ভুল হলো, আবার চেষ্টা করো।");
+			return message.reply("❌ Something went wrong, please try again.");
 		}
 	}
 };

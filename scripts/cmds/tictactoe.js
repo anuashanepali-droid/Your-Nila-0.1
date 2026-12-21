@@ -71,11 +71,11 @@ function tttDraw(game, subtitle, winnerMark, progress = 1) {
 			ctx.fillText(fitText(ctx, player.name, 205), player.x + 117, 385);
 			ctx.font = "bold 22px BanglaFont, Sans";
 			ctx.fillStyle = player.won ? "#facc15" : player.active ? "#4ade80" : "rgba(255,255,255,0.55)";
-			ctx.fillText(player.won ? "WINNER" : player.active ? "তোমার পালা" : "অপেক্ষা করো", player.x + 117, 428);
+			ctx.fillText(player.won ? "WINNER" : player.active ? "YOUR TURN" : "WAITING", player.x + 117, 428);
 			if (game.bet > 0) {
 				ctx.fillStyle = "#fde68a";
 				ctx.font = "bold 23px BanglaFont, Sans";
-				ctx.fillText(`বাজি: ${fmt(game.bet)} coin`, player.x + 117, 472);
+				ctx.fillText(`Bet: ${fmt(game.bet)} coins`, player.x + 117, 472);
 			}
 		}
 		panel(ctx, 302, 160, 396, 396);
@@ -157,13 +157,13 @@ async function sendBoard(message, commandName, game, extra) {
 	const turnMark = game.turn === game.x ? "❌" : "⭕";
 	const body = frame("⭕ TIC-TAC-TOE ❌", [
 		`❌ ${game.xName}  🆚  ⭕ ${game.oName}`,
-		...(game.bet > 0 ? [`🎰 বাজি: ${fmt(game.bet)} coin করে · জিতলে ${fmt(game.bet * 2)} coin`] : []),
+		...(game.bet > 0 ? [`🎰 Bet: ${fmt(game.bet)} coins each · Winner gets ${fmt(game.bet * 2)} coins`] : []),
 		...boardLines(game),
 		"─────────",
 		...(extra || []),
-		`👉 ${turnMark} ${turnName}, তোমার পালা! 1-9 এর মধ্যে নম্বর লিখে reply দাও`
+		`👉 ${turnMark} ${turnName}, your turn! Reply with a number from 1-9`
 	]);
-	return sendGameGif(message, body, "tictactoe", (ctx, helpers, t) => tttDraw(game, `${turnName}, তোমার পালা!`, null, t)(ctx, helpers), null, (err, info) => {
+	return sendGameGif(message, body, "tictactoe", (ctx, helpers, t) => tttDraw(game, `${turnName}, your turn!`, null, t)(ctx, helpers), null, (err, info) => {
 		if (err || !info) return;
 		global.GoatBot.onReply.set(info.messageID, { commandName, messageID: info.messageID, author: game.x, players: [game.x, game.o] });
 	});
@@ -187,16 +187,16 @@ module.exports = {
 			const mentions = Object.keys(event.mentions || {});
 			const opponentID = mentions.find(id => id !== senderID);
 			if (!opponentID)
-				return message.reply(frame("⭕ TIC-TAC-TOE ❌", ["👉 যাকে চ্যালেঞ্জ করবে তাকে mention করো।", "👉 উদাহরণ: .tictactoe @friend 1000"]));
+				return message.reply(frame("⭕ TIC-TAC-TOE ❌", ["👉 Mention the person you want to challenge.", "👉 Example: .tictactoe @friend 1000"]));
 			if (games.has(senderID) || games.has(opponentID))
-				return message.reply(frame("⭕ TIC-TAC-TOE ❌", ["⚠️ তোমাদের কারো একটা খেলা ইতিমধ্যে চলছে!"]));
+				return message.reply(frame("⭕ TIC-TAC-TOE ❌", ["⚠️ One of you already has a game in progress!"]));
 			const betArg = args.find(a => /^\d+$/.test(a));
 			const bet = betArg ? Math.floor(Number(betArg)) : 0;
 			if (bet < 0 || bet > MAX_BET)
-				return message.reply(frame("⭕ TIC-TAC-TOE ❌", [`❌ বাজি সর্বোচ্চ ${fmt(MAX_BET)} coin হতে পারবে।`]));
+				return message.reply(frame("⭕ TIC-TAC-TOE ❌", [`❌ The maximum bet is ${fmt(MAX_BET)} coins.`]));
 			const [me, opponent] = await Promise.all([usersData.get(senderID), usersData.get(opponentID)]);
 			if (bet > 0 && ((me.money || 0) < bet || (opponent.money || 0) < bet))
-				return message.reply(frame("⭕ TIC-TAC-TOE ❌", [`❌ বাজির জন্য দুজনেরই ${fmt(bet)} coin থাকতে হবে।`]));
+				return message.reply(frame("⭕ TIC-TAC-TOE ❌", [`❌ Both players need ${fmt(bet)} coins for this bet.`]));
 			if (bet > 0) {
 				await changeMoney(usersData, senderID, -bet);
 				await changeMoney(usersData, opponentID, -bet);
@@ -212,9 +212,9 @@ module.exports = {
 			};
 			games.set(senderID, game);
 			games.set(opponentID, game);
-			return sendBoard(message, commandName, game, ["🏁 খেলা শুরু!"]);
+			return sendBoard(message, commandName, game, ["🏁 Game started!"]);
 		} catch (e) {
-			return message.reply("❌ কিছু একটা ভুল হলো, আবার চেষ্টা করো।");
+			return message.reply("❌ Something went wrong, please try again.");
 		}
 	},
 
@@ -223,12 +223,12 @@ module.exports = {
 			const game = games.get(event.senderID);
 			if (!game) return;
 			if (event.senderID !== game.turn)
-				return message.reply("⏳ এখন তোমার পালা না, অপেক্ষা করো!");
+				return message.reply("⏳ It's not your turn yet, please wait!");
 			const pos = parseInt((event.body || "").trim(), 10) - 1;
 			if (isNaN(pos) || pos < 0 || pos > 8)
-				return message.reply("👉 1 থেকে 9 এর মধ্যে একটা নম্বর লিখে reply দাও।");
+				return message.reply("👉 Reply with a number from 1 to 9.");
 			if (game.board[pos])
-				return message.reply("⚠️ ওই ঘরটা ইতিমধ্যে ভরা! অন্য নম্বর দাও।");
+				return message.reply("⚠️ That cell is already taken! Choose another number.");
 			game.board[pos] = game.turn === game.x ? "X" : "O";
 			const result = winnerOf(game.board);
 			if (result) {
@@ -239,8 +239,8 @@ module.exports = {
 						await changeMoney(usersData, game.x, game.bet);
 						await changeMoney(usersData, game.o, game.bet);
 					}
-					const body = frame("🤝 ড্র!", [...boardLines(game), "─────────", game.bet > 0 ? "💰 দুজনের বাজি ফেরত দেওয়া হলো।" : "কেউ জিতলো না!"]);
-					return sendGameGif(message, body, "tictactoe", (ctx, helpers, t) => tttDraw(game, "ড্র! কেউ জিতলো না", null, t)(ctx, helpers), null, null, { api, unsend: true });
+					const body = frame("🤝 DRAW!", [...boardLines(game), "─────────", game.bet > 0 ? "💰 Both bets have been refunded." : "Nobody won!"]);
+					return sendGameGif(message, body, "tictactoe", (ctx, helpers, t) => tttDraw(game, "Draw! Nobody won", null, t)(ctx, helpers), null, null, { api, unsend: true });
 				}
 				const winnerID = result === "X" ? game.x : game.o;
 				const winnerName = result === "X" ? game.xName : game.oName;
@@ -248,15 +248,15 @@ module.exports = {
 				const body = frame("🏆 TIC-TAC-TOE", [
 					...boardLines(game),
 					"─────────",
-					`🎉 ${result === "X" ? "❌" : "⭕"} ${winnerName} জিতলো!`,
-					...(game.bet > 0 ? [`💰 পুরস্কার: ${fmt(game.bet * 2)} coin`] : [])
+					`🎉 ${result === "X" ? "❌" : "⭕"} ${winnerName} won!`,
+					...(game.bet > 0 ? [`💰 Prize: ${fmt(game.bet * 2)} coins`] : [])
 				]);
-				return sendGameGif(message, body, "tictactoe", (ctx, helpers, t) => tttDraw(game, `${winnerName} জিতলো!`, result, t)(ctx, helpers), null, null, { api, unsend: true });
+				return sendGameGif(message, body, "tictactoe", (ctx, helpers, t) => tttDraw(game, `${winnerName} won!`, result, t)(ctx, helpers), null, null, { api, unsend: true });
 			}
 			game.turn = game.turn === game.x ? game.o : game.x;
 			return sendBoard(message, commandName, game);
 		} catch (e) {
-			return message.reply("❌ কিছু একটা ভুল হলো, আবার চেষ্টা করো।");
+			return message.reply("❌ Something went wrong, please try again.");
 		}
 	}
 };

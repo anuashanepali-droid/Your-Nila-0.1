@@ -55,7 +55,7 @@ function wordleDraw(game, subtitle) {
 				}
 			}
 		}
-		const legend = [["#22c55e", "সঠিক জায়গা"], ["#eab308", "ভুল জায়গা"], ["#334155", "নেই"]];
+		const legend = [["#22c55e", "Right place"], ["#eab308", "Wrong place"], ["#334155", "Not in word"]];
 		ctx.font = "bold 21px BanglaFont, Sans";
 		let lx = 330;
 		for (const [color, label] of legend) {
@@ -121,10 +121,10 @@ async function sendBoard(message, commandName, game, extra) {
 		...Array.from({ length: MAX_GUESSES - game.history.length }, () => "⬜⬜⬜⬜⬜"),
 		"─────────",
 		...(extra || []),
-		`🎯 বাকি চেষ্টা: ${MAX_GUESSES - game.history.length}টা`,
-		"👉 5 অক্ষরের ইংরেজি শব্দ লিখে reply দাও"
+		`🎯 Guesses left: ${MAX_GUESSES - game.history.length}`,
+		"👉 Reply with a 5-letter English word"
 	]);
-	return sendGameGif(message, body, "wordle", wordleDraw(game, `বাকি চেষ্টা: ${MAX_GUESSES - game.history.length}টা`), tilesOverlay(game), (err, info) => {
+	return sendGameGif(message, body, "wordle", wordleDraw(game, `Guesses left: ${MAX_GUESSES - game.history.length}`), tilesOverlay(game), (err, info) => {
 		if (err || !info) return;
 		global.GoatBot.onReply.set(info.messageID, { commandName, messageID: info.messageID, author: game.author });
 	});
@@ -146,16 +146,16 @@ module.exports = {
 		try {
 			const senderID = event.senderID;
 			if (sessions.has(senderID))
-				return sendBoard(message, commandName, sessions.get(senderID), ["⚠️ তোমার খেলা ইতিমধ্যে চলছে!"]);
+				return sendBoard(message, commandName, sessions.get(senderID), ["⚠️ Your game is already in progress!"]);
 			const game = { author: senderID, answer: WORDS[Math.floor(Math.random() * WORDS.length)], history: [] };
 			sessions.set(senderID, game);
 			return sendBoard(message, commandName, game, [
-				"🤔 আমি একটা 5 অক্ষরের ইংরেজি শব্দ ভেবেছি।",
-				"🟩 সঠিক জায়গায় · 🟨 আছে কিন্তু ভুল জায়গায় · ⬛ নেই",
-				"🏆 জিতলে পাবে 5000 coin পর্যন্ত!"
+				"🤔 I'm thinking of a 5-letter English word.",
+				"🟩 Right place · 🟨 In the word, wrong place · ⬛ Not in the word",
+				"🏆 Win up to 5000 coins!"
 			]);
 		} catch (e) {
-			return message.reply("❌ কিছু একটা ভুল হলো, আবার চেষ্টা করো।");
+			return message.reply("❌ Something went wrong, please try again.");
 		}
 	},
 
@@ -165,34 +165,34 @@ module.exports = {
 			if (!game) return;
 			const guess = (event.body || "").trim().toLowerCase();
 			if (!/^[a-z]{5}$/.test(guess))
-				return message.reply("👉 ঠিক 5 অক্ষরের ইংরেজি শব্দ লিখে reply দাও। (উদাহরণ: apple)");
+				return message.reply("👉 Reply with exactly a 5-letter English word. (Example: apple)");
 			game.history.push({ guess, marks: feedback(guess, game.answer) });
 			if (guess === game.answer) {
 				sessions.delete(event.senderID);
 				const reward = (MAX_GUESSES - game.history.length + 1) * 1000;
 				const user = await usersData.get(event.senderID);
 				await usersData.set(event.senderID, { money: (user.money || 0) + reward });
-				const body = frame("🎉 WORDLE জিতলে!", [
+				const body = frame("🎉 WORDLE — You Won!", [
 					...game.history.map(h => `${h.marks}  ${h.guess.toUpperCase()}`),
 					"─────────",
-					`🏆 শব্দটা ছিল: ${game.answer.toUpperCase()}`,
-					`💰 পুরস্কার: ${fmt(reward)} coin (${game.history.length} চেষ্টায়)`
+					`🏆 The word was: ${game.answer.toUpperCase()}`,
+					`💰 Reward: ${fmt(reward)} coins (in ${game.history.length} ${game.history.length === 1 ? "guess" : "guesses"})`
 				]);
-				return sendGameGif(message, body, "wordle", wordleDraw(game, `জিতলে! শব্দ: ${game.answer.toUpperCase()} · +${fmt(reward)} coin`), tilesOverlay(game), null, { api, unsend: true });
+				return sendGameGif(message, body, "wordle", wordleDraw(game, `You won! Word: ${game.answer.toUpperCase()} · +${fmt(reward)} coins`), tilesOverlay(game), null, { api, unsend: true });
 			}
 			if (game.history.length >= MAX_GUESSES) {
 				sessions.delete(event.senderID);
-				const body = frame("😢 WORDLE শেষ!", [
+				const body = frame("😢 WORDLE — Game Over!", [
 					...game.history.map(h => `${h.marks}  ${h.guess.toUpperCase()}`),
 					"─────────",
-					`📌 শব্দটা ছিল: ${game.answer.toUpperCase()}`,
-					"👉 আবার খেলতে: .wordle"
+					`📌 The word was: ${game.answer.toUpperCase()}`,
+					"👉 Play again: .wordle"
 				]);
-				return sendGameGif(message, body, "wordle", wordleDraw(game, `শব্দটা ছিল: ${game.answer.toUpperCase()}`), tilesOverlay(game), null, { api, unsend: true });
+				return sendGameGif(message, body, "wordle", wordleDraw(game, `The word was: ${game.answer.toUpperCase()}`), tilesOverlay(game), null, { api, unsend: true });
 			}
 			return sendBoard(message, commandName, game);
 		} catch (e) {
-			return message.reply("❌ কিছু একটা ভুল হলো, আবার চেষ্টা করো।");
+			return message.reply("❌ Something went wrong, please try again.");
 		}
 	}
 };

@@ -20,10 +20,10 @@ function statusLines(loan) {
 	const due = amountDue(loan);
 	const overdue = Date.now() > loan.due;
 	return [
-		`💸 ধার নিয়েছিলে: ${fmt(loan.amount)} coin`,
-		`📈 সুদসহ এখন দিতে হবে: ${fmt(due)} coin`,
-		`📅 শেষ তারিখ: ${new Date(loan.due).toLocaleDateString("en-GB")}${overdue ? " ⚠️ মেয়াদ শেষ!" : ""}`,
-		"👉 শোধ করতে: .loan repay"
+		`💸 Borrowed: ${fmt(loan.amount)} coin`,
+		`📈 Amount due with interest: ${fmt(due)} coin`,
+		`📅 Due date: ${new Date(loan.due).toLocaleDateString("en-GB")}${overdue ? " ⚠️ Overdue!" : ""}`,
+		"👉 To repay: .loan repay"
 	];
 }
 
@@ -159,55 +159,55 @@ module.exports = {
 			if (!sub || sub === "status") {
 				if (!loan)
 					return sendGameGif(message, frame("🏦 LOAN", [
-						"✅ তোমার কোনো ধার নেই।",
-						`💳 তুমি সর্বোচ্চ ধার নিতে পারবে: ${fmt(loanLimit(user))} coin`,
-						"📈 সুদ: প্রতিদিন 10% · মেয়াদ: 3 দিন",
-						"👉 ধার নিতে: .loan <পরিমাণ>"
+						"✅ You have no loan.",
+						`💳 Your max loan limit: ${fmt(loanLimit(user))} coin`,
+						"📈 Interest: 10% per day · Term: 3 days",
+						"👉 To borrow: .loan <amount>"
 					]), "loan", drawLoan("NO LOAN", "MAX LOAN LIMIT", loanLimit(user), ["Interest: 10% per day", "Term: 3 days"], "Borrow: .loan <amount>"), coinsOverlay);
 				return sendGameGif(message, frame("🏦 LOAN STATUS", statusLines(loan)), "loan", drawLoan(Date.now() > loan.due ? "OVERDUE" : "ACTIVE LOAN", "AMOUNT DUE", amountDue(loan), [`Borrowed: ${fmt(loan.amount)} coin`, `Due date: ${new Date(loan.due).toLocaleDateString("en-GB")}`], "Repay: .loan repay"), coinsOverlay);
 			}
 
 			if (sub === "repay") {
-				if (!loan) return message.reply(frame("🏦 LOAN", ["✅ তোমার কোনো ধার নেই, শোধ করার কিছু নেই!"]));
+				if (!loan) return message.reply(frame("🏦 LOAN", ["✅ You have no loan, nothing to repay!"]));
 				const due = amountDue(loan);
 				let pay = args[1] ? Math.floor(Number(args[1])) : due;
 				if (!Number.isFinite(pay) || pay <= 0)
-					return message.reply(frame("🏦 LOAN", ["❌ সঠিক পরিমাণ দাও। উদাহরণ: .loan repay 5000"]));
+					return message.reply(frame("🏦 LOAN", ["❌ Enter a valid amount. Example: .loan repay 5000"]));
 				pay = Math.min(pay, due);
 				if ((user.money || 0) < pay)
-					return message.reply(frame("🏦 LOAN", [`❌ ব্যালেন্স কম! দিতে হবে ${fmt(pay)} coin, তোমার আছে ${fmt(user.money || 0)} coin।`]));
+					return message.reply(frame("🏦 LOAN", [`❌ Not enough balance! You need to pay ${fmt(pay)} coin, you have ${fmt(user.money || 0)} coin.`]));
 				const remaining = due - pay;
 				user.data.loan = remaining > 0 ? { amount: remaining, takenAt: Date.now(), due: loan.due } : null;
 				await usersData.set(senderID, { money: (user.money || 0) - pay, data: user.data });
 				if (remaining > 0)
-					return sendGameGif(message, frame("🏦 LOAN", [`✅ ${fmt(pay)} coin শোধ হলো।`, `📌 বাকি আছে: ${fmt(remaining)} coin (সুদ চলতেই থাকবে)`]), "loan", drawLoan("PARTLY REPAID", "REMAINING", remaining, [`Paid: ${fmt(pay)} coin`, `Balance: ${fmt((user.money || 0) - pay)} coin`], "Repay rest: .loan repay"), coinsOverlay, null, { api, unsend: true });
-				return sendGameGif(message, frame("🏦 LOAN", [`🎉 পুরো ${fmt(pay)} coin শোধ হয়ে গেছে!`, "✅ এখন তুমি ধারমুক্ত।"]), "loan", drawLoan("LOAN CLEARED", "PAID IN FULL", pay, [`Balance: ${fmt((user.money || 0) - pay)} coin`, "You are debt free"], "Borrow again: .loan <amount>"), coinsOverlay, null, { api, unsend: true });
+					return sendGameGif(message, frame("🏦 LOAN", [`✅ ${fmt(pay)} coin repaid.`, `📌 Remaining: ${fmt(remaining)} coin (interest keeps growing)`]), "loan", drawLoan("PARTLY REPAID", "REMAINING", remaining, [`Paid: ${fmt(pay)} coin`, `Balance: ${fmt((user.money || 0) - pay)} coin`], "Repay rest: .loan repay"), coinsOverlay, null, { api, unsend: true });
+				return sendGameGif(message, frame("🏦 LOAN", [`🎉 Fully repaid ${fmt(pay)} coin!`, "✅ You are now debt free."]), "loan", drawLoan("LOAN CLEARED", "PAID IN FULL", pay, [`Balance: ${fmt((user.money || 0) - pay)} coin`, "You are debt free"], "Borrow again: .loan <amount>"), coinsOverlay, null, { api, unsend: true });
 			}
 
 			const amount = Math.floor(Number(args[0]));
 			if (!Number.isFinite(amount) || amount <= 0)
-				return message.reply(frame("🏦 LOAN", ["❌ সঠিক পরিমাণ দাও।", "👉 উদাহরণ: .loan 10000 · .loan status · .loan repay"]));
+				return message.reply(frame("🏦 LOAN", ["❌ Enter a valid amount.", "👉 Example: .loan 10000 · .loan status · .loan repay"]));
 			if (loan) {
 				const overdue = Date.now() > loan.due;
 				return sendGameGif(message, frame("🏦 LOAN", [
-					overdue ? "🚫 মেয়াদ শেষ হওয়া ধার আছে! আগে শোধ করো, তারপর নতুন ধার।" : "⚠️ তোমার আগের ধার এখনো বাকি আছে, আগে সেটা শোধ করো।",
+					overdue ? "🚫 You have an overdue loan! Repay it first, then borrow again." : "⚠️ Your previous loan is still unpaid, repay it first.",
 					...statusLines(loan)
 				]), "loan", drawLoan(overdue ? "OVERDUE" : "ACTIVE LOAN", "AMOUNT DUE", amountDue(loan), [`Borrowed: ${fmt(loan.amount)} coin`, `Due date: ${new Date(loan.due).toLocaleDateString("en-GB")}`], "Repay first: .loan repay"), coinsOverlay);
 			}
 			const limit = loanLimit(user);
 			if (amount > limit)
-				return message.reply(frame("🏦 LOAN", [`❌ তোমার ধারের সীমা ${fmt(limit)} coin (ব্যালেন্স/লেভেল অনুযায়ী)।`, "💡 ব্যালেন্স আর exp বাড়ালে সীমা বাড়বে।"]));
+				return message.reply(frame("🏦 LOAN", [`❌ Your loan limit is ${fmt(limit)} coin (based on balance/level).`, "💡 Increase your balance and exp to raise your limit."]));
 			user.data.loan = { amount, takenAt: Date.now(), due: Date.now() + 3 * DAY };
 			await usersData.set(senderID, { money: (user.money || 0) + amount, data: user.data });
-			return sendGameGif(message, frame("🏦 LOAN মঞ্জুর!", [
-				`💸 পেলে: ${fmt(amount)} coin`,
-				`💰 ব্যালেন্স: ${fmt((user.money || 0) + amount)} coin`,
-				"📈 সুদ: প্রতিদিন 10% · মেয়াদ: 3 দিন",
-				"⚠️ দেরি করলে সুদ বাড়তেই থাকবে!",
-				"👉 শোধ করতে: .loan repay"
+			return sendGameGif(message, frame("🏦 LOAN APPROVED!", [
+				`💸 You received: ${fmt(amount)} coin`,
+				`💰 Balance: ${fmt((user.money || 0) + amount)} coin`,
+				"📈 Interest: 10% per day · Term: 3 days",
+				"⚠️ Interest keeps growing if you are late!",
+				"👉 To repay: .loan repay"
 			]), "loan", drawLoan("LOAN APPROVED", "YOU RECEIVED", amount, [`Balance: ${fmt((user.money || 0) + amount)} coin`, "Interest: 10% per day"], "Repay in 3 days: .loan repay"), coinsOverlay, null, { api, unsend: true });
 		} catch (e) {
-			return message.reply("❌ কিছু একটা ভুল হলো, আবার চেষ্টা করো।");
+			return message.reply("❌ Something went wrong, please try again.");
 		}
 	}
 };

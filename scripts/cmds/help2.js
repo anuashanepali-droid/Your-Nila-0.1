@@ -64,18 +64,18 @@ const CATEGORIES = {
 	},
 	game: {
 		emoji: "🎮",
-		title: "গেম ও অর্থনীতি",
+		title: "Games & Economy",
 		commands: [
-			["blackjack", "ব্ল্যাকজ্যাক কার্ড গেম খেলে", "{p}blackjack 100"],
-			["crashgame", "ক্র্যাশ গেমে বাজি ধরে", "{p}crashgame 100"],
-			["plinko", "প্লিংকো বোর্ডে বল ফেলে জেতে", "{p}plinko 100"],
-			["highlow", "পরের সংখ্যা বেশি না কম অনুমান করে", "{p}highlow 100"],
-			["loan", "বটের ব্যাংক থেকে ঋণ নেয়/শোধ করে", "{p}loan 500"],
-			["nilashop", "নিলার দোকান থেকে আইটেম কেনে", "{p}nilashop"],
-			["petcare", "ভার্চুয়াল পোষা প্রাণীর যত্ন নেয়", "{p}petcare feed"],
-			["wordle", "Wordle শব্দ অনুমানের গেম", "{p}wordle"],
-			["tictactoe", "টিক-ট্যাক-টো গেম খেলে", "{p}tictactoe @বন্ধু"],
-			["battlepet", "পোষা প্রাণী দিয়ে যুদ্ধ করে", "{p}battlepet @বন্ধু"]
+			["blackjack", "Play the blackjack card game", "{p}blackjack 100"],
+			["crashgame", "Bet on the crash game", "{p}crashgame 100"],
+			["plinko", "Drop a ball on the Plinko board to win", "{p}plinko 100"],
+			["highlow", "Guess whether the next number is higher or lower", "{p}highlow 100"],
+			["loan", "Take out or repay a loan from the bot bank", "{p}loan 500"],
+			["nilashop", "Buy items from Nila's shop", "{p}nilashop"],
+			["petcare", "Take care of your virtual pet", "{p}petcare feed"],
+			["wordle", "Wordle word-guessing game", "{p}wordle"],
+			["tictactoe", "Play tic-tac-toe", "{p}tictactoe @friend"],
+			["battlepet", "Battle with your pet", "{p}battlepet @friend"]
 		]
 	},
 	media: {

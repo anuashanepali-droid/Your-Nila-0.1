@@ -37,9 +37,9 @@ async function changeMoney(usersData, uid, delta) {
 function boardText(game, reveal) {
 	const dealer = reveal ? `${showHand(game.dealer)}  (${handValue(game.dealer)})` : `${game.dealer[0].rank}${game.dealer[0].suit}  🂠`;
 	return [
-		`🎰 বাজি: ${fmt(game.bet)} coin`,
-		`🤖 ডিলার: ${dealer}`,
-		`🧑 তুমি: ${showHand(game.player)}  (${handValue(game.player)})`
+		`🎰 Bet: ${fmt(game.bet)} coin`,
+		`🤖 Dealer: ${dealer}`,
+		`🧑 You: ${showHand(game.player)}  (${handValue(game.player)})`
 	];
 }
 
@@ -149,7 +149,7 @@ async function finish(message, usersData, game, resultLines, payout, status, api
 	sessions.delete(game.author);
 	let balance = null;
 	if (payout > 0) balance = await changeMoney(usersData, game.author, payout);
-	if (balance !== null) resultLines.push(`💰 ব্যালেন্স: ${fmt(balance)} coin`);
+	if (balance !== null) resultLines.push(`💰 Balance: ${fmt(balance)} coin`);
 	return sendGameGif(message, frame("🃏 BLACKJACK", [...boardText(game, true), "─────────", ...resultLines]), "blackjack", drawBlackjack(game, true, status || "RESULT"), cardsOverlay(game), null, { api, unsend: true });
 }
 
@@ -169,30 +169,30 @@ module.exports = {
 		try {
 			const senderID = event.senderID;
 			if (sessions.has(senderID))
-				return message.reply(frame("🃏 BLACKJACK", ["⚠️ তোমার একটা খেলা ইতিমধ্যে চলছে!", "👉 ওই মেসেজে reply দাও: hit / stand"]));
+				return message.reply(frame("🃏 BLACKJACK", ["⚠️ You already have a game in progress!", "👉 Reply to that message: hit / stand"]));
 			const bet = Math.floor(Number(args[0]));
 			if (!args[0] || !Number.isFinite(bet) || bet < MIN_BET || bet > MAX_BET)
-				return message.reply(frame("🃏 BLACKJACK", [`❌ বাজি ${fmt(MIN_BET)} – ${fmt(MAX_BET)} coin এর মধ্যে দাও।`, "👉 উদাহরণ: .blackjack 1000"]));
+				return message.reply(frame("🃏 BLACKJACK", [`❌ Bet must be between ${fmt(MIN_BET)} and ${fmt(MAX_BET)} coin.`, "👉 Example: .blackjack 1000"]));
 			const user = await usersData.get(senderID);
 			if ((user.money || 0) < bet)
-				return message.reply(frame("🃏 BLACKJACK", [`❌ ব্যালেন্স কম! তোমার আছে ${fmt(user.money || 0)} coin।`]));
+				return message.reply(frame("🃏 BLACKJACK", [`❌ Not enough balance! You have ${fmt(user.money || 0)} coin.`]));
 			await changeMoney(usersData, senderID, -bet);
 			const game = { author: senderID, bet, player: [drawCard(), drawCard()], dealer: [drawCard(), drawCard()] };
 			const playerBJ = handValue(game.player) === 21;
 			const dealerBJ = handValue(game.dealer) === 21;
 			if (playerBJ || dealerBJ) {
-				if (playerBJ && dealerBJ) return finish(message, usersData, game, ["🤝 দুজনেরই Blackjack! বাজি ফেরত।"], bet, "PUSH", api);
-				if (playerBJ) return finish(message, usersData, game, [`🎉 BLACKJACK! জিতলে ${fmt(bet * 2.5)} coin (2.5x)`], Math.floor(bet * 2.5), "BLACKJACK! YOU WIN", api);
-				return finish(message, usersData, game, ["😢 ডিলারের Blackjack! তুমি হারলে।"], 0, "DEALER BLACKJACK", api);
+				if (playerBJ && dealerBJ) return finish(message, usersData, game, ["🤝 Both have Blackjack! Your bet is refunded."], bet, "PUSH", api);
+				if (playerBJ) return finish(message, usersData, game, [`🎉 BLACKJACK! You won ${fmt(bet * 2.5)} coin (2.5x)`], Math.floor(bet * 2.5), "BLACKJACK! YOU WIN", api);
+				return finish(message, usersData, game, ["😢 Dealer has Blackjack! You lose."], 0, "DEALER BLACKJACK", api);
 			}
 			sessions.set(senderID, game);
-			return sendGameGif(message, frame("🃏 BLACKJACK", [...boardText(game, false), "─────────", "👉 এই মেসেজে reply দাও:", "🃏 hit = আরেকটা কার্ড", "✋ stand = থামো"]), "blackjack", drawBlackjack(game, false, "HIT OR STAND"), cardsOverlay(game), (err, info) => {
+			return sendGameGif(message, frame("🃏 BLACKJACK", [...boardText(game, false), "─────────", "👉 Reply to this message:", "🃏 hit = draw another card", "✋ stand = stand"]), "blackjack", drawBlackjack(game, false, "HIT OR STAND"), cardsOverlay(game), (err, info) => {
 				if (err || !info) return;
 				game.messageID = info.messageID;
 				global.GoatBot.onReply.set(info.messageID, { commandName, messageID: info.messageID, author: senderID });
 			});
 		} catch (e) {
-			return message.reply("❌ কিছু একটা ভুল হলো, আবার চেষ্টা করো।");
+			return message.reply("❌ Something went wrong, please try again.");
 		}
 	},
 
@@ -205,26 +205,26 @@ module.exports = {
 				game.player.push(drawCard());
 				const value = handValue(game.player);
 				if (value > 21)
-					return finish(message, usersData, game, [`💥 BUST! ${value} হয়ে গেছে, তুমি হারলে ${fmt(game.bet)} coin।`], 0, "BUST!", api);
+					return finish(message, usersData, game, [`💥 BUST! You reached ${value} and lost ${fmt(game.bet)} coin.`], 0, "BUST!", api);
 				if (value < 21) {
-					return sendGameGif(message, frame("🃏 BLACKJACK", [...boardText(game, false), "─────────", "👉 আবার reply দাও: hit / stand"]), "blackjack", drawBlackjack(game, false, "HIT OR STAND"), cardsOverlay(game), (err, info) => {
+					return sendGameGif(message, frame("🃏 BLACKJACK", [...boardText(game, false), "─────────", "👉 Reply again: hit / stand"]), "blackjack", drawBlackjack(game, false, "HIT OR STAND"), cardsOverlay(game), (err, info) => {
 						if (err || !info) return;
 						game.messageID = info.messageID;
 						global.GoatBot.onReply.set(info.messageID, { commandName, messageID: info.messageID, author: event.senderID });
 					});
 				}
 			} else if (!["stand", "s"].includes(text)) {
-				return message.reply("👉 শুধু hit অথবা stand লিখে reply দাও।");
+				return message.reply("👉 Please reply with hit or stand only.");
 			}
 			while (handValue(game.dealer) < 17) game.dealer.push(drawCard());
 			const player = handValue(game.player);
 			const dealer = handValue(game.dealer);
-			if (dealer > 21) return finish(message, usersData, game, [`🎉 ডিলার BUST! জিতলে ${fmt(game.bet * 2)} coin`], game.bet * 2, "DEALER BUST - YOU WIN", api);
-			if (player > dealer) return finish(message, usersData, game, [`🎉 তুমি জিতলে! পেলে ${fmt(game.bet * 2)} coin`], game.bet * 2, "YOU WIN", api);
-			if (player < dealer) return finish(message, usersData, game, [`😢 ডিলার জিতলো। হারলে ${fmt(game.bet)} coin।`], 0, "DEALER WINS", api);
-			return finish(message, usersData, game, ["🤝 ড্র! বাজি ফেরত পেলে।"], game.bet, "PUSH", api);
+			if (dealer > 21) return finish(message, usersData, game, [`🎉 Dealer BUST! You won ${fmt(game.bet * 2)} coin`], game.bet * 2, "DEALER BUST - YOU WIN", api);
+			if (player > dealer) return finish(message, usersData, game, [`🎉 You win! You received ${fmt(game.bet * 2)} coin`], game.bet * 2, "YOU WIN", api);
+			if (player < dealer) return finish(message, usersData, game, [`😢 Dealer wins. You lost ${fmt(game.bet)} coin.`], 0, "DEALER WINS", api);
+			return finish(message, usersData, game, ["🤝 Draw! Your bet has been refunded."], game.bet, "PUSH", api);
 		} catch (e) {
-			return message.reply("❌ কিছু একটা ভুল হলো, আবার চেষ্টা করো।");
+			return message.reply("❌ Something went wrong, please try again.");
 		}
 	}
 };

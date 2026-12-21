@@ -187,13 +187,13 @@ module.exports = {
 			const risk = ["low", "mid", "high"].includes((args[1] || "").toLowerCase()) ? args[1].toLowerCase() : "mid";
 			if (!args[0] || !Number.isFinite(bet) || bet < MIN_BET || bet > MAX_BET)
 				return message.reply(frame("🎯 PLINKO", [
-					`❌ বাজি ${fmt(MIN_BET)} – ${fmt(MAX_BET)} coin এর মধ্যে দাও।`,
-					"👉 উদাহরণ: .plinko 1000 high",
-					"🟢 low = কম ঝুঁকি · 🟡 mid = মাঝারি · 🔴 high = বেশি ঝুঁকি, বেশি লাভ"
+					`❌ Bet must be between ${fmt(MIN_BET)} – ${fmt(MAX_BET)} coin.`,
+					"👉 Example: .plinko 1000 high",
+					"🟢 low = low risk · 🟡 mid = medium risk · 🔴 high = high risk, bigger rewards"
 				]));
 			const user = await usersData.get(senderID);
 			if ((user.money || 0) < bet)
-				return message.reply(frame("🎯 PLINKO", [`❌ ব্যালেন্স কম! তোমার আছে ${fmt(user.money || 0)} coin।`]));
+				return message.reply(frame("🎯 PLINKO", [`❌ Not enough balance! You have ${fmt(user.money || 0)} coin.`]));
 			await changeMoney(usersData, senderID, -bet);
 			let slot = 0;
 			const board = [];
@@ -208,20 +208,20 @@ module.exports = {
 			const payout = Math.floor(bet * multi);
 			const balance = payout > 0 ? await changeMoney(usersData, senderID, payout) : (await usersData.get(senderID)).money || 0;
 			const slots = TABLES[risk].map((m, i) => i === slot ? `[${m}x]` : `${m}x`).join(" ");
-			const result = payout > bet ? `🎉 জিতলে! পেলে ${fmt(payout)} coin (লাভ ${fmt(payout - bet)})`
-				: payout === bet ? "🤝 বাজি ফেরত পেলে।"
-				: `😢 পেলে মাত্র ${fmt(payout)} coin (ক্ষতি ${fmt(bet - payout)})`;
+			const result = payout > bet ? `🎉 You won! You got ${fmt(payout)} coin (profit ${fmt(payout - bet)})`
+				: payout === bet ? "🤝 You got your bet back."
+				: `😢 You only got ${fmt(payout)} coin (loss ${fmt(bet - payout)})`;
 			return sendWithGif(message, frame("🎯 PLINKO", [
-				`🎰 বাজি: ${fmt(bet)} coin · ঝুঁকি: ${risk.toUpperCase()}`,
+				`🎰 Bet: ${fmt(bet)} coin · Risk: ${risk.toUpperCase()}`,
 				...board,
 				slots,
 				"─────────",
-				`🎯 বল পড়লো ${multi}x স্লটে!`,
+				`🎯 The ball landed in the ${multi}x slot!`,
 				result,
-				`💰 ব্যালেন্স: ${fmt(balance)} coin`
+				`💰 Balance: ${fmt(balance)} coin`
 			]), "plinko", drawPlinkoGif(bet, risk, path, slot, multi, payout), 16, 110, null, { api, unsend: true });
 		} catch (e) {
-			return message.reply("❌ কিছু একটা ভুল হলো, আবার চেষ্টা করো।");
+			return message.reply("❌ Something went wrong, please try again.");
 		}
 	}
 };

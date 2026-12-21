@@ -269,13 +269,13 @@ module.exports = {
 		try {
 			const senderID = event.senderID;
 			if (sessions.has(senderID))
-				return message.reply(frame("🚀 CRASH", ["⚠️ তোমার একটা খেলা ইতিমধ্যে চলছে!", "👉 তাড়াতাড়ি cashout লিখে reply দাও!"]));
+				return message.reply(frame("🚀 CRASH", ["⚠️ You already have a game in progress!", "👉 Quickly reply with cashout!"]));
 			const bet = Math.floor(Number(args[0]));
 			if (!args[0] || !Number.isFinite(bet) || bet < MIN_BET || bet > MAX_BET)
-				return message.reply(frame("🚀 CRASH", [`❌ বাজি ${fmt(MIN_BET)} – ${fmt(MAX_BET)} coin এর মধ্যে দাও।`, "👉 উদাহরণ: .crashgame 1000"]));
+				return message.reply(frame("🚀 CRASH", [`❌ Bet must be between ${fmt(MIN_BET)} and ${fmt(MAX_BET)} coin.`, "👉 Example: .crashgame 1000"]));
 			const user = await usersData.get(senderID);
 			if ((user.money || 0) < bet)
-				return message.reply(frame("🚀 CRASH", [`❌ ব্যালেন্স কম! তোমার আছে ${fmt(user.money || 0)} coin।`]));
+				return message.reply(frame("🚀 CRASH", [`❌ Not enough balance! You have ${fmt(user.money || 0)} coin.`]));
 			await changeMoney(usersData, senderID, -bet);
 			const game = { author: senderID, bet, crash: crashPoint(), startedAt: Date.now(), done: false };
 			sessions.set(senderID, game);
@@ -286,24 +286,24 @@ module.exports = {
 				sessions.delete(senderID);
 				try {
 					await sendWithGif(message, frame("💥 CRASH!", [
-						`📉 ${game.crash.toFixed(2)}x এ ক্র্যাশ করেছে!`,
-						`😢 হারলে ${fmt(game.bet)} coin।`,
-						"👉 পরেরবার আরেকটু তাড়াতাড়ি cashout করো!"
+						`📉 Crashed at ${game.crash.toFixed(2)}x!`,
+						`😢 You lost ${fmt(game.bet)} coin.`,
+						"👉 Cash out a little earlier next time!"
 					]), "crashgame", drawCrashGif(game.bet, game.crash, "crash", `Lost ${fmt(game.bet)} coin`), 14, 90, null, { api, unsend: true });
 				} catch (e) {}
 			}, Math.max(300, crashInMs));
-			return sendWithGif(message, frame("🚀 CRASH শুরু!", [
-				`🎰 বাজি: ${fmt(bet)} coin`,
-				"📈 মাল্টিপ্লায়ার বাড়ছে... 1.00x ⬆️",
-				"💥 যেকোনো মুহূর্তে ক্র্যাশ হতে পারে!",
-				"👉 এই মেসেজে cashout লিখে reply দিলেই জেতা টাকা তোমার।",
-				"⏱️ যত দেরি, তত বেশি লাভ — আবার তত বেশি ঝুঁকি!"
+			return sendWithGif(message, frame("🚀 CRASH STARTED!", [
+				`🎰 Bet: ${fmt(bet)} coin`,
+				"📈 Multiplier rising... 1.00x ⬆️",
+				"💥 It can crash at any moment!",
+				"👉 Reply to this message with cashout to collect your winnings.",
+				"⏱️ The longer you wait, the bigger the profit — and the bigger the risk!"
 			]), "crashgame", drawCrashGif(bet, 1, "start", "Reply: cashout"), 14, 90, (err, info) => {
 				if (err || !info) return;
 				global.GoatBot.onReply.set(info.messageID, { commandName, messageID: info.messageID, author: senderID });
 			});
 		} catch (e) {
-			return message.reply("❌ কিছু একটা ভুল হলো, আবার চেষ্টা করো।");
+			return message.reply("❌ Something went wrong, please try again.");
 		}
 	},
 
@@ -313,22 +313,22 @@ module.exports = {
 			if (!game || game.done) return;
 			const text = (event.body || "").trim().toLowerCase();
 			if (!["cashout", "cash", "out"].includes(text))
-				return message.reply("👉 cashout লিখে reply দাও, নাহলে ক্র্যাশ হয়ে যাবে!");
+				return message.reply("👉 Reply with cashout, or it will crash!");
 			const multi = multiplierAt(game);
 			game.done = true;
 			clearTimeout(game.timer);
 			sessions.delete(event.senderID);
 			if (multi >= game.crash)
-				return sendWithGif(message, frame("💥 CRASH!", [`📉 ${game.crash.toFixed(2)}x এ ক্র্যাশ করেছে!`, `😢 একটু দেরি হয়ে গেল, হারলে ${fmt(game.bet)} coin।`]), "crashgame", drawCrashGif(game.bet, game.crash, "crash", `Lost ${fmt(game.bet)} coin`), 14, 90, null, { api, unsend: true });
+				return sendWithGif(message, frame("💥 CRASH!", [`📉 Crashed at ${game.crash.toFixed(2)}x!`, `😢 A little too late — you lost ${fmt(game.bet)} coin.`]), "crashgame", drawCrashGif(game.bet, game.crash, "crash", `Lost ${fmt(game.bet)} coin`), 14, 90, null, { api, unsend: true });
 			const payout = Math.floor(game.bet * multi);
 			const balance = await changeMoney(usersData, event.senderID, payout);
-			return sendWithGif(message, frame("💸 CASHOUT সফল!", [
-				`📈 মাল্টিপ্লায়ার: ${multi.toFixed(2)}x`,
-				`🎉 পেলে: ${fmt(payout)} coin (লাভ ${fmt(payout - game.bet)})`,
-				`💰 ব্যালেন্স: ${fmt(balance)} coin`
+			return sendWithGif(message, frame("💸 CASHOUT SUCCESSFUL!", [
+				`📈 Multiplier: ${multi.toFixed(2)}x`,
+				`🎉 You received: ${fmt(payout)} coin (profit ${fmt(payout - game.bet)})`,
+				`💰 Balance: ${fmt(balance)} coin`
 			]), "crashgame", drawCrashGif(game.bet, multi, "cashout", `Won ${fmt(payout)} coin`), 14, 90, null, { api, unsend: true });
 		} catch (e) {
-			return message.reply("❌ কিছু একটা ভুল হলো, আবার চেষ্টা করো।");
+			return message.reply("❌ Something went wrong, please try again.");
 		}
 	}
 };

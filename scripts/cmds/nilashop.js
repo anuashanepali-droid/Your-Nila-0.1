@@ -2,14 +2,14 @@ const { sendWithBanner, base, panel, roundRect, W, H } = require("./assets/gameB
 const { sendWithGif } = require("./assets/gifMaker");
 
 const ITEMS = [
-	{ id: "charm", emoji: "🧿", name: "Lucky Charm", price: 5000, desc: "ভাগ্যের তাবিজ (সাজের জিনিস)" },
-	{ id: "shield", emoji: "🛡️", name: "Nila Shield", price: 20000, desc: "নীলার ঢাল (সাজের জিনিস)" },
-	{ id: "ticket", emoji: "🎟️", name: "Lucky Ticket", price: 2000, desc: "ভাগ্যবান টিকিট (সংগ্রহের জিনিস)" },
-	{ id: "crown", emoji: "👑", name: "Golden Crown", price: 100000, desc: "সোনার মুকুট (রাজকীয় সাজ)" },
-	{ id: "gem", emoji: "💎", name: "Nila Gem", price: 50000, desc: "ঝলমলে নীলা রত্ন" },
-	{ id: "flower", emoji: "🌸", name: "Sakura Flower", price: 1000, desc: "মিষ্টি সাকুরা ফুল" },
-	{ id: "star", emoji: "⭐", name: "Wish Star", price: 15000, desc: "ইচ্ছাপূরণের তারা" },
-	{ id: "rocket", emoji: "🚀", name: "Mini Rocket", price: 75000, desc: "খেলনা রকেট, চাঁদে যাওয়ার স্বপ্ন" }
+	{ id: "charm", emoji: "🧿", name: "Lucky Charm", price: 5000, desc: "A lucky charm (collectible)" },
+	{ id: "shield", emoji: "🛡️", name: "Nila Shield", price: 20000, desc: "Nila's shield (collectible)" },
+	{ id: "ticket", emoji: "🎟️", name: "Lucky Ticket", price: 2000, desc: "A lucky ticket (collectible)" },
+	{ id: "crown", emoji: "👑", name: "Golden Crown", price: 100000, desc: "A golden crown (royal collectible)" },
+	{ id: "gem", emoji: "💎", name: "Nila Gem", price: 50000, desc: "A sparkling Nila gem" },
+	{ id: "flower", emoji: "🌸", name: "Sakura Flower", price: 1000, desc: "A sweet sakura flower" },
+	{ id: "star", emoji: "⭐", name: "Wish Star", price: 15000, desc: "A wish-granting star" },
+	{ id: "rocket", emoji: "🚀", name: "Mini Rocket", price: 75000, desc: "A toy rocket, dream of going to the moon" }
 ];
 
 const fmt = n => Math.floor(n).toLocaleString("en-US");
@@ -42,7 +42,7 @@ function drawItemIcon(ctx, item, cx, cy, r) {
 
 function shopDraw(user, inv) {
 	return (ctx, { W, H, base, panel, roundRect }) => {
-		base(ctx, "NILA SHOP", `তোমার ব্যালেন্স: ${fmt(user.money || 0)} coin`);
+		base(ctx, "NILA SHOP", `Your balance: ${fmt(user.money || 0)} coin`);
 		ITEMS.forEach((item, idx) => {
 			const x = 50 + (idx % 4) * 226;
 			const y = 165 + Math.floor(idx / 4) * 172;
@@ -68,13 +68,13 @@ function shopDraw(user, inv) {
 		ctx.fillStyle = "#e9d5ff";
 		ctx.font = "24px BanglaFont, Sans";
 		ctx.textAlign = "center";
-		ctx.fillText("কিনতে: .nilashop buy <নাম/নম্বর> [পরিমাণ]", W / 2, 548);
+		ctx.fillText("Buy: .nilashop buy <name/number> [qty]", W / 2, 548);
 	};
 }
 
 function tradeDraw(item, qty, amount, balance, isBuy) {
 	return (ctx, { W, H, base, panel, roundRect }) => {
-		base(ctx, isBuy ? "কেনা হলো!" : "বিক্রি হলো!", item.name);
+		base(ctx, isBuy ? "PURCHASED!" : "SOLD!", item.name);
 		panel(ctx, 250, 175, 500, 345);
 		drawItemIcon(ctx, item, W / 2, 285, 62);
 		ctx.textAlign = "center";
@@ -83,25 +83,25 @@ function tradeDraw(item, qty, amount, balance, isBuy) {
 		ctx.fillText(fitText(ctx, `${item.name} × ${qty}`, 450), W / 2, 395);
 		ctx.fillStyle = isBuy ? "#fda4af" : "#4ade80";
 		ctx.font = "bold 32px BanglaFont, Sans";
-		ctx.fillText(isBuy ? `খরচ: ${fmt(amount)} coin` : `পেলে: ${fmt(amount)} coin`, W / 2, 450);
+		ctx.fillText(isBuy ? `Cost: ${fmt(amount)} coin` : `You received: ${fmt(amount)} coin`, W / 2, 450);
 		ctx.fillStyle = "#fde68a";
 		ctx.font = "bold 30px BanglaFont, Sans";
-		ctx.fillText(`ব্যালেন্স: ${fmt(balance)} coin`, W / 2, 498);
+		ctx.fillText(`Balance: ${fmt(balance)} coin`, W / 2, 498);
 	};
 }
 
 function inventoryDraw(owned, inv, total) {
 	return (ctx, { W, H, base, panel, roundRect }) => {
-		base(ctx, "INVENTORY", owned.length ? `মোট মূল্য: ${fmt(total)} coin` : "তোমার কাছে এখনো কিছু নেই");
+		base(ctx, "INVENTORY", owned.length ? `Total value: ${fmt(total)} coin` : "You don't own anything yet");
 		if (!owned.length) {
 			panel(ctx, 220, 220, 560, 220);
 			ctx.fillStyle = "#ffffff";
 			ctx.font = "bold 34px BanglaFont, Sans";
 			ctx.textAlign = "center";
-			ctx.fillText("ব্যাগটা এখনো খালি!", W / 2, 315);
+			ctx.fillText("Your bag is still empty!", W / 2, 315);
 			ctx.fillStyle = "#e9d5ff";
 			ctx.font = "26px BanglaFont, Sans";
-			ctx.fillText("কেনাকাটা করতে: .nilashop", W / 2, 370);
+			ctx.fillText("Shop now: .nilashop", W / 2, 370);
 			return;
 		}
 		owned.forEach((item, idx) => {
@@ -120,7 +120,7 @@ function inventoryDraw(owned, inv, total) {
 		ctx.fillStyle = "#e9d5ff";
 		ctx.font = "24px BanglaFont, Sans";
 		ctx.textAlign = "center";
-		ctx.fillText("বিক্রি করতে: .nilashop sell <নাম> (অর্ধেক দামে)", W / 2, 548);
+		ctx.fillText("Sell: .nilashop sell <name> (at half price)", W / 2, 548);
 	};
 }
 
@@ -186,15 +186,15 @@ module.exports = {
 			if (sub === "inventory" || sub === "inv") {
 				const owned = ITEMS.filter(i => (inv[i.id] || 0) > 0);
 				if (!owned.length) {
-					const body = frame("🎒 INVENTORY", ["😢 তোমার কাছে এখনো কিছু নেই।", "👉 কেনাকাটা করতে: .nilashop"]);
+					const body = frame("🎒 INVENTORY", ["😢 You don't own anything yet.", "👉 Shop now: .nilashop"]);
 					return sendGameGif(message, body, "nilashop", inventoryDraw([], inv, 0), sparkleOverlay);
 				}
 				const total = owned.reduce((s, i) => s + i.price * inv[i.id], 0);
 				const body = frame("🎒 INVENTORY", [
 					...owned.map(i => `${i.emoji} ${i.name} × ${inv[i.id]} (${fmt(i.price * inv[i.id])} coin)`),
 					"─────────",
-					`💎 মোট মূল্য: ${fmt(total)} coin`,
-					"👉 বিক্রি করতে: .nilashop sell <নাম> (অর্ধেক দামে)"
+					`💎 Total value: ${fmt(total)} coin`,
+					"👉 Sell: .nilashop sell <name> (at half price)"
 				]);
 				return sendGameGif(message, body, "nilashop", inventoryDraw(owned, inv, total), sparkleOverlay);
 			}
@@ -203,46 +203,46 @@ module.exports = {
 				const item = findItem((args[1] || "").toLowerCase());
 				const qty = Math.floor(Number(args[2] || 1));
 				if (!item || !Number.isFinite(qty) || qty < 1 || qty > 100)
-					return message.reply(frame("🛍️ NILA SHOP", ["❌ সঠিক জিনিসের নাম/নম্বর আর পরিমাণ (1-100) দাও।", `👉 উদাহরণ: .nilashop ${sub} charm 2`]));
+					return message.reply(frame("🛍️ NILA SHOP", ["❌ Enter a valid item name/number and quantity (1-100).", `👉 Example: .nilashop ${sub} charm 2`]));
 				if (sub === "buy") {
 					const cost = item.price * qty;
 					if ((user.money || 0) < cost)
-						return message.reply(frame("🛍️ NILA SHOP", [`❌ ব্যালেন্স কম! লাগবে ${fmt(cost)} coin, তোমার আছে ${fmt(user.money || 0)} coin।`]));
+						return message.reply(frame("🛍️ NILA SHOP", [`❌ Not enough balance! You need ${fmt(cost)} coin, you have ${fmt(user.money || 0)} coin.`]));
 					inv[item.id] = (inv[item.id] || 0) + qty;
 					await usersData.set(senderID, { money: (user.money || 0) - cost, data: user.data });
-					const body = frame("🛍️ কেনা হলো!", [
+					const body = frame("🛍️ PURCHASED!", [
 						`${item.emoji} ${item.name} × ${qty}`,
-						`💸 খরচ: ${fmt(cost)} coin`,
-						`💰 ব্যালেন্স: ${fmt((user.money || 0) - cost)} coin`,
-						"🎒 দেখতে: .nilashop inventory"
+						`💸 Cost: ${fmt(cost)} coin`,
+						`💰 Balance: ${fmt((user.money || 0) - cost)} coin`,
+						"🎒 View: .nilashop inventory"
 					]);
 					return sendGameGif(message, body, "nilashop", tradeDraw(item, qty, cost, (user.money || 0) - cost, true), sparkleOverlay, null, { api, unsend: true });
 				}
 				if ((inv[item.id] || 0) < qty)
-					return message.reply(frame("🛍️ NILA SHOP", [`❌ তোমার কাছে ${item.emoji} ${item.name} আছে মাত্র ${inv[item.id] || 0}টা।`]));
+					return message.reply(frame("🛍️ NILA SHOP", [`❌ You only have ${inv[item.id] || 0} × ${item.emoji} ${item.name}.`]));
 				const gain = Math.floor(item.price * qty * 0.5);
 				inv[item.id] -= qty;
 				if (inv[item.id] <= 0) delete inv[item.id];
 				await usersData.set(senderID, { money: (user.money || 0) + gain, data: user.data });
-				const body = frame("💸 বিক্রি হলো!", [
+				const body = frame("💸 SOLD!", [
 					`${item.emoji} ${item.name} × ${qty}`,
-					`🎉 পেলে: ${fmt(gain)} coin (অর্ধেক দামে)`,
-					`💰 ব্যালেন্স: ${fmt((user.money || 0) + gain)} coin`
+					`🎉 You received: ${fmt(gain)} coin (at half price)`,
+					`💰 Balance: ${fmt((user.money || 0) + gain)} coin`
 				]);
 				return sendGameGif(message, body, "nilashop", tradeDraw(item, qty, gain, (user.money || 0) + gain, false), sparkleOverlay, null, { api, unsend: true });
 			}
 
 			const body = frame("🛍️ NILA SHOP", [
-				`💰 তোমার ব্যালেন্স: ${fmt(user.money || 0)} coin`,
+				`💰 Your balance: ${fmt(user.money || 0)} coin`,
 				"─────────",
-				...ITEMS.map((i, idx) => `${idx + 1}. ${i.emoji} ${i.name} — ${fmt(i.price)} coin\n│    ${i.desc}${inv[i.id] ? ` (তোমার আছে ${inv[i.id]}টা)` : ""}`),
+				...ITEMS.map((i, idx) => `${idx + 1}. ${i.emoji} ${i.name} — ${fmt(i.price)} coin\n│    ${i.desc}${inv[i.id] ? ` (you own ${inv[i.id]})` : ""}`),
 				"─────────",
-				"👉 কিনতে: .nilashop buy <নাম/নম্বর> [পরিমাণ]",
-				"👉 বিক্রি: .nilashop sell <নাম> · 🎒 .nilashop inventory"
+				"👉 Buy: .nilashop buy <name/number> [qty]",
+				"👉 Sell: .nilashop sell <name> · 🎒 .nilashop inventory"
 			]);
 			return sendGameGif(message, body, "nilashop", shopDraw(user, inv), sparkleOverlay);
 		} catch (e) {
-			return message.reply("❌ কিছু একটা ভুল হলো, আবার চেষ্টা করো।");
+			return message.reply("❌ Something went wrong, please try again.");
 		}
 	}
 };

@@ -2,12 +2,12 @@ const { sendWithBanner, base, panel, roundRect, W, H } = require("./assets/gameB
 const { sendWithGif } = require("./assets/gifMaker");
 
 const PETS = {
-	cat: { emoji: "🐱", name: "বিড়াল", atk: 8, hp: 80 },
-	dog: { emoji: "🐶", name: "কুকুর", atk: 10, hp: 100 },
-	bird: { emoji: "🦜", name: "পাখি", atk: 7, hp: 60 },
-	rabbit: { emoji: "🐰", name: "খরগোশ", atk: 6, hp: 70 },
-	fox: { emoji: "🦊", name: "শিয়াল", atk: 12, hp: 90 },
-	dragon: { emoji: "🐲", name: "ড্রাগন", atk: 15, hp: 120 }
+	cat: { emoji: "🐱", name: "Cat", atk: 8, hp: 80 },
+	dog: { emoji: "🐶", name: "Dog", atk: 10, hp: 100 },
+	bird: { emoji: "🦜", name: "Bird", atk: 7, hp: 60 },
+	rabbit: { emoji: "🐰", name: "Rabbit", atk: 6, hp: 70 },
+	fox: { emoji: "🦊", name: "Fox", atk: 12, hp: 90 },
+	dragon: { emoji: "🐲", name: "Dragon", atk: 15, hp: 120 }
 };
 const WIN_REWARD = 2000;
 
@@ -152,7 +152,7 @@ function impactOverlay(ctx, t) {
 
 function battleDraw(a, b, winner, progress = 1) {
 	return (ctx, { W, H, base, panel, roundRect }) => {
-		base(ctx, "PET BATTLE", winner ? `${winner.name} জিতলো!` : "ড্র! দুজনেই সমান শক্তিশালী");
+		base(ctx, "PET BATTLE", winner ? `${winner.name} won!` : "Draw! Both are equally strong");
 		const fighters = [
 			{ f: a, x: 50 },
 			{ f: b, x: 565 }
@@ -219,7 +219,7 @@ function battleDraw(a, b, winner, progress = 1) {
 		ctx.textBaseline = "alphabetic";
 		ctx.fillStyle = "#fde68a";
 		ctx.font = "bold 26px BanglaFont, Sans";
-		ctx.fillText(winner ? `পুরস্কার: ${fmt(WIN_REWARD)} coin · EXP +30` : "দুজনেই EXP পেলো", W / 2, 555);
+		ctx.fillText(winner ? `Prize: ${fmt(WIN_REWARD)} coins · EXP +30` : "Both earned EXP", W / 2, 555);
 	};
 }
 
@@ -241,16 +241,16 @@ module.exports = {
 			const mentions = Object.keys(event.mentions || {});
 			const opponentID = mentions.find(id => id !== senderID);
 			if (!opponentID)
-				return message.reply(frame("⚔️ PET BATTLE", ["👉 যার পোষা প্রাণীর সাথে যুদ্ধ করবে তাকে mention করো।", "👉 উদাহরণ: .battlepet @friend"]));
+				return message.reply(frame("⚔️ PET BATTLE", ["👉 Mention the user whose pet you want to battle.", "👉 Example: .battlepet @friend"]));
 			const [me, opponent] = await Promise.all([usersData.get(senderID), usersData.get(opponentID)]);
 			me.data = me.data || {};
 			opponent.data = opponent.data || {};
 			if (!me.data.pet)
-				return message.reply(frame("⚔️ PET BATTLE", ["😢 তোমার কোনো পোষা প্রাণী নেই!", "👉 আগে দত্তক নাও: .petcare adopt"]));
+				return message.reply(frame("⚔️ PET BATTLE", ["😢 You don't have a pet yet!", "👉 Adopt one first: .petcare adopt"]));
 			if (!opponent.data.pet)
-				return message.reply(frame("⚔️ PET BATTLE", [`😢 ${opponent.name || "ওর"} কোনো পোষা প্রাণী নেই, যুদ্ধ হবে না।`]));
-			const a = fighter(me.name || "তুমি", me.data.pet);
-			const b = fighter(opponent.name || "প্রতিপক্ষ", opponent.data.pet);
+				return message.reply(frame("⚔️ PET BATTLE", [`😢 ${opponent.name || "Your opponent"} has no pet, so the battle can't start.`]));
+			const a = fighter(me.name || "You", me.data.pet);
+			const b = fighter(opponent.name || "Opponent", opponent.data.pet);
 			const log = [
 				`${a.emoji} ${a.name} (Lv.${a.level} · ❤️${a.maxHp} · ⚔️${a.atk})`,
 				"        🆚",
@@ -265,7 +265,7 @@ module.exports = {
 				const crit = Math.random() < 0.15;
 				const damage = Math.max(1, Math.round(attacker.atk * (0.8 + Math.random() * 0.5) * (crit ? 1.8 : 1)));
 				defender.hp = Math.max(0, defender.hp - damage);
-				log.push(`⚔️ ${attacker.emoji} ${attacker.name} আঘাত করলো ${damage}${crit ? " 💥CRIT!" : ""} → ${defender.emoji} HP ${defender.hp}/${defender.maxHp}`);
+				log.push(`⚔️ ${attacker.emoji} ${attacker.name} dealt ${damage} damage${crit ? " 💥CRIT!" : ""} → ${defender.emoji} HP ${defender.hp}/${defender.maxHp}`);
 				[attacker, defender] = [defender, attacker];
 			}
 			const winner = a.hp === b.hp ? null : a.hp > b.hp ? a : b;
@@ -276,16 +276,16 @@ module.exports = {
 			if (winner === b) opponent.money = (opponent.money || 0) + WIN_REWARD;
 			await usersData.set(senderID, { money: me.money || 0, data: me.data });
 			await usersData.set(opponentID, { money: opponent.money || 0, data: opponent.data });
-			const body = !winner ? frame("⚔️ PET BATTLE", [...log, "─────────", "🤝 ড্র! দুজনেই সমান শক্তিশালী।"]) : frame("⚔️ PET BATTLE", [
+			const body = !winner ? frame("⚔️ PET BATTLE", [...log, "─────────", "🤝 Draw! Both are equally strong."]) : frame("⚔️ PET BATTLE", [
 				...log,
 				"─────────",
-				`🏆 ${winner.emoji} ${winner.name} জিতলো! (${winner.ownerName})`,
-				`💰 পুরস্কার: ${fmt(WIN_REWARD)} coin · ⭐ EXP +30`,
-				`🥀 ${loser.emoji} ${loser.name} হেরে গেলো, তবু EXP +10 পেলো।`
+				`🏆 ${winner.emoji} ${winner.name} won! (${winner.ownerName})`,
+				`💰 Prize: ${fmt(WIN_REWARD)} coins · ⭐ EXP +30`,
+				`🥀 ${loser.emoji} ${loser.name} lost, but still earned EXP +10.`
 			]);
 			return sendGameGif(message, body, "battlepet", (ctx, helpers, t) => battleDraw(a, b, winner, t)(ctx, helpers), impactOverlay, null, { api, unsend: true });
 		} catch (e) {
-			return message.reply("❌ কিছু একটা ভুল হলো, আবার চেষ্টা করো।");
+			return message.reply("❌ Something went wrong, please try again.");
 		}
 	}
 };
