@@ -1,3 +1,4 @@
+const { sendWithBanner } = require("./assets/gameBanner");
 const MIN_BET = 100;
 const MAX_BET = 10000000;
 const sessions = new Map();
@@ -19,8 +20,81 @@ function stepMultiplier(current, guess) {
 	return Math.max(1.05, Math.floor((0.95 / winChance) * 100) / 100);
 }
 
+
+function drawHighLow(game, status, shown, cash) {
+	return (ctx, { W, base, panel, roundRect }) => {
+		base(ctx, "HIGH - LOW", status);
+		const arrow = (x, up, label, color) => {
+			ctx.fillStyle = color;
+			ctx.beginPath();
+			if (up) {
+				ctx.moveTo(x, 225);
+				ctx.lineTo(x + 55, 300);
+				ctx.lineTo(x + 22, 300);
+				ctx.lineTo(x + 22, 365);
+				ctx.lineTo(x - 22, 365);
+				ctx.lineTo(x - 22, 300);
+				ctx.lineTo(x - 55, 300);
+			} else {
+				ctx.moveTo(x, 365);
+				ctx.lineTo(x + 55, 290);
+				ctx.lineTo(x + 22, 290);
+				ctx.lineTo(x + 22, 225);
+				ctx.lineTo(x - 22, 225);
+				ctx.lineTo(x - 22, 290);
+				ctx.lineTo(x - 55, 290);
+			}
+			ctx.closePath();
+			ctx.fill();
+			ctx.textAlign = "center";
+			ctx.font = "bold 34px BanglaFont, Sans";
+			ctx.fillText(label, x, 415);
+		};
+		arrow(185, false, "LOW", "#22d3ee");
+		arrow(815, true, "HIGH", "#4ade80");
+		ctx.save();
+		ctx.shadowColor = "rgba(219,39,119,0.9)";
+		ctx.shadowBlur = 35;
+		const g = ctx.createRadialGradient(465, 260, 20, 500, 300, 115);
+		g.addColorStop(0, "#a855f7");
+		g.addColorStop(1, "#db2777");
+		ctx.fillStyle = g;
+		ctx.beginPath();
+		ctx.arc(500, 300, 108, 0, Math.PI * 2);
+		ctx.fill();
+		ctx.restore();
+		ctx.strokeStyle = "rgba(255,255,255,0.85)";
+		ctx.lineWidth = 4;
+		ctx.beginPath();
+		ctx.arc(500, 300, 108, 0, Math.PI * 2);
+		ctx.stroke();
+		ctx.textAlign = "center";
+		ctx.fillStyle = "#ffffff";
+		ctx.font = "bold 105px BanglaFont, Sans";
+		ctx.fillText(String(shown), 500, 340);
+		const stats = [
+			["STREAK", String(game.streak)],
+			["MULTIPLIER", `${game.multi.toFixed(2)}x`],
+			["CASHOUT", `${fmt(cash === undefined ? game.bet * game.multi : cash)} coin`]
+		];
+		stats.forEach(([label, value], i) => {
+			const x = 70 + i * 295;
+			panel(ctx, x, 445, 270, 82);
+			ctx.fillStyle = "#e9d5ff";
+			ctx.font = "bold 22px BanglaFont, Sans";
+			ctx.fillText(label, x + 135, 478);
+			ctx.fillStyle = "#ffffff";
+			ctx.font = "bold 34px BanglaFont, Sans";
+			ctx.fillText(value, x + 135, 516);
+		});
+		ctx.fillStyle = "rgba(255,255,255,0.9)";
+		ctx.font = "bold 25px BanglaFont, Sans";
+		ctx.fillText(`Bet: ${fmt(game.bet)} coin`, W / 2, 562);
+	};
+}
+
 async function sendBoard(message, commandName, game, extra) {
-	return message.reply(frame("🔢 HIGH-LOW", [
+	return sendWithBanner(message, frame("🔢 HIGH-LOW", [
 		`🎰 বাজি: ${fmt(game.bet)} coin`,
 		`🔥 স্ট্রিক: ${game.streak} · মাল্টিপ্লায়ার: ${game.multi.toFixed(2)}x`,
 		`💵 এখন cashout করলে: ${fmt(game.bet * game.multi)} coin`,
@@ -28,7 +102,7 @@ async function sendBoard(message, commandName, game, extra) {
 		`🎲 বর্তমান সংখ্যা: ${game.current}`,
 		...(extra || []),
 		"👉 reply দাও: high (বেশি) / low (কম) / cashout"
-	]), (err, info) => {
+	]), "highlow", drawHighLow(game, "HIGH OR LOW?", game.current), (err, info) => {
 		if (err || !info) return;
 		global.GoatBot.onReply.set(info.messageID, { commandName, messageID: info.messageID, author: game.author });
 	});
@@ -66,7 +140,7 @@ module.exports = {
 		}
 	},
 
-	onReply: async function ({ message, event, usersData, commandName }) {
+	onReply: async function ({ message, event, usersData, commandName, api }) {
 		try {
 			const game = sessions.get(event.senderID);
 			if (!game) return;
@@ -75,11 +149,11 @@ module.exports = {
 				sessions.delete(event.senderID);
 				const payout = Math.floor(game.bet * game.multi);
 				const balance = await changeMoney(usersData, event.senderID, payout);
-				return message.reply(frame("💸 CASHOUT সফল!", [
+				return sendWithBanner(message, frame("💸 CASHOUT সফল!", [
 					`🔥 স্ট্রিক: ${game.streak} · মাল্টিপ্লায়ার: ${game.multi.toFixed(2)}x`,
 					`🎉 পেলে: ${fmt(payout)} coin`,
 					`💰 ব্যালেন্স: ${fmt(balance)} coin`
-				]));
+				]), "highlow", drawHighLow(game, "CASHOUT!", game.current, payout), null, { api, unsend: true });
 			}
 			if (!["high", "low", "h", "l"].includes(text))
 				return message.reply("👉 high / low / cashout — এর একটা লিখে reply দাও।");
@@ -92,10 +166,10 @@ module.exports = {
 			if (!won) {
 				sessions.delete(event.senderID);
 				const reason = next === game.current ? "একই সংখ্যা এসেছে!" : "ভুল অনুমান!";
-				return message.reply(frame("💥 HIGH-LOW শেষ!", [
+				return sendWithBanner(message, frame("💥 HIGH-LOW শেষ!", [
 					`🎲 ${game.current} → ${next} · ${reason}`,
 					`😢 হারলে ${fmt(game.bet)} coin (স্ট্রিক ছিল ${game.streak})।`
-				]));
+				]), "highlow", drawHighLow(game, `${game.current}  ->  ${next}`, next, 0), null, { api, unsend: true });
 			}
 			game.streak++;
 			game.multi = Math.floor(game.multi * step * 100) / 100;

@@ -1,3 +1,5 @@
+const { sendWithBanner } = require("./assets/gameBanner");
+
 const MAX_BET = 10000000;
 const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
 const games = new Map();
@@ -24,17 +26,122 @@ function winnerOf(board) {
 	return board.every(Boolean) ? "draw" : null;
 }
 
+function fitText(ctx, text, maxWidth) {
+	let value = String(text);
+	while (value.length > 1 && ctx.measureText(value).width > maxWidth) value = value.slice(0, -1);
+	return value === String(text) ? value : value.slice(0, -1) + "…";
+}
+
+function tttDraw(game, subtitle, winnerMark) {
+	return (ctx, { W, H, base, panel, roundRect }) => {
+		base(ctx, "TIC-TAC-TOE", subtitle);
+		const players = [
+			{ x: 45, mark: "X", name: game.xName, color: "#f472b6", active: !winnerMark && game.turn === game.x, won: winnerMark === "X" },
+			{ x: 720, mark: "O", name: game.oName, color: "#38bdf8", active: !winnerMark && game.turn === game.o, won: winnerMark === "O" }
+		];
+		for (const player of players) {
+			panel(ctx, player.x, 205, 235, 300);
+			if (player.active || player.won) {
+				ctx.strokeStyle = "#facc15";
+				ctx.lineWidth = 4;
+				roundRect(ctx, player.x, 205, 235, 300, 24);
+				ctx.stroke();
+			}
+			ctx.textAlign = "center";
+			ctx.fillStyle = player.color;
+			ctx.font = "bold 92px BanglaFont, Sans";
+			ctx.shadowColor = player.color;
+			ctx.shadowBlur = 18;
+			ctx.fillText(player.mark, player.x + 117, 330);
+			ctx.shadowBlur = 0;
+			ctx.fillStyle = "#ffffff";
+			ctx.font = "bold 27px BanglaFont, Sans";
+			ctx.fillText(fitText(ctx, player.name, 205), player.x + 117, 385);
+			ctx.font = "bold 22px BanglaFont, Sans";
+			ctx.fillStyle = player.won ? "#facc15" : player.active ? "#4ade80" : "rgba(255,255,255,0.55)";
+			ctx.fillText(player.won ? "WINNER" : player.active ? "তোমার পালা" : "অপেক্ষা করো", player.x + 117, 428);
+			if (game.bet > 0) {
+				ctx.fillStyle = "#fde68a";
+				ctx.font = "bold 23px BanglaFont, Sans";
+				ctx.fillText(`বাজি: ${fmt(game.bet)} coin`, player.x + 117, 472);
+			}
+		}
+		panel(ctx, 302, 160, 396, 396);
+		const cell = 114;
+		const gap = 12;
+		const startX = 317;
+		const startY = 175;
+		const centers = [];
+		for (let i = 0; i < 9; i++) {
+			const x = startX + (i % 3) * (cell + gap);
+			const y = startY + Math.floor(i / 3) * (cell + gap);
+			centers.push([x + cell / 2, y + cell / 2]);
+			ctx.fillStyle = "rgba(255,255,255,0.07)";
+			roundRect(ctx, x, y, cell, cell, 18);
+			ctx.fill();
+			ctx.strokeStyle = "rgba(233,184,255,0.4)";
+			ctx.lineWidth = 2;
+			ctx.stroke();
+			const cx = x + cell / 2;
+			const cy = y + cell / 2;
+			if (game.board[i] === "X") {
+				ctx.strokeStyle = "#f472b6";
+				ctx.lineWidth = 16;
+				ctx.lineCap = "round";
+				ctx.shadowColor = "#ec4899";
+				ctx.shadowBlur = 14;
+				ctx.beginPath();
+				ctx.moveTo(cx - 30, cy - 30);
+				ctx.lineTo(cx + 30, cy + 30);
+				ctx.moveTo(cx + 30, cy - 30);
+				ctx.lineTo(cx - 30, cy + 30);
+				ctx.stroke();
+				ctx.shadowBlur = 0;
+			} else if (game.board[i] === "O") {
+				ctx.strokeStyle = "#38bdf8";
+				ctx.lineWidth = 15;
+				ctx.shadowColor = "#0ea5e9";
+				ctx.shadowBlur = 14;
+				ctx.beginPath();
+				ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+				ctx.stroke();
+				ctx.shadowBlur = 0;
+			} else {
+				ctx.fillStyle = "rgba(255,255,255,0.45)";
+				ctx.font = "bold 36px BanglaFont, Sans";
+				ctx.textAlign = "center";
+				ctx.textBaseline = "middle";
+				ctx.fillText(String(i + 1), cx, cy + 1);
+				ctx.textBaseline = "alphabetic";
+			}
+		}
+		if (winnerMark) {
+			const line = LINES.find(([a, b, c]) => game.board[a] === winnerMark && game.board[b] === winnerMark && game.board[c] === winnerMark);
+			if (line) {
+				ctx.strokeStyle = "rgba(250,204,21,0.9)";
+				ctx.lineWidth = 9;
+				ctx.lineCap = "round";
+				ctx.beginPath();
+				ctx.moveTo(centers[line[0]][0], centers[line[0]][1]);
+				ctx.lineTo(centers[line[2]][0], centers[line[2]][1]);
+				ctx.stroke();
+			}
+		}
+	};
+}
+
 async function sendBoard(message, commandName, game, extra) {
 	const turnName = game.turn === game.x ? game.xName : game.oName;
 	const turnMark = game.turn === game.x ? "❌" : "⭕";
-	return message.reply(frame("⭕ TIC-TAC-TOE ❌", [
+	const body = frame("⭕ TIC-TAC-TOE ❌", [
 		`❌ ${game.xName}  🆚  ⭕ ${game.oName}`,
 		...(game.bet > 0 ? [`🎰 বাজি: ${fmt(game.bet)} coin করে · জিতলে ${fmt(game.bet * 2)} coin`] : []),
 		...boardLines(game),
 		"─────────",
 		...(extra || []),
 		`👉 ${turnMark} ${turnName}, তোমার পালা! 1-9 এর মধ্যে নম্বর লিখে reply দাও`
-	]), (err, info) => {
+	]);
+	return sendWithBanner(message, body, "tictactoe", tttDraw(game, `${turnName}, তোমার পালা!`), (err, info) => {
 		if (err || !info) return;
 		global.GoatBot.onReply.set(info.messageID, { commandName, messageID: info.messageID, author: game.x, players: [game.x, game.o] });
 	});
@@ -89,7 +196,7 @@ module.exports = {
 		}
 	},
 
-	onReply: async function ({ message, event, usersData, commandName }) {
+	onReply: async function ({ message, event, usersData, commandName, api }) {
 		try {
 			const game = games.get(event.senderID);
 			if (!game) return;
@@ -110,17 +217,19 @@ module.exports = {
 						await changeMoney(usersData, game.x, game.bet);
 						await changeMoney(usersData, game.o, game.bet);
 					}
-					return message.reply(frame("🤝 ড্র!", [...boardLines(game), "─────────", game.bet > 0 ? "💰 দুজনের বাজি ফেরত দেওয়া হলো।" : "কেউ জিতলো না!"]));
+					const body = frame("🤝 ড্র!", [...boardLines(game), "─────────", game.bet > 0 ? "💰 দুজনের বাজি ফেরত দেওয়া হলো।" : "কেউ জিতলো না!"]);
+					return sendWithBanner(message, body, "tictactoe", tttDraw(game, "ড্র! কেউ জিতলো না"), null, { api, unsend: true });
 				}
 				const winnerID = result === "X" ? game.x : game.o;
 				const winnerName = result === "X" ? game.xName : game.oName;
 				if (game.bet > 0) await changeMoney(usersData, winnerID, game.bet * 2);
-				return message.reply(frame("🏆 TIC-TAC-TOE", [
+				const body = frame("🏆 TIC-TAC-TOE", [
 					...boardLines(game),
 					"─────────",
 					`🎉 ${result === "X" ? "❌" : "⭕"} ${winnerName} জিতলো!`,
 					...(game.bet > 0 ? [`💰 পুরস্কার: ${fmt(game.bet * 2)} coin`] : [])
-				]));
+				]);
+				return sendWithBanner(message, body, "tictactoe", tttDraw(game, `${winnerName} জিতলো!`, result), null, { api, unsend: true });
 			}
 			game.turn = game.turn === game.x ? game.o : game.x;
 			return sendBoard(message, commandName, game);

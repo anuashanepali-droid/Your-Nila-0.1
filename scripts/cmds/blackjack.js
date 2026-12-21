@@ -1,3 +1,4 @@
+const { sendWithBanner } = require("./assets/gameBanner");
 const MIN_BET = 100;
 const MAX_BET = 10000000;
 const sessions = new Map();
@@ -41,12 +42,72 @@ function boardText(game, reveal) {
 	];
 }
 
-async function finish(message, usersData, game, resultLines, payout) {
+
+function drawBlackjack(game, reveal, status) {
+	return (ctx, { W, base, panel, roundRect }) => {
+		base(ctx, "BLACKJACK", `Bet: ${fmt(game.bet)} coin  \u2022  ${status}`);
+		const marks = { "\u2660\uFE0F": "\u2660", "\u2665\uFE0F": "\u2665", "\u2666\uFE0F": "\u2666", "\u2663\uFE0F": "\u2663" };
+		const card = (c, x, y, hidden) => {
+			ctx.save();
+			ctx.shadowColor = "rgba(0,0,0,0.45)";
+			ctx.shadowBlur = 12;
+			if (hidden) {
+				const g = ctx.createLinearGradient(x, y, x + 82, y + 105);
+				g.addColorStop(0, "#7c3aed");
+				g.addColorStop(1, "#db2777");
+				ctx.fillStyle = g;
+			} else ctx.fillStyle = "#ffffff";
+			roundRect(ctx, x, y, 82, 105, 12);
+			ctx.fill();
+			ctx.shadowBlur = 0;
+			if (hidden) {
+				ctx.strokeStyle = "rgba(255,255,255,0.8)";
+				ctx.lineWidth = 2;
+				roundRect(ctx, x + 8, y + 8, 66, 89, 9);
+				ctx.stroke();
+				ctx.fillStyle = "#ffffff";
+				ctx.textAlign = "center";
+				ctx.font = "bold 52px BanglaFont, Sans";
+				ctx.fillText("?", x + 41, y + 70);
+			} else {
+				const mark = marks[c.suit] || c.suit;
+				ctx.fillStyle = mark === "\u2665" || mark === "\u2666" ? "#dc2626" : "#1f2937";
+				ctx.textAlign = "left";
+				ctx.font = "bold 26px BanglaFont, Sans";
+				ctx.fillText(c.rank, x + 9, y + 32);
+				ctx.textAlign = "center";
+				ctx.font = "bold 46px BanglaFont, Sans";
+				ctx.fillText(mark, x + 41, y + 82);
+			}
+			ctx.restore();
+		};
+		const row = (label, hand, value, y, hideRest) => {
+			panel(ctx, 60, y, 880, 175);
+			ctx.textAlign = "left";
+			ctx.fillStyle = "#e9d5ff";
+			ctx.font = "bold 30px BanglaFont, Sans";
+			ctx.fillText(label, 95, y + 45);
+			ctx.textAlign = "right";
+			ctx.fillStyle = "#ffffff";
+			ctx.fillText(value, 905, y + 45);
+			const total = hand.length * 82 + (hand.length - 1) * 16;
+			let x = (W - total) / 2;
+			hand.forEach((c, i) => {
+				card(c, x, y + 58, hideRest && i > 0);
+				x += 98;
+			});
+		};
+		row("DEALER", game.dealer, reveal ? String(handValue(game.dealer)) : "?", 155, !reveal);
+		row("YOU", game.player, String(handValue(game.player)), 350, false);
+	};
+}
+
+async function finish(message, usersData, game, resultLines, payout, status, api) {
 	sessions.delete(game.author);
 	let balance = null;
 	if (payout > 0) balance = await changeMoney(usersData, game.author, payout);
 	if (balance !== null) resultLines.push(`💰 ব্যালেন্স: ${fmt(balance)} coin`);
-	return message.reply(frame("🃏 BLACKJACK", [...boardText(game, true), "─────────", ...resultLines]));
+	return sendWithBanner(message, frame("🃏 BLACKJACK", [...boardText(game, true), "─────────", ...resultLines]), "blackjack", drawBlackjack(game, true, status || "RESULT"), null, { api, unsend: true });
 }
 
 module.exports = {
@@ -61,7 +122,7 @@ module.exports = {
 		guide: { en: "   {pn} <bet>: Start a game, then reply hit / stand" }
 	},
 
-	onStart: async function ({ message, event, args, usersData, commandName }) {
+	onStart: async function ({ message, event, args, usersData, commandName, api }) {
 		try {
 			const senderID = event.senderID;
 			if (sessions.has(senderID))
@@ -77,12 +138,12 @@ module.exports = {
 			const playerBJ = handValue(game.player) === 21;
 			const dealerBJ = handValue(game.dealer) === 21;
 			if (playerBJ || dealerBJ) {
-				if (playerBJ && dealerBJ) return finish(message, usersData, game, ["🤝 দুজনেরই Blackjack! বাজি ফেরত।"], bet);
-				if (playerBJ) return finish(message, usersData, game, [`🎉 BLACKJACK! জিতলে ${fmt(bet * 2.5)} coin (2.5x)`], Math.floor(bet * 2.5));
-				return finish(message, usersData, game, ["😢 ডিলারের Blackjack! তুমি হারলে।"], 0);
+				if (playerBJ && dealerBJ) return finish(message, usersData, game, ["🤝 দুজনেরই Blackjack! বাজি ফেরত।"], bet, "PUSH", api);
+				if (playerBJ) return finish(message, usersData, game, [`🎉 BLACKJACK! জিতলে ${fmt(bet * 2.5)} coin (2.5x)`], Math.floor(bet * 2.5), "BLACKJACK! YOU WIN", api);
+				return finish(message, usersData, game, ["😢 ডিলারের Blackjack! তুমি হারলে।"], 0, "DEALER BLACKJACK", api);
 			}
 			sessions.set(senderID, game);
-			return message.reply(frame("🃏 BLACKJACK", [...boardText(game, false), "─────────", "👉 এই মেসেজে reply দাও:", "🃏 hit = আরেকটা কার্ড", "✋ stand = থামো"]), (err, info) => {
+			return sendWithBanner(message, frame("🃏 BLACKJACK", [...boardText(game, false), "─────────", "👉 এই মেসেজে reply দাও:", "🃏 hit = আরেকটা কার্ড", "✋ stand = থামো"]), "blackjack", drawBlackjack(game, false, "HIT OR STAND"), (err, info) => {
 				if (err || !info) return;
 				game.messageID = info.messageID;
 				global.GoatBot.onReply.set(info.messageID, { commandName, messageID: info.messageID, author: senderID });
@@ -92,7 +153,7 @@ module.exports = {
 		}
 	},
 
-	onReply: async function ({ message, event, usersData, commandName }) {
+	onReply: async function ({ message, event, usersData, commandName, api }) {
 		try {
 			const game = sessions.get(event.senderID);
 			if (!game) return;
@@ -101,9 +162,9 @@ module.exports = {
 				game.player.push(drawCard());
 				const value = handValue(game.player);
 				if (value > 21)
-					return finish(message, usersData, game, [`💥 BUST! ${value} হয়ে গেছে, তুমি হারলে ${fmt(game.bet)} coin।`], 0);
+					return finish(message, usersData, game, [`💥 BUST! ${value} হয়ে গেছে, তুমি হারলে ${fmt(game.bet)} coin।`], 0, "BUST!", api);
 				if (value < 21) {
-					return message.reply(frame("🃏 BLACKJACK", [...boardText(game, false), "─────────", "👉 আবার reply দাও: hit / stand"]), (err, info) => {
+					return sendWithBanner(message, frame("🃏 BLACKJACK", [...boardText(game, false), "─────────", "👉 আবার reply দাও: hit / stand"]), "blackjack", drawBlackjack(game, false, "HIT OR STAND"), (err, info) => {
 						if (err || !info) return;
 						game.messageID = info.messageID;
 						global.GoatBot.onReply.set(info.messageID, { commandName, messageID: info.messageID, author: event.senderID });
@@ -115,10 +176,10 @@ module.exports = {
 			while (handValue(game.dealer) < 17) game.dealer.push(drawCard());
 			const player = handValue(game.player);
 			const dealer = handValue(game.dealer);
-			if (dealer > 21) return finish(message, usersData, game, [`🎉 ডিলার BUST! জিতলে ${fmt(game.bet * 2)} coin`], game.bet * 2);
-			if (player > dealer) return finish(message, usersData, game, [`🎉 তুমি জিতলে! পেলে ${fmt(game.bet * 2)} coin`], game.bet * 2);
-			if (player < dealer) return finish(message, usersData, game, [`😢 ডিলার জিতলো। হারলে ${fmt(game.bet)} coin।`], 0);
-			return finish(message, usersData, game, ["🤝 ড্র! বাজি ফেরত পেলে।"], game.bet);
+			if (dealer > 21) return finish(message, usersData, game, [`🎉 ডিলার BUST! জিতলে ${fmt(game.bet * 2)} coin`], game.bet * 2, "DEALER BUST - YOU WIN", api);
+			if (player > dealer) return finish(message, usersData, game, [`🎉 তুমি জিতলে! পেলে ${fmt(game.bet * 2)} coin`], game.bet * 2, "YOU WIN", api);
+			if (player < dealer) return finish(message, usersData, game, [`😢 ডিলার জিতলো। হারলে ${fmt(game.bet)} coin।`], 0, "DEALER WINS", api);
+			return finish(message, usersData, game, ["🤝 ড্র! বাজি ফেরত পেলে।"], game.bet, "PUSH", api);
 		} catch (e) {
 			return message.reply("❌ কিছু একটা ভুল হলো, আবার চেষ্টা করো।");
 		}

@@ -1,3 +1,5 @@
+const { sendWithBanner } = require("./assets/gameBanner");
+
 const PETS = {
 	cat: { emoji: "🐱", name: "বিড়াল", atk: 8, hp: 80 },
 	dog: { emoji: "🐶", name: "কুকুর", atk: 10, hp: 100 },
@@ -34,6 +36,154 @@ function gainExp(pet, amount) {
 	}
 }
 
+const PET_COLORS = { cat: "#f59e0b", dog: "#d97706", bird: "#38bdf8", rabbit: "#f9a8d4", fox: "#f97316", dragon: "#22c55e" };
+
+function fitText(ctx, text, maxWidth) {
+	let value = String(text);
+	while (value.length > 1 && ctx.measureText(value).width > maxWidth) value = value.slice(0, -1);
+	return value === String(text) ? value : value.slice(0, -1) + "…";
+}
+
+function drawPetHead(ctx, type, cx, cy, s) {
+	const color = PET_COLORS[type] || "#a855f7";
+	ctx.fillStyle = color;
+	if (type === "rabbit") {
+		for (const side of [-1, 1]) {
+			ctx.beginPath();
+			ctx.ellipse(cx + side * 34 * s, cy - 118 * s, 21 * s, 62 * s, side * 0.18, 0, Math.PI * 2);
+			ctx.fill();
+		}
+	} else if (type === "dog") {
+		for (const side of [-1, 1]) {
+			ctx.beginPath();
+			ctx.ellipse(cx + side * 70 * s, cy - 28 * s, 23 * s, 52 * s, side * 0.25, 0, Math.PI * 2);
+			ctx.fill();
+		}
+	} else if (type !== "bird") {
+		for (const side of [-1, 1]) {
+			ctx.beginPath();
+			ctx.moveTo(cx + side * 62 * s, cy - 52 * s);
+			ctx.lineTo(cx + side * 46 * s, cy - 122 * s);
+			ctx.lineTo(cx + side * 12 * s, cy - 80 * s);
+			ctx.closePath();
+			ctx.fill();
+		}
+	}
+	ctx.beginPath();
+	ctx.arc(cx, cy, 68 * s, 0, Math.PI * 2);
+	ctx.fill();
+	if (type === "bird") {
+		ctx.strokeStyle = color;
+		ctx.lineWidth = 8 * s;
+		ctx.lineCap = "round";
+		for (const dx of [-20, 0, 20]) {
+			ctx.beginPath();
+			ctx.moveTo(cx + dx * 0.4 * s, cy - 64 * s);
+			ctx.lineTo(cx + dx * s, cy - 98 * s);
+			ctx.stroke();
+		}
+		ctx.fillStyle = "#facc15";
+		ctx.beginPath();
+		ctx.moveTo(cx - 18 * s, cy + 4 * s);
+		ctx.lineTo(cx + 18 * s, cy + 4 * s);
+		ctx.lineTo(cx, cy + 32 * s);
+		ctx.closePath();
+		ctx.fill();
+	} else {
+		ctx.fillStyle = "rgba(255,255,255,0.55)";
+		ctx.beginPath();
+		ctx.ellipse(cx, cy + 28 * s, 35 * s, 25 * s, 0, 0, Math.PI * 2);
+		ctx.fill();
+		ctx.fillStyle = "#7c2d12";
+		ctx.beginPath();
+		ctx.ellipse(cx, cy + 15 * s, 10 * s, 7 * s, 0, 0, Math.PI * 2);
+		ctx.fill();
+		ctx.strokeStyle = "#7c2d12";
+		ctx.lineWidth = 4 * s;
+		ctx.lineCap = "round";
+		ctx.beginPath();
+		ctx.arc(cx, cy + 24 * s, 15 * s, 0.15 * Math.PI, 0.85 * Math.PI);
+		ctx.stroke();
+	}
+	ctx.fillStyle = "#1b0533";
+	for (const side of [-1, 1]) {
+		ctx.beginPath();
+		ctx.arc(cx + side * 27 * s, cy - 14 * s, 7.5 * s, 0, Math.PI * 2);
+		ctx.fill();
+	}
+}
+
+function battleDraw(a, b, winner) {
+	return (ctx, { W, H, base, panel, roundRect }) => {
+		base(ctx, "PET BATTLE", winner ? `${winner.name} জিতলো!` : "ড্র! দুজনেই সমান শক্তিশালী");
+		const fighters = [
+			{ f: a, x: 50 },
+			{ f: b, x: 565 }
+		];
+		for (const { f, x } of fighters) {
+			const isWinner = winner === f;
+			panel(ctx, x, 170, 385, 345);
+			if (isWinner) {
+				ctx.strokeStyle = "#facc15";
+				ctx.lineWidth = 5;
+				ctx.shadowColor = "#facc15";
+				ctx.shadowBlur = 18;
+				roundRect(ctx, x, 170, 385, 345, 24);
+				ctx.stroke();
+				ctx.shadowBlur = 0;
+				ctx.fillStyle = "#facc15";
+				roundRect(ctx, x + 122, 152, 140, 40, 20);
+				ctx.fill();
+				ctx.fillStyle = "#1b0533";
+				ctx.font = "bold 23px BanglaFont, Sans";
+				ctx.textAlign = "center";
+				ctx.fillText("WINNER", x + 192, 180);
+			}
+			ctx.globalAlpha = winner && !isWinner ? 0.72 : 1;
+			drawPetHead(ctx, f.pet.type, x + 192, 282, 0.92);
+			ctx.textAlign = "center";
+			ctx.fillStyle = "#ffffff";
+			ctx.font = "bold 36px BanglaFont, Sans";
+			ctx.fillText(fitText(ctx, f.name, 345), x + 192, 392);
+			ctx.fillStyle = "#e9d5ff";
+			ctx.font = "24px BanglaFont, Sans";
+			ctx.fillText(fitText(ctx, `${f.ownerName} · Level ${f.level} · ATK ${f.atk}`, 345), x + 192, 428);
+			ctx.textAlign = "left";
+			ctx.font = "bold 23px BanglaFont, Sans";
+			ctx.fillStyle = "#fda4af";
+			ctx.fillText("HP", x + 35, 462);
+			ctx.textAlign = "right";
+			ctx.fillText(`${f.hp}/${f.maxHp}`, x + 350, 462);
+			ctx.fillStyle = "rgba(255,255,255,0.16)";
+			roundRect(ctx, x + 35, 474, 315, 24, 12);
+			ctx.fill();
+			const ratio = f.maxHp > 0 ? f.hp / f.maxHp : 0;
+			if (ratio > 0) {
+				ctx.fillStyle = ratio > 0.5 ? "#4ade80" : ratio > 0.25 ? "#facc15" : "#f87171";
+				roundRect(ctx, x + 35, 474, Math.max(24, 315 * ratio), 24, 12);
+				ctx.fill();
+			}
+			ctx.globalAlpha = 1;
+		}
+		ctx.fillStyle = "#db2777";
+		ctx.beginPath();
+		ctx.arc(W / 2, 330, 47, 0, Math.PI * 2);
+		ctx.fill();
+		ctx.strokeStyle = "rgba(255,255,255,0.9)";
+		ctx.lineWidth = 4;
+		ctx.stroke();
+		ctx.fillStyle = "#ffffff";
+		ctx.font = "bold 36px BanglaFont, Sans";
+		ctx.textAlign = "center";
+		ctx.textBaseline = "middle";
+		ctx.fillText("VS", W / 2, 332);
+		ctx.textBaseline = "alphabetic";
+		ctx.fillStyle = "#fde68a";
+		ctx.font = "bold 26px BanglaFont, Sans";
+		ctx.fillText(winner ? `পুরস্কার: ${fmt(WIN_REWARD)} coin · EXP +30` : "দুজনেই EXP পেলো", W / 2, 555);
+	};
+}
+
 module.exports = {
 	config: {
 		name: "battlepet",
@@ -46,7 +196,7 @@ module.exports = {
 		guide: { en: "   {pn} @mention: Battle pets (adopt one first with .petcare)" }
 	},
 
-	onStart: async function ({ message, event, usersData }) {
+	onStart: async function ({ message, event, usersData, api }) {
 		try {
 			const senderID = event.senderID;
 			const mentions = Object.keys(event.mentions || {});
@@ -87,15 +237,14 @@ module.exports = {
 			if (winner === b) opponent.money = (opponent.money || 0) + WIN_REWARD;
 			await usersData.set(senderID, { money: me.money || 0, data: me.data });
 			await usersData.set(opponentID, { money: opponent.money || 0, data: opponent.data });
-			if (!winner)
-				return message.reply(frame("⚔️ PET BATTLE", [...log, "─────────", "🤝 ড্র! দুজনেই সমান শক্তিশালী।"]));
-			return message.reply(frame("⚔️ PET BATTLE", [
+			const body = !winner ? frame("⚔️ PET BATTLE", [...log, "─────────", "🤝 ড্র! দুজনেই সমান শক্তিশালী।"]) : frame("⚔️ PET BATTLE", [
 				...log,
 				"─────────",
 				`🏆 ${winner.emoji} ${winner.name} জিতলো! (${winner.ownerName})`,
 				`💰 পুরস্কার: ${fmt(WIN_REWARD)} coin · ⭐ EXP +30`,
 				`🥀 ${loser.emoji} ${loser.name} হেরে গেলো, তবু EXP +10 পেলো।`
-			]));
+			]);
+			return sendWithBanner(message, body, "battlepet", battleDraw(a, b, winner), null, { api, unsend: true });
 		} catch (e) {
 			return message.reply("❌ কিছু একটা ভুল হলো, আবার চেষ্টা করো।");
 		}

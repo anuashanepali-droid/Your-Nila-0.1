@@ -1,3 +1,4 @@
+const { sendWithBanner } = require("./assets/gameBanner");
 const MIN_BET = 100;
 const MAX_BET = 10000000;
 const ROWS = 8;
@@ -17,6 +18,88 @@ async function changeMoney(usersData, uid, delta) {
 	return money;
 }
 
+
+function drawPlinko(bet, risk, path, slot, multi, payout) {
+	return (ctx, { W, base, panel, roundRect }) => {
+		base(ctx, "PLINKO", `Bet: ${fmt(bet)} coin  \u2022  ${risk.toUpperCase()} RISK`);
+		const stages = [1, 3, 5, 7];
+		const captions = ["DROP", "BOUNCE", "BOUNCE", "LANDED"];
+		stages.forEach((stageRow, i) => {
+			const x = 45 + i * 232;
+			const y = 160;
+			const cx = x + 106;
+			panel(ctx, x, y, 212, 300);
+			ctx.textAlign = "left";
+			ctx.fillStyle = "rgba(233,213,255,0.75)";
+			ctx.font = "bold 20px BanglaFont, Sans";
+			ctx.fillText(`0${i + 1}`, x + 16, y + 32);
+			ctx.textAlign = "center";
+			ctx.fillStyle = i === 3 ? "#fbbf24" : "#ffffff";
+			ctx.font = "bold 32px BanglaFont, Sans";
+			if (i === 3) {
+				ctx.shadowColor = "rgba(251,191,36,0.9)";
+				ctx.shadowBlur = 18;
+			}
+			ctx.fillText(i === 3 ? `${multi}x` : captions[i], cx, y + 58);
+			ctx.shadowBlur = 0;
+			const px = (row, j) => cx + (j - (row + 1) / 2) * 19;
+			const py = row => y + 84 + row * 21;
+			ctx.beginPath();
+			ctx.moveTo(cx, y + 70);
+			for (let row = 0; row <= stageRow; row++) ctx.lineTo(px(row, path[row]), py(row));
+			if (i === 3) ctx.lineTo(x + 18 + slot * 22, y + 248);
+			ctx.strokeStyle = "rgba(244,114,182,0.9)";
+			ctx.lineWidth = 4;
+			ctx.lineJoin = "round";
+			ctx.stroke();
+			for (let row = 0; row < ROWS; row++) {
+				for (let j = 0; j < row + 2; j++) {
+					ctx.fillStyle = "rgba(255,255,255,0.92)";
+					ctx.beginPath();
+					ctx.arc(px(row, j), py(row), 3.6, 0, Math.PI * 2);
+					ctx.fill();
+				}
+			}
+			TABLES[risk].forEach((m, j) => {
+				const sx = x + 8 + j * 22;
+				const hot = i === 3 && j === slot;
+				const edge = Math.abs(j - 4) / 4;
+				ctx.fillStyle = hot ? "#f59e0b" : `rgba(${Math.round(219 - edge * 90)},${Math.round(39 + edge * 130)},119,${i === 3 ? 0.85 : 0.45})`;
+				roundRect(ctx, sx, y + 256, 20, 32, 6);
+				ctx.fill();
+				if (hot) {
+					ctx.strokeStyle = "#ffffff";
+					ctx.lineWidth = 3;
+					ctx.stroke();
+				}
+			});
+			const bx = i === 3 ? x + 18 + slot * 22 : px(stageRow, path[stageRow]);
+			const by = i === 3 ? y + 248 : py(stageRow);
+			ctx.save();
+			ctx.shadowColor = "rgba(239,68,68,0.95)";
+			ctx.shadowBlur = 18;
+			ctx.fillStyle = "#ef4444";
+			ctx.beginPath();
+			ctx.arc(bx, by, 11, 0, Math.PI * 2);
+			ctx.fill();
+			ctx.restore();
+			ctx.fillStyle = "rgba(255,255,255,0.9)";
+			ctx.beginPath();
+			ctx.arc(bx - 4, by - 4, 3.5, 0, Math.PI * 2);
+			ctx.fill();
+			if (i < 3) {
+				ctx.fillStyle = "#f0abfc";
+				ctx.font = "bold 30px BanglaFont, Sans";
+				ctx.fillText(">", x + 222, y + 158);
+			}
+		});
+		ctx.textAlign = "center";
+		ctx.fillStyle = "#ffffff";
+		ctx.font = "bold 34px BanglaFont, Sans";
+		ctx.fillText(`${multi}x slot  \u2022  Payout: ${fmt(payout)} coin`, W / 2, 528);
+	};
+}
+
 module.exports = {
 	config: {
 		name: "plinko",
@@ -29,7 +112,7 @@ module.exports = {
 		guide: { en: "   {pn} <bet> [low|mid|high]: Drop a Plinko ball" }
 	},
 
-	onStart: async function ({ message, event, args, usersData }) {
+	onStart: async function ({ message, event, args, usersData, api }) {
 		try {
 			const senderID = event.senderID;
 			const bet = Math.floor(Number(args[0]));
@@ -46,8 +129,10 @@ module.exports = {
 			await changeMoney(usersData, senderID, -bet);
 			let slot = 0;
 			const board = [];
+			const path = [];
 			for (let row = 0; row < ROWS; row++) {
 				if (Math.random() < 0.5) slot++;
+				path.push(slot);
 				const pegs = Array.from({ length: row + 2 }, (_, i) => i === slot ? "🔴" : "⚪").join(" ");
 				board.push(" ".repeat(ROWS - row) + pegs);
 			}
@@ -58,7 +143,7 @@ module.exports = {
 			const result = payout > bet ? `🎉 জিতলে! পেলে ${fmt(payout)} coin (লাভ ${fmt(payout - bet)})`
 				: payout === bet ? "🤝 বাজি ফেরত পেলে।"
 				: `😢 পেলে মাত্র ${fmt(payout)} coin (ক্ষতি ${fmt(bet - payout)})`;
-			return message.reply(frame("🎯 PLINKO", [
+			return sendWithBanner(message, frame("🎯 PLINKO", [
 				`🎰 বাজি: ${fmt(bet)} coin · ঝুঁকি: ${risk.toUpperCase()}`,
 				...board,
 				slots,
@@ -66,7 +151,7 @@ module.exports = {
 				`🎯 বল পড়লো ${multi}x স্লটে!`,
 				result,
 				`💰 ব্যালেন্স: ${fmt(balance)} coin`
-			]));
+			]), "plinko", drawPlinko(bet, risk, path, slot, multi, payout), null, { api, unsend: true });
 		} catch (e) {
 			return message.reply("❌ কিছু একটা ভুল হলো, আবার চেষ্টা করো।");
 		}

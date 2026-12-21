@@ -1,3 +1,4 @@
+const { sendWithBanner } = require("./assets/gameBanner");
 const MIN_BET = 100;
 const MAX_BET = 10000000;
 const GROWTH_PER_SEC = 0.35;
@@ -21,6 +22,136 @@ function crashPoint() {
 
 const multiplierAt = game => Math.exp(GROWTH_PER_SEC * ((Date.now() - game.startedAt) / 1000));
 
+
+function drawCrash(bet, multi, state, extra) {
+	return (ctx, { W, base, panel, roundRect }) => {
+		const color = state === "crash" ? "#f87171" : state === "cashout" ? "#4ade80" : "#22d3ee";
+		base(ctx, "CRASH", state === "crash" ? "CRASHED!" : state === "cashout" ? "CASHOUT!" : "Multiplier rising... reply cashout");
+		const fracs = [0, 0.38, 0.7, 1];
+		const heights = state === "start" ? [0.06, 0.36, 0.66, 0.92] : fracs;
+		const labels = state === "start" ? ["1.00x", "...", "...", "?"] : fracs.map(f => `${Math.exp(Math.log(Math.max(multi, 1)) * f).toFixed(2)}x`);
+		const captions = ["LAUNCH", "RISING", "RISING", state === "crash" ? "CRASH!" : state === "cashout" ? "CASHOUT!" : "YOUR MOVE"];
+		fracs.forEach((frac, i) => {
+			const x = 45 + i * 232;
+			const y = 160;
+			panel(ctx, x, y, 212, 300);
+			ctx.textAlign = "left";
+			ctx.fillStyle = "rgba(233,213,255,0.75)";
+			ctx.font = "bold 20px BanglaFont, Sans";
+			ctx.fillText(`0${i + 1}`, x + 16, y + 32);
+			ctx.textAlign = "center";
+			ctx.fillStyle = i === 3 ? color : "#ffffff";
+			ctx.font = "bold 36px BanglaFont, Sans";
+			if (i === 3) {
+				ctx.shadowColor = color;
+				ctx.shadowBlur = 18;
+			}
+			ctx.fillText(labels[i], x + 106, y + 58);
+			ctx.shadowBlur = 0;
+			const gx = x + 24, gw = 150, gy = y + 82, gh = 158;
+			ctx.strokeStyle = "rgba(255,255,255,0.16)";
+			ctx.lineWidth = 1;
+			for (let g = 0; g <= 2; g++) {
+				ctx.beginPath();
+				ctx.moveTo(gx, gy + (gh / 2) * g);
+				ctx.lineTo(gx + gw + 14, gy + (gh / 2) * g);
+				ctx.stroke();
+			}
+			const pts = [];
+			for (let s = 0; s <= 20; s++) {
+				const t = s / 20;
+				pts.push([gx + (gw - 6) * t, gy + gh - heights[i] * Math.pow(t, 1.7) * gh]);
+			}
+			ctx.beginPath();
+			pts.forEach(([px, py], j) => j ? ctx.lineTo(px, py) : ctx.moveTo(px, py));
+			ctx.lineTo(gx + gw - 6, gy + gh);
+			ctx.lineTo(gx, gy + gh);
+			ctx.closePath();
+			ctx.fillStyle = state === "crash" && i === 3 ? "rgba(248,113,113,0.22)" : "rgba(74,222,128,0.16)";
+			ctx.fill();
+			ctx.beginPath();
+			pts.forEach(([px, py], j) => j ? ctx.lineTo(px, py) : ctx.moveTo(px, py));
+			ctx.strokeStyle = i === 3 ? color : "#e9b8ff";
+			ctx.lineWidth = 5;
+			ctx.lineJoin = "round";
+			ctx.stroke();
+			const [ex, ey] = pts[pts.length - 1];
+			if (state === "crash" && i === 3) {
+				ctx.save();
+				ctx.translate(ex, ey);
+				for (let k = 0; k < 12; k++) {
+					ctx.rotate(Math.PI / 6);
+					ctx.fillStyle = k % 2 ? "#f97316" : "#ef4444";
+					ctx.beginPath();
+					ctx.moveTo(0, -7);
+					ctx.lineTo(9, 0);
+					ctx.lineTo(0, 42);
+					ctx.lineTo(-9, 0);
+					ctx.closePath();
+					ctx.fill();
+				}
+				ctx.fillStyle = "#fde68a";
+				ctx.beginPath();
+				ctx.arc(0, 0, 17, 0, Math.PI * 2);
+				ctx.fill();
+				ctx.restore();
+			} else {
+				ctx.save();
+				ctx.translate(ex, ey);
+				ctx.rotate(-0.25 - heights[i] * 0.45);
+				ctx.scale(0.78, 0.78);
+				ctx.fillStyle = "#f97316";
+				ctx.beginPath();
+				ctx.moveTo(-32, -8);
+				ctx.lineTo(-58, 0);
+				ctx.lineTo(-32, 8);
+				ctx.closePath();
+				ctx.fill();
+				ctx.fillStyle = "#db2777";
+				ctx.beginPath();
+				ctx.moveTo(-24, -13);
+				ctx.lineTo(-41, -28);
+				ctx.lineTo(-11, -15);
+				ctx.closePath();
+				ctx.moveTo(-24, 13);
+				ctx.lineTo(-41, 28);
+				ctx.lineTo(-11, 15);
+				ctx.closePath();
+				ctx.fill();
+				ctx.fillStyle = "#ffffff";
+				ctx.beginPath();
+				ctx.ellipse(0, 0, 40, 16, 0, 0, Math.PI * 2);
+				ctx.fill();
+				ctx.fillStyle = "#7c3aed";
+				ctx.beginPath();
+				ctx.moveTo(22, -12);
+				ctx.lineTo(50, 0);
+				ctx.lineTo(22, 12);
+				ctx.closePath();
+				ctx.fill();
+				ctx.fillStyle = "#22d3ee";
+				ctx.beginPath();
+				ctx.arc(5, 0, 8, 0, Math.PI * 2);
+				ctx.fill();
+				ctx.restore();
+			}
+			ctx.textAlign = "center";
+			ctx.fillStyle = i === 3 ? color : "#e9d5ff";
+			ctx.font = "bold 23px BanglaFont, Sans";
+			ctx.fillText(captions[i], x + 106, y + 278);
+			if (i < 3) {
+				ctx.fillStyle = "#f0abfc";
+				ctx.font = "bold 30px BanglaFont, Sans";
+				ctx.fillText(">", x + 222, y + 158);
+			}
+		});
+		ctx.textAlign = "center";
+		ctx.fillStyle = "#ffffff";
+		ctx.font = "bold 34px BanglaFont, Sans";
+		ctx.fillText(state === "start" ? `Bet: ${fmt(bet)} coin  \u2022  ${extra}` : `${multi.toFixed(2)}x  \u2022  Bet: ${fmt(bet)} coin  \u2022  ${extra}`, W / 2, 528);
+	};
+}
+
 module.exports = {
 	config: {
 		name: "crashgame",
@@ -33,7 +164,7 @@ module.exports = {
 		guide: { en: "   {pn} <bet>: Start, then reply cashout before it crashes" }
 	},
 
-	onStart: async function ({ message, event, args, usersData, commandName }) {
+	onStart: async function ({ message, event, args, usersData, commandName, api }) {
 		try {
 			const senderID = event.senderID;
 			if (sessions.has(senderID))
@@ -53,20 +184,20 @@ module.exports = {
 				game.done = true;
 				sessions.delete(senderID);
 				try {
-					await message.reply(frame("💥 CRASH!", [
+					await sendWithBanner(message, frame("💥 CRASH!", [
 						`📉 ${game.crash.toFixed(2)}x এ ক্র্যাশ করেছে!`,
 						`😢 হারলে ${fmt(game.bet)} coin।`,
 						"👉 পরেরবার আরেকটু তাড়াতাড়ি cashout করো!"
-					]));
+					]), "crashgame", drawCrash(game.bet, game.crash, "crash", `Lost ${fmt(game.bet)} coin`), null, { api, unsend: true });
 				} catch (e) {}
 			}, Math.max(300, crashInMs));
-			return message.reply(frame("🚀 CRASH শুরু!", [
+			return sendWithBanner(message, frame("🚀 CRASH শুরু!", [
 				`🎰 বাজি: ${fmt(bet)} coin`,
 				"📈 মাল্টিপ্লায়ার বাড়ছে... 1.00x ⬆️",
 				"💥 যেকোনো মুহূর্তে ক্র্যাশ হতে পারে!",
 				"👉 এই মেসেজে cashout লিখে reply দিলেই জেতা টাকা তোমার।",
 				"⏱️ যত দেরি, তত বেশি লাভ — আবার তত বেশি ঝুঁকি!"
-			]), (err, info) => {
+			]), "crashgame", drawCrash(bet, 1, "start", "Reply: cashout"), (err, info) => {
 				if (err || !info) return;
 				global.GoatBot.onReply.set(info.messageID, { commandName, messageID: info.messageID, author: senderID });
 			});
@@ -75,7 +206,7 @@ module.exports = {
 		}
 	},
 
-	onReply: async function ({ message, event, usersData }) {
+	onReply: async function ({ message, event, usersData, api }) {
 		try {
 			const game = sessions.get(event.senderID);
 			if (!game || game.done) return;
@@ -87,14 +218,14 @@ module.exports = {
 			clearTimeout(game.timer);
 			sessions.delete(event.senderID);
 			if (multi >= game.crash)
-				return message.reply(frame("💥 CRASH!", [`📉 ${game.crash.toFixed(2)}x এ ক্র্যাশ করেছে!`, `😢 একটু দেরি হয়ে গেল, হারলে ${fmt(game.bet)} coin।`]));
+				return sendWithBanner(message, frame("💥 CRASH!", [`📉 ${game.crash.toFixed(2)}x এ ক্র্যাশ করেছে!`, `😢 একটু দেরি হয়ে গেল, হারলে ${fmt(game.bet)} coin।`]), "crashgame", drawCrash(game.bet, game.crash, "crash", `Lost ${fmt(game.bet)} coin`), null, { api, unsend: true });
 			const payout = Math.floor(game.bet * multi);
 			const balance = await changeMoney(usersData, event.senderID, payout);
-			return message.reply(frame("💸 CASHOUT সফল!", [
+			return sendWithBanner(message, frame("💸 CASHOUT সফল!", [
 				`📈 মাল্টিপ্লায়ার: ${multi.toFixed(2)}x`,
 				`🎉 পেলে: ${fmt(payout)} coin (লাভ ${fmt(payout - game.bet)})`,
 				`💰 ব্যালেন্স: ${fmt(balance)} coin`
-			]));
+			]), "crashgame", drawCrash(game.bet, multi, "cashout", `Won ${fmt(payout)} coin`), null, { api, unsend: true });
 		} catch (e) {
 			return message.reply("❌ কিছু একটা ভুল হলো, আবার চেষ্টা করো।");
 		}

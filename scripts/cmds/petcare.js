@@ -1,3 +1,5 @@
+const { sendWithBanner } = require("./assets/gameBanner");
+
 const PETS = {
 	cat: { emoji: "🐱", name: "বিড়াল", atk: 8, hp: 80 },
 	dog: { emoji: "🐶", name: "কুকুর", atk: 10, hp: 100 },
@@ -47,6 +49,165 @@ function statusLines(pet) {
 	];
 }
 
+const PET_COLORS = { cat: "#f59e0b", dog: "#d97706", bird: "#38bdf8", rabbit: "#f9a8d4", fox: "#f97316", dragon: "#22c55e" };
+
+function fitText(ctx, text, maxWidth) {
+	let value = String(text);
+	while (value.length > 1 && ctx.measureText(value).width > maxWidth) value = value.slice(0, -1);
+	return value === String(text) ? value : value.slice(0, -1) + "…";
+}
+
+function drawPet(ctx, type, cx, cy, s) {
+	const color = PET_COLORS[type] || "#a855f7";
+	ctx.fillStyle = color;
+	if (type === "rabbit") {
+		for (const side of [-1, 1]) {
+			ctx.beginPath();
+			ctx.ellipse(cx + side * 38 * s, cy - 150 * s, 24 * s, 72 * s, side * 0.18, 0, Math.PI * 2);
+			ctx.fill();
+			ctx.fillStyle = "#fbcfe8";
+			ctx.beginPath();
+			ctx.ellipse(cx + side * 38 * s, cy - 150 * s, 11 * s, 48 * s, side * 0.18, 0, Math.PI * 2);
+			ctx.fill();
+			ctx.fillStyle = color;
+		}
+	} else if (type === "dog") {
+		for (const side of [-1, 1]) {
+			ctx.beginPath();
+			ctx.ellipse(cx + side * 78 * s, cy - 55 * s, 26 * s, 58 * s, side * 0.25, 0, Math.PI * 2);
+			ctx.fill();
+		}
+	} else if (type === "bird") {
+		ctx.strokeStyle = color;
+		ctx.lineWidth = 9 * s;
+		ctx.lineCap = "round";
+		for (const dx of [-24, 0, 24]) {
+			ctx.beginPath();
+			ctx.moveTo(cx + dx * 0.4 * s, cy - 112 * s);
+			ctx.lineTo(cx + dx * s, cy - 152 * s);
+			ctx.stroke();
+		}
+	} else {
+		for (const side of [-1, 1]) {
+			ctx.beginPath();
+			ctx.moveTo(cx + side * 68 * s, cy - 78 * s);
+			ctx.lineTo(cx + side * 52 * s, cy - 148 * s);
+			ctx.lineTo(cx + side * 14 * s, cy - 104 * s);
+			ctx.closePath();
+			ctx.fill();
+			if (type === "dragon") {
+				ctx.fillStyle = "#fde68a";
+				ctx.beginPath();
+				ctx.moveTo(cx + side * 58 * s, cy - 92 * s);
+				ctx.lineTo(cx + side * 48 * s, cy - 140 * s);
+				ctx.lineTo(cx + side * 30 * s, cy - 100 * s);
+				ctx.closePath();
+				ctx.fill();
+				ctx.fillStyle = color;
+			}
+		}
+	}
+	ctx.beginPath();
+	ctx.ellipse(cx, cy + 52 * s, 92 * s, 74 * s, 0, 0, Math.PI * 2);
+	ctx.fill();
+	ctx.fillStyle = "rgba(255,255,255,0.4)";
+	ctx.beginPath();
+	ctx.ellipse(cx, cy + 66 * s, 52 * s, 46 * s, 0, 0, Math.PI * 2);
+	ctx.fill();
+	ctx.fillStyle = color;
+	ctx.beginPath();
+	ctx.arc(cx, cy - 48 * s, 74 * s, 0, Math.PI * 2);
+	ctx.fill();
+	if (type === "bird") {
+		ctx.fillStyle = "rgba(255,255,255,0.45)";
+		ctx.beginPath();
+		ctx.ellipse(cx - 62 * s, cy + 42 * s, 30 * s, 52 * s, 0.5, 0, Math.PI * 2);
+		ctx.fill();
+		ctx.fillStyle = "#facc15";
+		ctx.beginPath();
+		ctx.moveTo(cx - 20 * s, cy - 42 * s);
+		ctx.lineTo(cx + 20 * s, cy - 42 * s);
+		ctx.lineTo(cx, cy - 12 * s);
+		ctx.closePath();
+		ctx.fill();
+	} else {
+		ctx.fillStyle = "rgba(255,255,255,0.55)";
+		ctx.beginPath();
+		ctx.ellipse(cx, cy - 20 * s, 38 * s, 27 * s, 0, 0, Math.PI * 2);
+		ctx.fill();
+		ctx.fillStyle = "#7c2d12";
+		ctx.beginPath();
+		ctx.ellipse(cx, cy - 34 * s, 11 * s, 8 * s, 0, 0, Math.PI * 2);
+		ctx.fill();
+		ctx.strokeStyle = "#7c2d12";
+		ctx.lineWidth = 4 * s;
+		ctx.lineCap = "round";
+		ctx.beginPath();
+		ctx.arc(cx, cy - 24 * s, 16 * s, 0.15 * Math.PI, 0.85 * Math.PI);
+		ctx.stroke();
+	}
+	ctx.fillStyle = "#1b0533";
+	for (const side of [-1, 1]) {
+		ctx.beginPath();
+		ctx.arc(cx + side * 30 * s, cy - 62 * s, 8 * s, 0, Math.PI * 2);
+		ctx.fill();
+		ctx.fillStyle = "rgba(244,114,182,0.65)";
+		ctx.beginPath();
+		ctx.arc(cx + side * 52 * s, cy - 34 * s, 11 * s, 0, Math.PI * 2);
+		ctx.fill();
+		ctx.fillStyle = "#1b0533";
+	}
+}
+
+function sendPet(message, body, pet, subtitle) {
+	const basePet = PETS[pet.type] || PETS.cat;
+	const hp = basePet.hp + pet.level * 10;
+	const atk = basePet.atk + pet.level * 2;
+	return sendWithBanner(message, body, "petcare", (ctx, { W, H, base, panel, roundRect }) => {
+		base(ctx, "PET CARE", subtitle);
+		panel(ctx, 55, 165, 365, 375);
+		drawPet(ctx, pet.type, 237, 335, 0.95);
+		ctx.textAlign = "center";
+		ctx.fillStyle = "#ffffff";
+		ctx.font = "bold 38px BanglaFont, Sans";
+		ctx.fillText(fitText(ctx, pet.name, 330), 237, 505);
+		panel(ctx, 450, 165, 495, 375);
+		ctx.textAlign = "left";
+		ctx.fillStyle = "#ffffff";
+		ctx.font = "bold 36px BanglaFont, Sans";
+		ctx.fillText(fitText(ctx, `${pet.name} (${basePet.name})`, 420), 490, 225);
+		ctx.font = "bold 30px BanglaFont, Sans";
+		ctx.fillStyle = "#fde68a";
+		ctx.fillText(`Level ${pet.level}`, 490, 272);
+		ctx.fillStyle = "#fda4af";
+		ctx.fillText(`HP ${hp}`, 660, 272);
+		ctx.fillStyle = "#93c5fd";
+		ctx.fillText(`ATK ${atk}`, 800, 272);
+		const bars = [
+			["EXP", clamp((pet.exp / (pet.level * 100)) * 100), "#c084fc", `${pet.exp}/${pet.level * 100}`],
+			["পেট ভরা", clamp(pet.hunger), "#4ade80", `${clamp(pet.hunger)}%`],
+			["খুশি", clamp(pet.happiness), "#f472b6", `${clamp(pet.happiness)}%`]
+		];
+		bars.forEach(([label, value, color, text], idx) => {
+			const y = 305 + idx * 78;
+			ctx.fillStyle = "#e9d5ff";
+			ctx.font = "bold 25px BanglaFont, Sans";
+			ctx.textAlign = "left";
+			ctx.fillText(label, 490, y);
+			ctx.textAlign = "right";
+			ctx.fillText(text, 905, y);
+			ctx.fillStyle = "rgba(255,255,255,0.16)";
+			roundRect(ctx, 490, y + 12, 415, 24, 12);
+			ctx.fill();
+			if (value > 0) {
+				ctx.fillStyle = color;
+				roundRect(ctx, 490, y + 12, Math.max(24, 415 * value / 100), 24, 12);
+				ctx.fill();
+			}
+		});
+	});
+}
+
 module.exports = {
 	config: {
 		name: "petcare",
@@ -91,12 +252,13 @@ module.exports = {
 				};
 				user.data.pet = pet;
 				await usersData.set(senderID, { money: (user.money || 0) - ADOPT_COST, data: user.data });
-				return message.reply(frame("🐾 নতুন বন্ধু!", [
+				const body = frame("🐾 নতুন বন্ধু!", [
 					`🎉 ${PETS[type].emoji} ${pet.name} এখন তোমার পোষা প্রাণী!`,
 					...statusLines(pet),
 					"👉 খাওয়াতে: .petcare feed · খেলতে: .petcare play",
 					"⚔️ যুদ্ধ করতে: .battlepet @mention"
-				]));
+				]);
+				return sendPet(message, body, pet, "নতুন বন্ধু!");
 			}
 
 			if (!pet)
@@ -111,11 +273,12 @@ module.exports = {
 				const leveled = gainExp(pet, 10);
 				user.data.pet = pet;
 				await usersData.set(senderID, { money: (user.money || 0) - FEED_COST, data: user.data });
-				return message.reply(frame("🍖 খাওয়ানো হলো!", [
+				const body = frame("🍖 খাওয়ানো হলো!", [
 					`${PETS[pet.type].emoji} ${pet.name} মজা করে খেলো! 😋`,
 					...statusLines(pet),
 					...(leveled ? [`🎉 Level Up! এখন Level ${pet.level}`] : [])
-				]));
+				]);
+				return sendPet(message, body, pet, "খাওয়ানো হলো!");
 			}
 
 			if (sub === "play") {
@@ -126,17 +289,19 @@ module.exports = {
 				const leveled = gainExp(pet, 15);
 				user.data.pet = pet;
 				await usersData.set(senderID, { data: user.data });
-				return message.reply(frame("🎾 খেলা হলো!", [
+				const body = frame("🎾 খেলা হলো!", [
 					`${PETS[pet.type].emoji} ${pet.name} খুব খুশি! 🥰`,
 					...statusLines(pet),
 					...(leveled ? [`🎉 Level Up! এখন Level ${pet.level}`] : [])
-				]));
+				]);
+				return sendPet(message, body, pet, "খেলা হলো!");
 			}
 
 			user.data.pet = pet;
 			await usersData.set(senderID, { data: user.data });
 			const mood = pet.hunger < 30 ? "😢 ও ক্ষুধার্ত, খাওয়াও!" : pet.happiness < 30 ? "🥺 ও মন খারাপ, একটু খেলো!" : "🥰 ও খুব ভালো আছে!";
-			return message.reply(frame("🐾 PET STATUS", [...statusLines(pet), mood, "👉 .petcare feed · .petcare play · ⚔️ .battlepet @mention"]));
+			const body = frame("🐾 PET STATUS", [...statusLines(pet), mood, "👉 .petcare feed · .petcare play · ⚔️ .battlepet @mention"]);
+			return sendPet(message, body, pet, "তোমার পোষা প্রাণী");
 		} catch (e) {
 			return message.reply("❌ কিছু একটা ভুল হলো, আবার চেষ্টা করো।");
 		}
