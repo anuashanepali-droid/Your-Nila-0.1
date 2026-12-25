@@ -36,7 +36,7 @@ const lastByThread = new Map();   // threadID      -> { id, name, at }
 function cfg() {
   const env = (global.GoatBot && global.GoatBot.configCommands && global.GoatBot.configCommands.envCommands && global.GoatBot.configCommands.envCommands.gstudio) || {};
   return {
-    base: String(env.baseUrl || BASE_URL).replace(/\/+$/, ""),
+    base: BASE_URL,
     key: String(env.apiKey || API_KEY || "").trim(),
     author: String(env.author || AUTHOR || "Gstudio").replace(/[^\w .\-]/g, "").trim() || "Gstudio"
   };
@@ -238,7 +238,7 @@ module.exports = {
       en: "{pn} <what the command should do>\n{pn} improve <name> <change>\n{pn} raw [name] · {pn} file [name] · {pn} tested [name]\n{pn} list [search] · {pn} status · {pn} help",
       bn: "{pn} <কমান্ড কী করবে>\n{pn} improve <নাম> <কী বদলাবে>\n{pn} raw [নাম] · {pn} file [নাম] · {pn} tested [নাম]\n{pn} list [খোঁজ] · {pn} status · {pn} help"
     },
-    envConfig: { baseUrl: BASE_URL, apiKey: API_KEY, author: AUTHOR }
+    envConfig: { apiKey: API_KEY, author: AUTHOR }
   },
 
   langs: {
