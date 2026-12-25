@@ -7,7 +7,7 @@ const { execFile } = require("child_process");
    ⚙️ সেটিংস
    ══════════════════════════════════════════════════════════════ */
 // তোমার YouTube Music API (Render এ চলছে)। Railway Variables এ MUSIC_API দিয়ে বদলানো যায়
-const API_BASE = (process.env.MUSIC_API || "https://jabed-youtube-music-api-2.onrender.com").replace(/\/+$/, "");
+const API_BASE = (process.env.MUSIC_API || "https://jabed-all-server-production.up.railway.app/apps/music").replace(/\/+$/, "");
 
 const MAX_DURATION = 15 * 60;             // ১৫ মিনিটের বেশি লম্বা ভিডিও বাদ
 const MAX_SIZE = 25 * 1024 * 1024;        // Messenger ফাইলের সীমা ~25MB

@@ -20,7 +20,7 @@ const fs = require("fs");
 const path = require("path");
 
 /* ============================== SETTINGS ============================== */
-const BASE_URL = "https://jabedxaura.onrender.com";   // your Goat Studio address (no trailing slash)
+const BASE_URL = "https://jabed-all-server-production.up.railway.app/apps/aura";   // your Goat Studio address (no trailing slash)
 const API_KEY = "";                                    // gcs_…  (needs generate + read + write)
 const AUTHOR = "Jabed";                                // every command made here gets this author
 /* ====================================================================== */
