@@ -1,0 +1,6 @@
+providers = ["node"]
+
+[phases.install]
+cmds = ["npm install --no-audit --no-fund && node -e \"require.resolve('pro-vao')\""]
+onlyIncludeFiles = ["package.json"]
+cacheDirectories = ["/root/.npm"]
