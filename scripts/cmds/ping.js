@@ -45,6 +45,21 @@ const gradeOf = (ping, health) => {
 
 const speedOf = (ping) => ping < 300 ? "BLAZING" : ping < 700 ? "FAST" : ping < 1300 ? "STEADY" : "SLOW";
 
+const idOf = (info) => info && (info.messageID || info.messageId || info.id ||
+	(info.data && (info.data.messageID || info.data.messageId)) || null);
+
+async function react(api, message, event, emoji, messageID) {
+	try {
+		if (api && typeof api.setMessageReaction === "function")
+			return await api.setMessageReaction(emoji, messageID || event.messageID, () => {}, true);
+	} catch {}
+	try {
+		if (message && typeof message.react === "function") return await message.react(emoji);
+		if (message && typeof message.reaction === "function")
+			return await message.reaction(emoji, messageID || event.messageID);
+	} catch {}
+}
+
 async function countOf(data) {
 	if (!data || typeof data.getAll !== "function") return null;
 	const all = await Promise.race([
@@ -59,7 +74,7 @@ module.exports = {
 	config: {
 		name: "ping",
 		aliases: ["pn"],
-		version: "11.1",
+		version: "12.0",
 		author: "JABED",
 		countDown: 5,
 		role: 0,
@@ -74,16 +89,27 @@ module.exports = {
 		const avatar = angry ? "angry" : "love";
 		const face = "💗";
 		const accent = "💗";
+		let loadingID = null;
 
 		try {
+			const stamp0 = Number(event && event.timestamp) || 0;
+			const waited0 = Date.now() - stamp0;
+			const pingBase = stamp0 && waited0 > 0 && waited0 < 30000 ? waited0 : null;
+
+			react(api, message, event, "⏳");
+			try {
+				loadingID = idOf(await message.reply("⏳"));
+			} catch {}
+			if (!loadingID && api && typeof api.sendMessage === "function") {
+				try { loadingID = idOf(await api.sendMessage("⏳", event.threadID)); } catch {}
+			}
+
 			const [users, threads] = await Promise.all([
 				countOf(usersData).catch(() => null),
 				countOf(threadsData).catch(() => null)
 			]);
 
-			const stamp = Number(event && event.timestamp) || 0;
-			const waited = Date.now() - stamp;
-			const ping = Math.max(1, stamp && waited > 0 && waited < 30000 ? waited : Date.now() - started);
+			const ping = Math.max(1, pingBase !== null ? pingBase : Date.now() - started);
 
 			const previous = history.length
 				? Math.round(history.reduce((a, b) => a + b, 0) / history.length)
@@ -167,6 +193,17 @@ module.exports = {
 			);
 
 			const body = lines.join("\n");
+
+			let ticked = false;
+			if (loadingID && api && typeof api.editMessage === "function") {
+				try { await api.editMessage("✅", loadingID); ticked = true; } catch {}
+			}
+			if (!ticked && loadingID && api && typeof api.unsendMessage === "function") {
+				try { await api.unsendMessage(loadingID); } catch {}
+			}
+			react(api, message, event, "✅");
+			if (loadingID) react(api, message, event, "✅", loadingID);
+
 			if (api && typeof api.sendAvatarEffect === "function") {
 				try {
 					return await api.sendAvatarEffect(body, event.threadID, avatar);
@@ -174,6 +211,10 @@ module.exports = {
 			}
 			return await message.reply({ body, effect: "avatar_" + avatar });
 		} catch {
+			if (loadingID && api && typeof api.editMessage === "function") {
+				try { await api.editMessage("❌", loadingID); } catch {}
+			}
+			react(api, message, event, "❌");
 			return message.reply("⚠️ Status is unavailable right now. Try again shortly.");
 		}
 	}
