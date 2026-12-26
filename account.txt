@@ -27,7 +27,7 @@
     },
     {
         "domain": ".facebook.com",
-        "expirationDate": 1806078204.063383,
+        "expirationDate": 1806080793.265659,
         "hostOnly": false,
         "httpOnly": true,
         "name": "fr",
@@ -36,11 +36,11 @@
         "secure": true,
         "session": false,
         "storeId": null,
-        "value": "1zahmRunLVu51sB1g.AWeyA5Um_hwnxhUXFMFxzzVRCW5Fu42OUWh_GzDNBn7GmkoBja0.BrL-n8..AAA.0.0.BrL-n8.AWfs75hfI9q_NR6agz2mawskZCo"
+        "value": "1QkyIOQy23dqrfZpV.AWcHZ3paJG7-hvhn0AVTdtwYNKhIjMbvPwBRhMwjfbC_01Cq0FI.BrL_Qa..AAA.0.0.BrL_Qa.AWdT6uNAsL0GH8rBBTpFm9OCsYw"
     },
     {
         "domain": ".facebook.com",
-        "expirationDate": 1829838204.063731,
+        "expirationDate": 1829840793.266043,
         "hostOnly": false,
         "httpOnly": true,
         "name": "xs",
@@ -49,7 +49,7 @@
         "secure": true,
         "session": false,
         "storeId": null,
-        "value": "7%3A7is_A-UeUj2H5A%3A2%3A1798302188%3A-1%3A-1%3A%3AAc1vuigdSQpJF0dLGlLRPOivzxBgoF5ron5ItJBcqQ"
+        "value": "32%3AAgZ_qBQvEQOToA%3A2%3A1798304761%3A-1%3A-1%3A%3AAc2MlR9HiN552poyXJIdcKje_RyNv4dy4RDJYsnHxQ"
     },
     {
         "domain": ".facebook.com",
@@ -66,7 +66,7 @@
     },
     {
         "domain": ".facebook.com",
-        "expirationDate": 1829838204.062947,
+        "expirationDate": 1829840793.265192,
         "hostOnly": false,
         "httpOnly": false,
         "name": "c_user",
@@ -87,7 +87,7 @@
         "secure": true,
         "session": true,
         "storeId": null,
-        "value": "C%7B%22t3%22%3A%5B%5D%2C%22utc3%22%3A1798302203723%2C%22v%22%3A1%7D"
+        "value": "C%7B%22t3%22%3A%5B%5D%2C%22utc3%22%3A1798304792907%2C%22v%22%3A1%7D"
     },
     {
         "domain": ".facebook.com",
@@ -130,7 +130,7 @@
     },
     {
         "domain": ".facebook.com",
-        "expirationDate": 1832862190.517688,
+        "expirationDate": 1832864761.733903,
         "hostOnly": false,
         "httpOnly": true,
         "name": "sb",
@@ -143,7 +143,7 @@
     },
     {
         "domain": ".facebook.com",
-        "expirationDate": 1798906998,
+        "expirationDate": 1798909586,
         "hostOnly": false,
         "httpOnly": false,
         "name": "wd",
