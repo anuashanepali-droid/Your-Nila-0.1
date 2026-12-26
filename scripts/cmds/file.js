@@ -4,7 +4,7 @@ const path = require("path");
 module.exports = {
   config: {
     name: "filecmd",
-    aliases: ["11file"],
+    aliases: ["file"],
     version: "1.0",
     author: "JABED D KURÕ",
     countDown: 5,
