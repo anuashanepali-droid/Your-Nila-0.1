@@ -40,7 +40,7 @@
     "ora": "^5.4.1",
     "passport": "^0.6.0",
     "passport-local": "^1.0.0",
-    "pro-vao": "^2.0.6",
+    "pro-vao": "^2.0.8",
     "qrcode-reader": "^1.0.4",
     "qs": "^6.11.0",
     "request": "^2.88.2",
