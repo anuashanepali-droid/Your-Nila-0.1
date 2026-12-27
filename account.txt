@@ -27,7 +27,20 @@
     },
     {
         "domain": ".facebook.com",
-        "expirationDate": 1829901739.180081,
+        "expirationDate": 1806157483.204816,
+        "hostOnly": false,
+        "httpOnly": true,
+        "name": "fr",
+        "path": "/",
+        "sameSite": "no_restriction",
+        "secure": true,
+        "session": false,
+        "storeId": null,
+        "value": "1GIeCoRF82lSIG9UA.AWfOI4Dhh1fSRs7d93QpupiRboQF-91EdkcEDJO8RIJB_L1P3DY.BrMR-r..AAA.0.0.BrMR-r.AWch1aErYRX7ITv9a_akAjgc2Jo"
+    },
+    {
+        "domain": ".facebook.com",
+        "expirationDate": 1829917483.204998,
         "hostOnly": false,
         "httpOnly": true,
         "name": "xs",
@@ -36,7 +49,7 @@
         "secure": true,
         "session": false,
         "storeId": null,
-        "value": "47%3ACrtXRh770IUy7Q%3A2%3A1798365728%3A-1%3A-1%3A%3AAc3PQc-ZJmrjvFvJPLnVXlK5_VQucCqY69wq3jjnwA"
+        "value": "20%3AvlDCu8F1WfDv5w%3A2%3A1798380944%3A-1%3A-1%3A%3AAc2a4MNSAbooUh3XetpiqTKfeMYyDKo8rva35kVuZA"
     },
     {
         "domain": ".facebook.com",
@@ -53,7 +66,7 @@
     },
     {
         "domain": ".facebook.com",
-        "expirationDate": 1829901739.179402,
+        "expirationDate": 1829917483.204419,
         "hostOnly": false,
         "httpOnly": false,
         "name": "c_user",
@@ -74,7 +87,7 @@
         "secure": true,
         "session": true,
         "storeId": null,
-        "value": "C%7B%22t3%22%3A%5B%5D%2C%22utc3%22%3A1798365738834%2C%22v%22%3A1%7D"
+        "value": "C%7B%22t3%22%3A%5B%5D%2C%22utc3%22%3A1798381489131%2C%22v%22%3A1%7D"
     },
     {
         "domain": ".facebook.com",
@@ -117,7 +130,7 @@
     },
     {
         "domain": ".facebook.com",
-        "expirationDate": 1832925729.828846,
+        "expirationDate": 1832940945.743307,
         "hostOnly": false,
         "httpOnly": true,
         "name": "sb",
@@ -130,7 +143,7 @@
     },
     {
         "domain": ".facebook.com",
-        "expirationDate": 1798970535,
+        "expirationDate": 1798986284,
         "hostOnly": false,
         "httpOnly": false,
         "name": "wd",
