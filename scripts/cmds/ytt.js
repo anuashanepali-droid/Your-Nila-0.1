@@ -4,12 +4,13 @@ const path = require("path");
 const { Transform } = require("stream");
 const { pipeline } = require("stream/promises");
 const { execFile } = require("child_process");
+const os = require("os");
 
 /* ══════════════════════════════════════════════════════════════
    ⚙️ সেটিংস
    ══════════════════════════════════════════════════════════════ */
-// তোমার YouTube Music API (All Server এ চলছে)
-const API = "https://jabed-all-server-production.up.railway.app/apps/music";
+// তোমার YouTube Music API (Render এ চলছে)। Railway Variables এ MUSIC_API দিয়ে বদলানো যায়
+const API = (process.env.MUSIC_API || "https://jabed-all-server-production.up.railway.app/apps/music").replace(/\/+$/, "");
 
 const MAX_SIZE = 25 * 1024 * 1024;       // Messenger এ পাঠানোর সীমা ~২৫MB
 const MAX_RESULTS = 8;                   // কয়টা ফলাফল দেখাবে
@@ -324,6 +325,177 @@ function react(api, emoji, messageID) {
 	try { api.setMessageReaction(emoji, messageID, () => { }, true); } catch (_) { }
 }
 
+
+const FONT = '"YttFont", "BanglaFont", sans-serif';
+let fontReady = null;
+
+function loadCanvas() {
+	try {
+		const c = require("@napi-rs/canvas");
+		return { createCanvas: c.createCanvas, loadImage: c.loadImage, mod: c, napi: true };
+	} catch (_) {}
+	try {
+		const c = require("canvas");
+		return { createCanvas: c.createCanvas, loadImage: c.loadImage, mod: c, napi: false };
+	} catch (_) {}
+	return null;
+}
+
+function registerOne(lib, file, weight) {
+	try {
+		if (lib.napi && lib.mod.GlobalFonts) return !!lib.mod.GlobalFonts.registerFromPath(file, "YttFont");
+		if (lib.mod.registerFont) { lib.mod.registerFont(file, { family: "YttFont", weight }); return true; }
+	} catch (_) {}
+	return false;
+}
+
+async function ensureFont(lib) {
+	if (fontReady) return fontReady;
+	fontReady = (async () => {
+		const dirs = [
+			path.join(__dirname, "assets", "font"),
+			path.join(process.cwd(), "scripts", "cmds", "assets", "font"),
+			path.join(os.tmpdir(), "ytt-fonts")
+		];
+		const names = ["NotoSans-Bold.ttf", "NotoSansBengali-Bold.ttf", "BanglaFont.ttf", "NotoSans-Regular.ttf", "NotoSansBengali-Regular.ttf", "BeVietnamPro-Bold.ttf"];
+		let ok = false;
+		for (const dir of dirs) {
+			for (const name of names) {
+				const file = path.join(dir, name);
+				if (fs.existsSync(file) && fs.statSync(file).size > 10000)
+					ok = registerOne(lib, file, /bold/i.test(name) ? "bold" : "normal") || ok;
+			}
+			if (ok) return true;
+		}
+		const dir = dirs[2];
+		try { fs.mkdirSync(dir, { recursive: true }); } catch (_) {}
+		const urls = [
+			["NotoSans-Bold.ttf", "https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts/NotoSans/hinted/ttf/NotoSans-Bold.ttf"],
+			["NotoSans-Regular.ttf", "https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts/NotoSans/hinted/ttf/NotoSans-Regular.ttf"],
+			["NotoSansBengali-Bold.ttf", "https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts/NotoSansBengali/hinted/ttf/NotoSansBengali-Bold.ttf"],
+			["NotoSansBengali-Regular.ttf", "https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts/NotoSansBengali/hinted/ttf/NotoSansBengali-Regular.ttf"]
+		];
+		for (const [name, url] of urls) {
+			try {
+				const res = await axios.get(url, { responseType: "arraybuffer", timeout: 30000 });
+				const buf = Buffer.from(res.data);
+				if (buf.length < 10000) continue;
+				const file = path.join(dir, name);
+				fs.writeFileSync(file, buf);
+				ok = registerOne(lib, file, /bold/i.test(name) ? "bold" : "normal") || ok;
+			} catch (_) {}
+		}
+		return ok;
+	})();
+	return fontReady;
+}
+
+function rr(ctx, x, y, w, h, r) {
+	ctx.beginPath();
+	ctx.moveTo(x + r, y);
+	ctx.arcTo(x + w, y, x + w, y + h, r);
+	ctx.arcTo(x + w, y + h, x, y + h, r);
+	ctx.arcTo(x, y + h, x, y, r);
+	ctx.arcTo(x, y, x + w, y, r);
+	ctx.closePath();
+}
+
+function wrapText(ctx, text, maxWidth, maxLines) {
+	const words = String(text || "").replace(/\s+/g, " ").trim().split(" ");
+	const lines = [];
+	let line = "";
+	for (const word of words) {
+		const test = line ? line + " " + word : word;
+		if (ctx.measureText(test).width > maxWidth && line) {
+			lines.push(line);
+			line = word;
+			if (lines.length >= maxLines) break;
+		} else line = test;
+	}
+	if (lines.length < maxLines && line) lines.push(line);
+	if (lines.length === maxLines) {
+		let last = lines[maxLines - 1];
+		while (last.length > 3 && ctx.measureText(last + "...").width > maxWidth) last = last.slice(0, -1);
+		const joined = lines.join(" ");
+		if (joined.length < String(text || "").trim().length) lines[maxLines - 1] = last + "...";
+	}
+	return lines;
+}
+
+async function makeCollage(results, thumbs, query, isShort, outFile) {
+	const lib = loadCanvas();
+	if (!lib) return null;
+	await ensureFont(lib);
+	const W = 1080;
+	const headerH = 120;
+	const rowH = 168;
+	const H = headerH + results.length * rowH + 24;
+	const canvas = lib.createCanvas(W, H);
+	const ctx = canvas.getContext("2d");
+	const grad = ctx.createLinearGradient(0, 0, W, H);
+	grad.addColorStop(0, "#12071f");
+	grad.addColorStop(0.55, "#1d0b33");
+	grad.addColorStop(1, "#0b1226");
+	ctx.fillStyle = grad;
+	ctx.fillRect(0, 0, W, H);
+	ctx.fillStyle = "#ff2d55";
+	rr(ctx, 36, 34, 64, 52, 14); ctx.fill();
+	ctx.fillStyle = "#ffffff";
+	ctx.font = "bold 30px " + FONT;
+	ctx.textAlign = "center"; ctx.textBaseline = "middle";
+	ctx.fillText("▶", 68, 61);
+	ctx.textAlign = "left";
+	ctx.font = "bold 40px " + FONT;
+	ctx.fillText(isShort ? "YOUTUBE SHORTS" : "YOUTUBE SEARCH", 120, 52);
+	ctx.font = "26px " + FONT;
+	ctx.fillStyle = "#cdbcf5";
+	const q = wrapText(ctx, query, W - 160, 1)[0] || query;
+	ctx.fillText(q, 120, 94);
+
+	for (let i = 0; i < results.length; i++) {
+		const item = results[i];
+		const y = headerH + i * rowH + 10;
+		ctx.fillStyle = i % 2 ? "rgba(255,255,255,0.055)" : "rgba(255,255,255,0.10)";
+		rr(ctx, 28, y, W - 56, rowH - 16, 22); ctx.fill();
+		ctx.strokeStyle = "rgba(255,255,255,0.14)";
+		ctx.lineWidth = 2; ctx.stroke();
+
+		ctx.fillStyle = "#ff2d55";
+		ctx.beginPath(); ctx.arc(82, y + 76, 34, 0, Math.PI * 2); ctx.fill();
+		ctx.fillStyle = "#ffffff";
+		ctx.font = "bold 36px " + FONT;
+		ctx.textAlign = "center";
+		ctx.fillText(String(i + 1), 82, y + 78);
+		ctx.textAlign = "left";
+
+		const tx = 138, ty = y + 14, tw = 224, th = 126;
+		ctx.save();
+		rr(ctx, tx, ty, tw, th, 16); ctx.clip();
+		ctx.fillStyle = "#2a1b45"; ctx.fillRect(tx, ty, tw, th);
+		if (thumbs[i]) {
+			try {
+				const img = await lib.loadImage(thumbs[i]);
+				const scale = Math.max(tw / img.width, th / img.height);
+				const dw = img.width * scale, dh = img.height * scale;
+				ctx.drawImage(img, tx + (tw - dw) / 2, ty + (th - dh) / 2, dw, dh);
+			} catch (_) {}
+		}
+		ctx.restore();
+
+		const textX = 386;
+		ctx.fillStyle = "#ffffff";
+		ctx.font = "bold 31px " + FONT;
+		const titleLines = wrapText(ctx, item.title, W - textX - 48, 2);
+		titleLines.forEach((line, j) => ctx.fillText(line, textX, y + 42 + j * 38));
+		ctx.font = "25px " + FONT;
+		ctx.fillStyle = "#d8c9ff";
+		ctx.fillText("⏱ " + item.durationText + "    📅 " + item.publishedText, textX, y + 128);
+	}
+	const buf = typeof canvas.toBuffer === "function" ? canvas.toBuffer("image/png") : Buffer.from(await canvas.encode("png"));
+	fs.writeFileSync(outFile, buf);
+	return outFile;
+}
+
 /* ══════════════════════════════════════════════════════════════
    🚀 COMMAND
    ══════════════════════════════════════════════════════════════ */
@@ -331,7 +503,7 @@ module.exports = {
 	config: {
 		name: "ytt",
 		aliases: [],
-		version: "3.0.0",
+		version: "3.1.0",
 		author: "JABED VAO",
 		countDown: 10,
 		role: 0,
@@ -441,11 +613,17 @@ module.exports = {
 			);
 
 			const body = lines.join("\n");
+			let collageFile = null;
+			try {
+				collageFile = await makeCollage(results, thumbs, query, isShort, path.join(CACHE, `ytt_collage_${stamp}.png`));
+			} catch (error) {
+				console.log("[ytt] Collage error:", error.message);
+			}
 			let sent;
 			try {
 				sent = await message.reply({
 					body,
-					attachment: imageFiles.length ? imageFiles.map(safeStream) : undefined
+					attachment: collageFile ? safeStream(collageFile) : (imageFiles.length ? imageFiles.map(safeStream) : undefined)
 				});
 			} catch (error) {
 				// ছবি সহ পাঠাতে না পারলে শুধু লেখা পাঠানো
@@ -454,6 +632,7 @@ module.exports = {
 			}
 
 			removeFiles(imageFiles);
+			if (collageFile) removeFiles([collageFile]);
 			imageFiles = [];
 
 			if (!sent || !sent.messageID) {
