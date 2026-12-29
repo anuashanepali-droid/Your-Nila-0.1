@@ -49,11 +49,11 @@
 <text x="600" y="55" text-anchor="middle" font-family="Consolas,Menlo,monospace" font-size="19" font-weight="700" fill="#c4b5fd">Your Nila — live · by JABED</text>
 <g>
 <animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;0.92;0.97;0.99;1" dur="13.0s" repeatCount="indefinite"/>
-<text x="60" y="104" clip-path="url(#t0)" font-family="Consolas,Menlo,monospace" font-size="21" fill="#67e8f9">$ .provaotest avatar anger Ohho</text>
+<text x="60" y="104" clip-path="url(#t0)" font-family="Consolas,Menlo,monospace" font-size="21" fill="#67e8f9">$ .teff avatar anger</text>
 <text x="60" y="140" clip-path="url(#t1)" font-family="Consolas,Menlo,monospace" font-size="21" fill="#f9a8d4">  Nila → Ohho  🎭 avatar effect sent</text>
-<text x="60" y="176" clip-path="url(#t2)" font-family="Consolas,Menlo,monospace" font-size="21" fill="#67e8f9">$ .provaotest music</text>
-<text x="60" y="212" clip-path="url(#t3)" font-family="Consolas,Menlo,monospace" font-size="21" fill="#f9a8d4">  Nila → SUZUME 🎵 music sticker sent</text>
-<text x="60" y="248" clip-path="url(#t4)" font-family="Consolas,Menlo,monospace" font-size="21" fill="#67e8f9">$ .provaotest health</text>
+<text x="60" y="176" clip-path="url(#t2)" font-family="Consolas,Menlo,monospace" font-size="21" fill="#67e8f9">$ .music suzume</text>
+<text x="60" y="212" clip-path="url(#t3)" font-family="Consolas,Menlo,monospace" font-size="21" fill="#f9a8d4">  Nila → SUZUME 🎵 song sent</text>
+<text x="60" y="248" clip-path="url(#t4)" font-family="Consolas,Menlo,monospace" font-size="21" fill="#67e8f9">$ .ping</text>
 <text x="60" y="284" clip-path="url(#t5)" font-family="Consolas,Menlo,monospace" font-size="21" fill="#86efac">  loggedIn: true · mqttConnected: true · OK ✓</text>
 
 </g>

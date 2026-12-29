@@ -30,9 +30,9 @@
 <g transform="translate(0 0)"><animateTransform attributeName="transform" type="translate" values="0 0;0 -6;0 0" dur="2.2s" begin="0.45s" repeatCount="indefinite"/>
 <path d="M6 -26 V14 M6 -26 L26 -20 V8 M-8 14 a9 8 0 1 0 0.1 0 M12 8 a9 8 0 1 0 0.1 0" fill="none" stroke="#22d3ee" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g>
 </g>
-<text x="135" y="188" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="29" font-weight="800" fill="#ffffff">Music Sticker</text>
-<text x="135" y="226" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="21" fill="#cbd5e1">Real song card</text>
-<text x="135" y="256" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="21" fill="#cbd5e1">tap to play</text>
+<text x="135" y="188" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="29" font-weight="800" fill="#ffffff">Music</text>
+<text x="135" y="226" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="21" fill="#cbd5e1">Song search</text>
+<text x="135" y="256" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="21" fill="#cbd5e1">instant audio</text>
 </g>
 <g transform="translate(612 34)" opacity="0">
 <animate attributeName="opacity" values="0;1" dur="0.9s" begin="0.9s" fill="freeze"/>

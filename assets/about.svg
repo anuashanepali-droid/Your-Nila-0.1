@@ -56,7 +56,7 @@
 <text x="8" y="6" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#ffffff">Avatar Effects</text></g></g><g transform="translate(450 191)"><g><animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur="19s" repeatCount="indefinite"/><rect x="-76.0" y="-19" width="152" height="38" rx="19" fill="#12102b" fill-opacity="0.92" stroke="url(#accent)" stroke-width="1.6"/>
 <rect x="-76.0" y="-19" width="152" height="38" rx="19" fill="none" stroke="#22d3ee" stroke-opacity="0.0" stroke-width="3"><animate attributeName="stroke-opacity" values="0;0.55;0" dur="3s" repeatCount="indefinite"/></rect>
 <circle cx="-59.0" cy="0" r="4" fill="#22d3ee" filter="url(#glow)"><animate attributeName="opacity" values="0.4;1;0.4" dur="1.8s" repeatCount="indefinite"/></circle>
-<text x="8" y="6" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#ffffff">Music Stickers</text></g></g></g>
+<text x="8" y="6" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#ffffff">Music &amp; Media</text></g></g></g>
 <g>
 <circle cx="330" cy="260" r="66" fill="none" stroke="#22d3ee" stroke-opacity="0.7" stroke-width="2">
 <animate attributeName="r" values="64;92" dur="2.6s" repeatCount="indefinite"/><animate attributeName="stroke-opacity" values="0.75;0" dur="2.6s" repeatCount="indefinite"/></circle>

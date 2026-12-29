@@ -2,7 +2,7 @@
 
 <img src="assets/hero.svg" alt="Your Nila — Official Repository by JABED · Author: JABED" width="100%"/>
 
-<img src="assets/typing.svg" alt="178 Commands · Real Avatar Effects · Music Stickers · Powered by pro-vao · Author: JABED" width="100%"/>
+<img src="assets/typing.svg" alt="178 Commands · Real Avatar Effects · Music · Powered by pro-vao · Author: JABED" width="100%"/>
 
 # 🤖 Your Nila
 
@@ -38,12 +38,12 @@
 
 <img src="assets/heading-features.svg" alt="Features" width="100%"/>
 
-<img src="assets/features.svg" alt="Avatar Effect · Music Sticker · 178 Commands · Session Recovery" width="100%"/>
+<img src="assets/features.svg" alt="Avatar Effect · Music · 178 Commands · Session Recovery" width="100%"/>
 
 | ✨ Feature | 📖 What it does |
 |---|---|
 | 🎭 **Avatar Effects** | Messenger avatar text effects (love, anger, laugh, cry) with pop-up animation and tap-to-replay |
-| 🎵 **Music Stickers** | Real music sticker cards, song search, and instant audio previews inside chat |
+| 🎵 **Music** | Song search and instant audio previews inside chat |
 | 💥 **Message Effects** | Love, gift wrap, celebration, and fire power-up effects on any message |
 | 🛡️ **Session Recovery** | Watchdog reconnect with backoff, health checks, checkpoint protection, automatic runtime refresh |
 | 🧠 **Human-Like Sending** | Send queue, smart pacing, typing indicators, duplicate-event filtering |
@@ -52,7 +52,7 @@
 | 🌐 **Multi-Language** | English and Bengali command support with per-group language settings |
 
 > [!TIP]
-> Try `.provaotest avatar anger Ohho` and `.provaotest music` to see the flagship effects live.
+> Try `.music` for songs and `.ping` to see the bot status live.
 
 <details>
 <summary><b>🔍 More about the engine</b></summary>
@@ -72,32 +72,28 @@
 
 <img src="assets/heading-commands.svg" alt="Commands" width="100%"/>
 
-<img src="assets/terminal.svg" alt="Your Nila live terminal — avatar effect, music sticker, health OK" width="100%"/>
+<img src="assets/terminal.svg" alt="Your Nila live terminal — music, ping, health OK" width="100%"/>
 
 ```console
 $ .help
   → full command list
 
-$ .provaotest avatar anger Ohho
-  → avatar effect test
+$ .music
+  → song search and audio
 
-$ .provaotest music
-  → music sticker test
+$ .teff avatar anger
+  → avatar effect
 
-$ .provaotest effect celebration Hello
-  → message effect test
-
-$ .provaotest health
+$ .ping
   → live bot health status
 ```
 
 | ⌨️ Command | 🎯 Purpose |
 |---|---|
 | `.help` | Full command list |
-| `.provaotest avatar anger Ohho` | Avatar effect test |
-| `.provaotest music` | Music sticker test |
-| `.provaotest effect celebration Hello` | Message effect test |
-| `.provaotest health` | Live bot health status |
+| `.music` | Song search and audio |
+| `.teff avatar anger` | Avatar effect |
+| `.ping` | Live bot health status |
 
 > [!TIP]
 > Prefix is `.` — type `.help` in any chat to explore all 178 commands.
@@ -144,7 +140,7 @@ $ .provaotest health
 | 🎨 **Render** | 1. Create a **Web Service** from this repository<br>2. Build: `npm install` · Start: `npm start`<br>3. Add variables, then deploy |
 
 > [!TIP]
-> **Powered by pro-vao — the FCA by JABED.** Your Nila runs on **[pro-vao](https://www.npmjs.com/package/pro-vao)**: 130+ API modules, avatar effects, music stickers, message effects, cookie and email/password login with web fallback, checkpoint protection, login-only proxy support, session recovery, health checks, and update notifications.
+> **Powered by pro-vao — the FCA by JABED.** Your Nila runs on **[pro-vao](https://www.npmjs.com/package/pro-vao)**: 130+ API modules, avatar effects, music, message effects, cookie and email/password login with web fallback, checkpoint protection, login-only proxy support, session recovery, health checks, and update notifications.
 
 <details>
 <summary><b>🔌 Use pro-vao in your own project</b></summary>
@@ -170,11 +166,10 @@ npm install pro-vao
 - [x] Message effects rendering live
 - [x] Automatic session recovery & health monitoring
 - [ ] Avatar effect rendering from the bot account
-- [ ] Music sticker card rendering from the bot account
 - [ ] One-click deploy template
 
 > [!NOTE]
-> Avatar and music rendering from the bot account are the flagship goals — in active testing.
+> Avatar rendering from the bot account is the flagship goal — in active testing.
 
 <img src="assets/divider.svg" alt="" width="100%"/>
 
@@ -188,7 +183,7 @@ npm install pro-vao
 | 🛠️ JABED builds | 📖 Detail |
 |---|---|
 | 🎭 **Avatar text effects** | Real Messenger avatar pop-up effects |
-| 🎵 **Music stickers** | Real music sticker cards in chat |
+| 🎵 **Music** | Song search and audio previews in chat |
 | 🧠 **Human-like sending** | Pacing, typing indicators, send queue |
 | 🛡️ **Session recovery** | Keeps the bot online automatically |
 | 🧩 **178 commands** | Media, games, economy, group management |
