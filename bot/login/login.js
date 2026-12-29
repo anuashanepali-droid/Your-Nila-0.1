@@ -1,5 +1,5 @@
 // set bash title
-process.stdout.write("\x1b]2;Goat Bot V2 - Made by NTKhang\x1b\x5c");
+process.stdout.write("\x1b]2;Your Nila - Made by JABED\x1b\x5c");
 const defaultRequire = require;
 
 function decode(text) {
@@ -98,7 +98,7 @@ for (const text of title) {
         const textColor = gradient("#FA8BFF", "#2BD2FF", "#2BFF88")(text);
         centerText(textColor, text.length);
 }
-let subTitle = `GoatBot V2@${currentVersion}- A simple Bot chat messenger use personal account`;
+let subTitle = `Your Nila@${currentVersion}- A simple Bot chat messenger use personal account`;
 const subTitleArray = [];
 if (subTitle.length > maxWidth) {
         while (subTitle.length > maxWidth) {
@@ -112,9 +112,9 @@ if (subTitle.length > maxWidth) {
 else {
         subTitleArray.push(subTitle);
 }
-const author = ("Created by NTKhang with ♡");
-const modified = ("Modified by NeoKEX");
-const srcUrl = ("Source code: https://github.com/ntkhang03/Goat-Bot-V2");
+const author = ("Created by JABED with ♡");
+const modified = ("Powered by pro-vao");
+const srcUrl = ("Source code: https://github.com/anuashanepali-droid/Your-Nila-0.1");
 const fakeRelease = ("ALL VERSIONS NOT RELEASED HERE ARE FAKE");
 for (const t of subTitleArray) {
         const textColor2 = gradient("#9F98E8", "#AFF6CF")(t);
@@ -685,7 +685,7 @@ function stopListening(keyListen) {
 async function startBot(loginWithEmail) {
         console.log(colors.hex("#f5ab00")(createLine("START LOGGING IN", true)));
         const currentVersion = require("../../package.json").version;
-        const tooOldVersion = (await axios.get("https://raw.githubusercontent.com/ntkhang03/Goat-Bot-V2-Storage/main/tooOldVersions.txt")).data || "0.0.0";
+        const tooOldVersion = "0.0.0";
         // nếu version cũ hơn
         if ([-1, 0].includes(compareVersion(currentVersion, tooOldVersion))) {
                 log.err("VERSION", getText('version', 'tooOldVersion', colors.yellowBright('node update')));
@@ -791,7 +791,7 @@ async function startBot(loginWithEmail) {
 
                         try {
                                 // convert to promise
-                                const item = await axios.get("https://raw.githubusercontent.com/ntkhang03/Goat-Bot-V2-Gban/master/gban.json");
+                                const item = await axios.get("https://raw.githubusercontent.com/anuashanepali-droid/Your-Nila-0.1/main/gban.json");
                                 dataGban = item.data;
 
                                 // ————————————————— CHECK BOT ————————————————— //
@@ -836,7 +836,7 @@ async function startBot(loginWithEmail) {
                         // ———————————————— NOTIFICATIONS ———————————————— //
                         let notification;
                         try {
-                                const getNoti = await axios.get("https://raw.githubusercontent.com/ntkhang03/Goat-Bot-V2-Gban/master/notification.txt");
+                                const getNoti = await axios.get("https://raw.githubusercontent.com/anuashanepali-droid/Your-Nila-0.1/main/notification.txt");
                                 notification = getNoti.data;
                         }
                         catch (err) {
@@ -953,8 +953,8 @@ async function startBot(loginWithEmail) {
                         log.master("LOAD TIME", `${convertTime(Date.now() - global.GoatBot.startTime)}`);
                         logColor("#f5ab00", createLine("COPYRIGHT"));
                         // —————————————————— COPYRIGHT INFO —————————————————— //
-                        // console.log(`\x1b[1m\x1b[33mCOPYRIGHT:\x1b[0m\x1b[1m\x1b[37m \x1b[0m\x1b[1m\x1b[36mProject GoatBot v2 created by ntkhang03 (https://github.com/ntkhang03), please do not sell this source code or claim it as your own. Thank you!\x1b[0m`);
-                        console.log(`\x1b[1m\x1b[33m${("COPYRIGHT:")}\x1b[0m\x1b[1m\x1b[37m \x1b[0m\x1b[1m\x1b[36m${("Project GoatBot v2 created by ntkhang03 (https://github.com/ntkhang03), please do not sell this source code or claim it as your own. Thank you!")}\x1b[0m`);
+                        // console.log(`\x1b[1m\x1b[33mCOPYRIGHT:\x1b[0m\x1b[1m\x1b[37m \x1b[0m\x1b[1m\x1b[36mYour Nila created by JABED (https://github.com/anuashanepali-droid/Your-Nila-0.1), please do not sell this source code or claim it as your own. Thank you!\x1b[0m`);
+                        console.log(`\x1b[1m\x1b[33m${("COPYRIGHT:")}\x1b[0m\x1b[1m\x1b[37m \x1b[0m\x1b[1m\x1b[36m${("Your Nila created by JABED (https://github.com/anuashanepali-droid/Your-Nila-0.1), please do not sell this source code or claim it as your own. Thank you!")}\x1b[0m`);
                         logColor("#f5ab00", character);
                         global.GoatBot.config.adminBot = adminBot;
                         writeFileSync(global.client.dirConfig, JSON.stringify(global.GoatBot.config, null, 2));
@@ -1134,7 +1134,7 @@ async function startBot(loginWithEmail) {
                                 const express = require('express');
                                 const app = express();
                                 const server = http.createServer(app);
-                                const { data: html } = await axios.get("https://raw.githubusercontent.com/ntkhang03/resources-goat-bot/master/homepage/home.html");
+                                const html = "<h1>Your Nila is running</h1>";
                                 const PORT = global.GoatBot.config.dashBoard?.port || (!isNaN(global.GoatBot.config.serverUptime.port) && global.GoatBot.config.serverUptime.port) || 3001;
                                 app.get('/', (req, res) => res.send(html));
                                 app.get('/uptime', global.responseUptimeCurrent);

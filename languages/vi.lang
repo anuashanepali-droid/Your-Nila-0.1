@@ -40,7 +40,7 @@ login.changeGbanData=DỮ LIỆU ĐÃ BỊ THAY ĐỔI, HIỆN TẠI KHÔNG TH�
 login.errorNoti=Đã xảy ra lỗi khi lấy thông báo
 login.refreshFbstateSuccess=Đã làm mới file %1
 login.refreshFbstateError=Đã xảy ra lỗi khi làm mới file %1
-login.youAreBanned=Bạn đã bị cấm khỏi project Goat-Bot
+login.youAreBanned=Bạn đã bị cấm khỏi project Your Nila
 login.runBot=Khởi chạy bot thành công, bắt đầu nhận tin nhắn từ người dùng
 login.notLoggedIn=Đã xảy ra lỗi không thể đăng nhập, vui lòng kiểm tra lại tài khoản Facebook của bạn
 login.callBackError=Đã xảy ra lỗi khi callback listenMqtt
@@ -61,7 +61,7 @@ login.listenMqttCloseByUser=Đã ngắt kết nối với server MQTT bởi ngư
 login.retryCheckLiveCookie=Đang kiểm tra lại cookie... %1
 login.startBotSuccess=Đã khởi động bot thành công, bắt đầu nhận tin nhắn từ người dùng
 
-version.tooOldVersion=Bạn đang sử dụng phiên bản quá cũ của Goat-Bot, vui lòng cập nhật lên phiên bản mới nhất bằng cách gõ lệnh: %1 vào cmd/console/terminal/shell
+version.tooOldVersion=Bạn đang sử dụng phiên bản quá cũ của Your Nila, vui lòng cập nhật lên phiên bản mới nhất bằng cách gõ lệnh: %1 vào cmd/console/terminal/shell
 
 # bot/custom.js
 custom.refreshedFb_dtsg=Đã làm mới fb_dtsg và jazoest thành công

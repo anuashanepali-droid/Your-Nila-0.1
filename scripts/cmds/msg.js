@@ -57,7 +57,7 @@ module.exports.onChat = async function ({ api, event, message }) {
 async function downloadAudio(query, video, destPath) {
   const sources = [
     {
-      name: "HINATA singv4",
+      name: "Your Nila singv4",
       fn: async () => {
         const base = await baseApiUrl();
         const url = `${base}/api/singv4?search=${encodeURIComponent(video.title)}&type=audio`;
@@ -70,7 +70,7 @@ async function downloadAudio(query, video, destPath) {
       }
     },
     {
-      name: "HINATA singv3",
+      name: "Your Nila singv3",
       fn: async () => {
         const base = await baseApiUrl();
         const url = `${base}/api/singv3?search=${encodeURIComponent(video.title)}&type=audio`;
@@ -83,7 +83,7 @@ async function downloadAudio(query, video, destPath) {
       }
     },
     {
-      name: "HINATA sing",
+      name: "Your Nila sing",
       fn: async () => {
         const base = await baseApiUrl();
         const url = `${base}/api/sing?search=${encodeURIComponent(video.title)}&type=audio`;

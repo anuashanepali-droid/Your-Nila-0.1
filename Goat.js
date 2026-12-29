@@ -1,7 +1,7 @@
 /**
- * @author NTKhang
- * ! The source code is written by NTKhang, please don't change the author's name everywhere. Thank you for using
- * ! Official source code: https://github.com/ntkhang03/Goat-Bot-V2
+ * @author JABED
+ * ! Your Nila by JABED. Thank you for using
+ * ! Official source code: https://github.com/anuashanepali-droid/Your-Nila-0.1
  * ! If you do not download the source code from the above address, you are using an unknown version and at risk of having your account hacked
  *
  * English:
@@ -210,7 +210,8 @@ if (config.autoRestart) {
 
 (async () => {
         // ———————————————— CHECK VERSION ———————————————— //
-        const { data: { version } } = await axios.get("https://raw.githubusercontent.com/ntkhang03/Goat-Bot-V2/main/package.json");
+        let version = require("./package.json").version;
+        try { version = (await axios.get("https://raw.githubusercontent.com/anuashanepali-droid/Your-Nila-0.1/main/package.json")).data.version; } catch (e) {}
         const currentVersion = require("./package.json").version;
         if (compareVersion(version, currentVersion) === 1)
                 utils.log.master("NEW VERSION", getText(

@@ -22,11 +22,11 @@ module.exports = {
 
         langs: {
                 vi: {
-                        noUpdates: "✓ | Bạn đang sử dụng phiên bản mới nhất của GoatBot V2 (v%1).",
+                        noUpdates: "✓ | Bạn đang sử dụng phiên bản mới nhất của Your Nila (v%1).",
                         updatePrompt: "💫 | Bạn đang sử dụng phiên bản %1. Hiện tại đã có phiên bản %2. Bạn có muốn cập nhật chatbot lên phiên bản mới nhất không?"
                                 + "\n\n⬆️ | Các tệp sau sẽ được cập nhật:"
                                 + "\n%3%4"
-                                + "\n\nℹ️ | Xem chi tiết tại https://github.com/ntkhang03/Goat-Bot-V2/commits/main"
+                                + "\n\nℹ️ | Xem chi tiết tại https://github.com/anuashanepali-droid/Your-Nila-0.1/commits/main"
                                 + "\n◉ | Thả cảm xúc bất kỳ vào tin nhắn này để xác nhận",
                         fileWillDelete: "\n🗑️ | Các tệp/thư mục sau sẽ bị xóa:\n%1",
                         andMore: " ...và %1 tệp khác",
@@ -36,11 +36,11 @@ module.exports = {
                         botWillRestart: "🔄 | Bot sẽ khởi động lại ngay!"
                 },
                 en: {
-                        noUpdates: "✓ | You are using the latest version of GoatBot V2 (v%1).",
+                        noUpdates: "✓ | You are using the latest version of Your Nila (v%1).",
                         updatePrompt: "💫 | You are using version %1. There is a new version %2. Do you want to update the chatbot to the latest version?"
                                 + "\n\n⬆️ | The following files will be updated:"
                                 + "\n%3%4"
-                                + "\n\nℹ️ | See details at https://github.com/ntkhang03/Goat-Bot-V2/commits/main"
+                                + "\n\nℹ️ | See details at https://github.com/anuashanepali-droid/Your-Nila-0.1/commits/main"
                                 + "\n◉ | React to this message to confirm.",
                         fileWillDelete: "\n🗑️ | The following files/folders will be deleted:\n%1",
                         andMore: " ...and %1 more files",
@@ -60,8 +60,8 @@ module.exports = {
         },
 
         onStart: async function ({ message, getLang, commandName, event }) {
-                const { data: { version } } = await axios.get("https://raw.githubusercontent.com/ntkhang03/Goat-Bot-V2/main/package.json");
-                const { data: versions } = await axios.get("https://raw.githubusercontent.com/ntkhang03/Goat-Bot-V2/main/versions.json");
+                const { data: { version } } = await axios.get("https://raw.githubusercontent.com/anuashanepali-droid/Your-Nila-0.1/main/package.json");
+                const { data: versions } = await axios.get("https://raw.githubusercontent.com/anuashanepali-droid/Your-Nila-0.1/main/versions.json");
 
                 const currentVersion = require("../../package.json").version;
                 if (compareVersion(version, currentVersion) < 1)
@@ -113,7 +113,7 @@ module.exports = {
                 if (userID != Reaction.authorID)
                         return;
 
-                const { data: lastCommit } = await axios.get('https://api.github.com/repos/ntkhang03/Goat-Bot-V2/commits/main');
+                const { data: lastCommit } = await axios.get('https://api.github.com/repos/anuashanepali-droid/Your-Nila-0.1/commits/main');
                 const lastCommitDate = new Date(lastCommit.commit.committer.date);
                 if (new Date().getTime() - lastCommitDate.getTime() < 5 * 60 * 1000) {
                         const minutes = Math.floor((new Date().getTime() - lastCommitDate.getTime()) / 1000 / 60);

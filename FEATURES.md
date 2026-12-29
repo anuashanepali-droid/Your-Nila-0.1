@@ -1,6 +1,6 @@
 # ✨ Enhanced Features Guide
 
-This document explains all the new features added to this enhanced version of Goat Bot V2.
+This document explains all the new features added to this enhanced version of Your Nila V2.
 
 ## 🎭 Advanced Role System
 
@@ -283,4 +283,4 @@ requiredMoney: 5000   // AND have $5000
 
 ---
 
-**Created by NTKhang | Enhanced by NeoKEX**
+**Created by JABED | Enhanced by pro-vao**

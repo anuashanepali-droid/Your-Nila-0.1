@@ -1,6 +1,6 @@
 # 🚀 Deployment Guide
 
-This guide will help you deploy Goat Bot V2 on various hosting platforms.
+This guide will help you deploy Your Nila V2 on various hosting platforms.
 
 ## 📋 Table of Contents
 - [Render](#render) (Free tier - Docker)
@@ -27,7 +27,7 @@ This guide will help you deploy Goat Bot V2 on various hosting platforms.
    - Connect your GitHub repository
 
 3. **Configure the Service**
-   - **Name**: `goat-bot-v2` (or your preferred name)
+   - **Name**: `your-nila` (or your preferred name)
    - **Environment**: `Docker` (recommended for stability)
    - **Plan**: Free (limited to 0.5GB RAM)
    - Dockerfile is auto-detected from root directory
@@ -157,8 +157,8 @@ BOT_STARTED: Bot has been started successfully
 
 3. **Clone Repository**
    ```bash
-   git clone https://github.com/ntkhang03/Goat-Bot-V2.git
-   cd Goat-Bot-V2
+   git clone https://github.com/anuashanepali-droid/Your-Nila-0.1.git
+   cd Your Nila-V2
    ```
 
 4. **Install Dependencies**
@@ -177,7 +177,7 @@ BOT_STARTED: Bot has been started successfully
 6. **Run with PM2** (Recommended)
    ```bash
    npm install -g pm2
-   pm2 start index.js --name goat-bot
+   pm2 start index.js --name your-nila
    pm2 save
    pm2 startup
    ```
@@ -185,15 +185,15 @@ BOT_STARTED: Bot has been started successfully
 7. **Check Status**
    ```bash
    pm2 status
-   pm2 logs goat-bot
+   pm2 logs your-nila
    ```
 
 ### Useful PM2 Commands
 ```bash
-pm2 restart goat-bot   # Restart bot
-pm2 stop goat-bot      # Stop bot
-pm2 delete goat-bot    # Remove from PM2
-pm2 logs goat-bot      # View logs
+pm2 restart your-nila   # Restart bot
+pm2 stop your-nila      # Stop bot
+pm2 delete your-nila    # Remove from PM2
+pm2 logs your-nila      # View logs
 ```
 
 ---
@@ -215,18 +215,18 @@ pm2 logs goat-bot      # View logs
 ### Local Docker Testing
 ```bash
 # Build image
-docker build -t goat-bot-v2 .
+docker build -t your-nila .
 
 # Run with local config
 docker run -v $(pwd)/config.json:/app/config.json \
            -v $(pwd)/account.txt:/app/account.txt \
            -v $(pwd)/appstate.json:/app/appstate.json \
            -p 8080:8080 \
-           goat-bot-v2
+           your-nila
 
 # Or use docker-compose
 docker-compose up -d
-docker-compose logs -f goat-bot
+docker-compose logs -f your-nila
 docker-compose down
 ```
 
@@ -314,9 +314,9 @@ docker-compose down
 ## 📞 Support
 
 If you encounter issues:
-- Check [GitHub Issues](https://github.com/ntkhang03/Goat-Bot-V2/issues)
+- Check [GitHub Issues](https://github.com/anuashanepali-droid/Your-Nila-0.1/issues)
 - Join the [Discord Server](https://discord.com/invite/DbyGwmkpVY)
-- Read [Documentation](https://github.com/ntkhang03/Goat-Bot-V2/blob/main/DOCS.md)
+- Read [Documentation](https://github.com/anuashanepali-droid/Your-Nila-0.1/blob/main/DOCS.md)
 
 ---
 
@@ -332,4 +332,4 @@ If you encounter issues:
 
 ---
 
-**Created by NTKhang | Enhanced by NeoKEX**
+**Created by JABED | Enhanced by pro-vao**

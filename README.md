@@ -2,7 +2,7 @@
 
 <img src="assets/hero.svg" alt="Your Nila — Official Repository by JABED · Author: JABED" width="100%"/>
 
-<img src="assets/typing.svg" alt="239+ Commands · Real Avatar Effects · Music Stickers · Powered by pro-vao · Author: JABED" width="100%"/>
+<img src="assets/typing.svg" alt="178 Commands · Real Avatar Effects · Music Stickers · Powered by pro-vao · Author: JABED" width="100%"/>
 
 # 🤖 Your Nila
 
@@ -10,7 +10,7 @@
 
 **Author: JABED** — owner & maintainer
 
-*One bot. 239+ commands. Real Messenger effects, music, media, games, group management, and self-healing session recovery — engineered to stay online.*
+*One bot. 178 commands. Real Messenger effects, music, media, games, group management, and self-healing session recovery — engineered to stay online.*
 
 </div>
 
@@ -27,18 +27,18 @@
 | | |
 |---|---|
 | 🤖 **Bot** | Your Nila — Messenger chat bot, prefix `.`, Node.js 20.x |
-| 🧩 **Commands** | 239+ — media, games, economy, group tools, AI utilities |
+| 🧩 **Commands** | 178 — media, games, economy, group tools, AI utilities |
 | 🔌 **Engine** | pro-vao FCA by JABED — 130+ API modules, published on npm |
 
 <img src="assets/hero.svg" alt="Your Nila — Official Repository by JABED · Author: JABED" width="100%"/>
 
-<img src="assets/stats.svg" alt="239+ Commands · 130+ FCA Modules · 24/7 Session Recovery · 1 Author JABED" width="100%"/>
+<img src="assets/stats.svg" alt="178 Commands · 130+ FCA Modules · 24/7 Session Recovery · 1 Author JABED" width="100%"/>
 
 <img src="assets/divider.svg" alt="" width="100%"/>
 
 <img src="assets/heading-features.svg" alt="Features" width="100%"/>
 
-<img src="assets/features.svg" alt="Avatar Effect · Music Sticker · 239+ Commands · Session Recovery" width="100%"/>
+<img src="assets/features.svg" alt="Avatar Effect · Music Sticker · 178 Commands · Session Recovery" width="100%"/>
 
 | ✨ Feature | 📖 What it does |
 |---|---|
@@ -100,7 +100,7 @@ $ .provaotest health
 | `.provaotest health` | Live bot health status |
 
 > [!TIP]
-> Prefix is `.` — type `.help` in any chat to explore all 239+ commands.
+> Prefix is `.` — type `.help` in any chat to explore all 178 commands.
 
 <img src="assets/divider.svg" alt="" width="100%"/>
 
@@ -166,7 +166,7 @@ npm install pro-vao
 <img src="assets/heading-roadmap.svg" alt="Roadmap" width="100%"/>
 
 - [x] pro-vao FCA published on npm
-- [x] 239+ commands running on Railway
+- [x] 178 commands running on Railway
 - [x] Message effects rendering live
 - [x] Automatic session recovery & health monitoring
 - [ ] Avatar effect rendering from the bot account
@@ -191,7 +191,7 @@ npm install pro-vao
 | 🎵 **Music stickers** | Real music sticker cards in chat |
 | 🧠 **Human-like sending** | Pacing, typing indicators, send queue |
 | 🛡️ **Session recovery** | Keeps the bot online automatically |
-| 🧩 **239+ commands** | Media, games, economy, group management |
+| 🧩 **178 commands** | Media, games, economy, group management |
 
 <details>
 <summary><b>👑 More about JABED</b></summary>
@@ -224,7 +224,7 @@ Everything in Your Nila — the engine, the effects, the design — is engineere
 
 Proprietary — **All Rights Reserved © 2026 JABED**. See [LICENSE](LICENSE) for details.
 
-<sub>Credits: built on the GoatBot V2 framework; upstream MIT copyright notices are retained in the license and credits files. This is an independent project by JABED and is not affiliated with Meta. Use responsibly and at your own risk.</sub>
+<sub>Credits: built on the Your Nila framework; upstream MIT copyright notices are retained in the license and credits files. This is an independent project by JABED and is not affiliated with Meta. Use responsibly and at your own risk.</sub>
 
 <img src="assets/marquee.svg" alt="Your Nila by JABED · Official Repository · pro-vao" width="100%"/>
 
