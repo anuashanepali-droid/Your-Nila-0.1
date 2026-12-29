@@ -529,16 +529,14 @@ async function sendResultsPage({ api, message, event, allRaw, page, isShort, que
 	let collageFile = null;
 	try { collageFile = await makeCollage(results, thumbs, query, isShort, path.join(CACHE, `ytt_collage_${stamp}.png`)); } catch (_) { }
 	const sentIDs = [];
-	let sent = null;
-	try { sent = await message.reply(body); } catch (_) { }
-	if (sent && sent.messageID) sentIDs.push(sent.messageID);
 	const attachment = collageFile ? safeStream(collageFile) : (imageFiles.length ? imageFiles.map(safeStream) : null);
-	if (attachment) {
-		try {
-			const sentImage = await message.reply({ attachment });
-			if (sentImage && sentImage.messageID) sentIDs.push(sentImage.messageID);
-		} catch (_) { }
+	let sent = null;
+	try {
+		sent = attachment ? await message.reply({ body, attachment }) : await message.reply(body);
+	} catch (_) {
+		try { sent = await message.reply(body); } catch (_) { }
 	}
+	if (sent && sent.messageID) sentIDs.push(sent.messageID);
 	removeFiles(imageFiles);
 	if (collageFile) removeFiles([collageFile]);
 	if (!sentIDs.length) return null;
