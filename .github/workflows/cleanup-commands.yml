@@ -1,0 +1,169 @@
+name: Cleanup commands (temporary)
+
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/cleanup-commands.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove unticked commands
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > /tmp/delete-list.txt <<'EOF'
+          scripts/cmds/4k.js
+          scripts/cmds/4o.js
+          scripts/cmds/accept.js
+          scripts/cmds/agent.js
+          scripts/cmds/Ai.js
+          scripts/cmds/aicode.js
+          scripts/cmds/aidebate.js
+          scripts/cmds/aiphoto.js
+          scripts/cmds/airquality.js
+          scripts/cmds/aisong.js
+          scripts/cmds/album.js
+          scripts/cmds/Alldl.js
+          scripts/cmds/animate.js
+          scripts/cmds/anime.js
+          scripts/cmds/animealbum.js
+          scripts/cmds/anisay.js
+          scripts/cmds/art.js
+          scripts/cmds/avatar.js
+          scripts/cmds/avatartest.js
+          scripts/cmds/badwords.js
+          scripts/cmds/captureavatar.js
+          scripts/cmds/capturemusic.js
+          scripts/cmds/chatsummary.js
+          scripts/cmds/codeformat.js
+          scripts/cmds/collage.js
+          scripts/cmds/confession.js
+          scripts/cmds/Couple.js
+          scripts/cmds/dalle3.js
+          scripts/cmds/demo.js
+          scripts/cmds/dlyt.js
+          scripts/cmds/domaininfo.js
+          scripts/cmds/earthquake.js
+          scripts/cmds/ed.js
+          scripts/cmds/edit.js
+          scripts/cmds/effectavatar.js
+          scripts/cmds/effectmode.js
+          scripts/cmds/emojimean.js
+          scripts/cmds/emojimix.js
+          scripts/cmds/fight1.js
+          scripts/cmds/fight2.js
+          scripts/cmds/find.js
+          scripts/cmds/flux10pro.js
+          scripts/cmds/flux11pro.js
+          scripts/cmds/fluxdev.js
+          scripts/cmds/fluxdevlora.js
+          scripts/cmds/fluxkontext.js
+          scripts/cmds/fluxkontextpro.js
+          scripts/cmds/fluxkontextproedit.js
+          scripts/cmds/fluxpro.js
+          scripts/cmds/fluxschnell.js
+          scripts/cmds/fuck.js
+          scripts/cmds/fun.js
+          scripts/cmds/gdrive.js
+          scripts/cmds/gen.js
+          scripts/cmds/genx.js
+          scripts/cmds/getfbstate.js
+          scripts/cmds/Gf.js
+          scripts/cmds/gpt.js
+          scripts/cmds/groupai.js
+          scripts/cmds/groupimage.js
+          scripts/cmds/Gstudio.js
+          scripts/cmds/hack.js
+          scripts/cmds/hbf.js
+          scripts/cmds/heatmap.js
+          scripts/cmds/help0.js
+          scripts/cmds/help2.js
+          scripts/cmds/helpgoat.js
+          scripts/cmds/hubble.js
+          scripts/cmds/hug.js
+          scripts/cmds/imagecompress.js
+          scripts/cmds/imagen4.js
+          scripts/cmds/imagetoprompt.js
+          scripts/cmds/jsontomongodb.js
+          scripts/cmds/jsontosqlite.js
+          scripts/cmds/lyrics.js
+          scripts/cmds/memevideo.js
+          scripts/cmds/Mentionadmin.js
+          scripts/cmds/Meta.js
+          scripts/cmds/mj.js
+          scripts/cmds/moon.js
+          scripts/cmds/move.js
+          scripts/cmds/mylove.js
+          scripts/cmds/nanobanana.js
+          scripts/cmds/newcommand.eg.js
+          scripts/cmds/nijix.js
+          scripts/cmds/nila.js
+          scripts/cmds/notification.js
+          scripts/cmds/npsr.js
+          scripts/cmds/ocrtext.js
+          scripts/cmds/ocrtranslate.js
+          scripts/cmds/pi.js
+          scripts/cmds/poll.js
+          scripts/cmds/provaotest.js
+          scripts/cmds/q.js
+          scripts/cmds/qrcode.js
+          scripts/cmds/quotecard.js
+          scripts/cmds/Random.js
+          scripts/cmds/reputation.js
+          scripts/cmds/robin.js
+          scripts/cmds/screenshot.js
+          scripts/cmds/seedreamv4.js
+          scripts/cmds/segx.js
+          scripts/cmds/sendnoti.js
+          scripts/cmds/setalias.js
+          scripts/cmds/setavt.js
+          scripts/cmds/Shazam.js
+          scripts/cmds/sing.js
+          scripts/cmds/sing2.js
+          scripts/cmds/spacelaunch.js
+          scripts/cmds/ss.js
+          scripts/cmds/sslcheck.js
+          scripts/cmds/stackoverflow.js
+          scripts/cmds/starboard.js
+          scripts/cmds/story.js
+          scripts/cmds/storycontinue.js
+          scripts/cmds/sunriseset.js
+          scripts/cmds/supanime.js
+          scripts/cmds/texttoimage.js
+          scripts/cmds/undress.js
+          scripts/cmds/uploadgif.js
+          scripts/cmds/video.js
+          scripts/cmds/videos.js
+          scripts/cmds/videotogif.js
+          scripts/cmds/weath.js
+          scripts/cmds/websitecheck.js
+          scripts/cmds/ytb.js
+          scripts/cmds/zmp3.js
+          EOF
+          count=$(grep -c . /tmp/delete-list.txt)
+          if [ "$count" -ne 127 ]; then echo "Expected 127 paths, got $count"; exit 1; fi
+          for keep in scripts/cmds/warning.js scripts/cmds/battlepet.js scripts/cmds/coc.js scripts/cmds/dhbc.js scripts/cmds/highlow.js scripts/cmds/petcare.js scripts/cmds/tictactoe.js scripts/cmds/wordle.js scripts/cmds/assets/gameBanner.js scripts/cmds/assets/gifMaker.js; do
+            if grep -Fxq "$keep" /tmp/delete-list.txt; then echo "Forbidden path in delete list: $keep"; exit 1; fi
+            test -f "$keep"
+          done
+          while IFS= read -r path; do
+            if [ ! -f "$path" ]; then echo "Missing file: $path"; exit 1; fi
+          done < /tmp/delete-list.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          while IFS= read -r path; do
+            git rm -q -- "$path"
+          done < /tmp/delete-list.txt
+          git rm -q -- .github/workflows/cleanup-commands.yml
+          remaining=$(find scripts/cmds -name '*.js' -type f | wc -l)
+          echo "Remaining command files: $remaining"
+          if [ "$remaining" -ne 179 ]; then echo "Expected 179 remaining, got $remaining"; exit 1; fi
+          git commit -m "Remove unticked commands"
+          git push origin HEAD:main
