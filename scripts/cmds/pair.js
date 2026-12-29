@@ -14,7 +14,6 @@ try {
 const CACHE_DIR = path.join(__dirname, "cache");
 const BEST_FILE = path.join(CACHE_DIR, "best_match.json");
 
-const FB_TOKEN = "6628568379%7Cc1e620fa708a1d5696fb991c1bde5662";
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
 
 const TEMPLATES = [
@@ -83,7 +82,6 @@ function makeCaption(percent, title) {
   ]);
 }
 
-/** MALE / FEMALE / null — সব ধরনের FCA ফরম্যাট সামলায় (1 = female, 2 = male, "male", "FEMALE" ...) */
 function normGender(g) {
   if (g === undefined || g === null) return null;
   if (g === 1 || g === "1") return "FEMALE";
@@ -94,7 +92,6 @@ function normGender(g) {
   return null;
 }
 
-/** Promise-wrapped sendMessage: আসল সফলতা/ব্যর্থতা ধরতে পারে (message.reply এরর গিলে ফেলে) */
 function sendAsync(api, form, threadID, replyTo) {
   return new Promise((resolve, reject) => {
     let done = false;
@@ -158,7 +155,10 @@ async function getAvatarImage(api, usersData, uid, thumb) {
 
   const sources = [
     async () => (usersData && usersData.getAvatarUrl ? await usersData.getAvatarUrl(uid) : null),
-    async () => `https://graph.facebook.com/${uid}/picture?width=512&height=512&access_token=${FB_TOKEN}`,
+    async () => {
+      const d = usersData && usersData.get ? await usersData.get(uid) : null;
+      return d ? d.avatarUrl || d.avatar || null : null;
+    },
     async () => `https://graph.facebook.com/${uid}/picture?width=512&height=512`,
     async () => thumb || null,
     async () => {
@@ -241,7 +241,6 @@ function drawAvatar(ctx, img, cx, cy, size) {
   ctx.stroke();
 }
 
-/** টেমপ্লেট ডাউনলোড ফেল করলে ব্যবহার হবে — নিজে আঁকা সুন্দর ব্যানার */
 function drawFallbackScene(ctx, W, H, leftImg, rightImg, percent) {
   const bg = ctx.createLinearGradient(0, 0, W, H);
   bg.addColorStop(0, "#ff758c");
@@ -278,18 +277,144 @@ function drawFallbackScene(ctx, W, H, leftImg, rightImg, percent) {
   ctx.fillText(`${percent}%`, W * 0.5, H * 0.43);
 }
 
-/**
- * ছবি বানায়। টেমপ্লেট কাজ করলে সেটা, না করলে নিজের আঁকা ব্যানার।
- * সবসময় Buffer ফেরত দেয় (canvas থাকলে)।
- */
-async function createPairImage(api, usersData, male, female, percent) {
+const BACKGROUNDS = [
+  "https://i.imgur.com/0aEluTM.jpeg",
+  "https://i.imgur.com/0geTIBC.jpeg",
+  "https://i.imgur.com/3Y3C1Yr.jpeg",
+  "https://i.imgur.com/2zz53lV.jpeg",
+  "https://i.imgur.com/S1hIuc7.jpeg",
+  "https://i.imgur.com/2lDJNM3.jpeg",
+  "https://i.imgur.com/2PrkMNy.jpeg",
+  "https://i.imgur.com/TF9diX2.jpeg",
+  "https://i.imgur.com/fK7OtYq.jpeg",
+  "https://i.imgur.com/5OO802y.jpeg"
+];
+
+function truncateName(ctx, name, maxWidth) {
+  let text = String(name || "User");
+  if (ctx.measureText(text).width <= maxWidth) return text;
+  while (text.length > 1 && ctx.measureText(text + "…").width > maxWidth) text = text.slice(0, -1);
+  return text + "…";
+}
+
+function drawCircleProfile(ctx, img, cx, cy, r) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.closePath();
+  ctx.clip();
+  if (img) {
+    const side = Math.min(img.width, img.height);
+    ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, cx - r, cy - r, r * 2, r * 2);
+  } else {
+    const g = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+    g.addColorStop(0, "#c9a0dc");
+    g.addColorStop(1, "#ff8fb1");
+    ctx.fillStyle = g;
+    ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+  }
+  ctx.restore();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.strokeStyle = "#d4af37";
+  ctx.lineWidth = 4;
+  ctx.stroke();
+}
+
+async function drawBackgroundScene(ctx, W, H, maleImg, femaleImg, maleName, femaleName) {
+  const urls = BACKGROUNDS.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+  let bg = null;
+  for (const url of urls) {
+    bg = await bufferToImage(await fetchBuffer(url, 15000));
+    if (bg) break;
+  }
+  if (!bg) return false;
+  ctx.drawImage(bg, 0, 0, W, H);
+  const radius = W * 0.14;
+  const cy = H * 0.55;
+  drawCircleProfile(ctx, maleImg, W * 0.2, cy, radius);
+  drawCircleProfile(ctx, femaleImg, W * 0.8, cy, radius);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  ctx.font = `bold ${Math.round(W * 0.035)}px 'Segoe UI', 'Arial'`;
+  ctx.fillStyle = "#ffffff";
+  ctx.shadowBlur = 15;
+  ctx.shadowColor = "rgba(0,0,0,0.8)";
+  ctx.fillText(truncateName(ctx, maleName, W * 0.2), W * 0.2, cy + radius + 16);
+  ctx.fillText(truncateName(ctx, femaleName, W * 0.2), W * 0.8, cy + radius + 16);
+  ctx.shadowBlur = 0;
+  return true;
+}
+
+function drawCuteFrame(ctx, img, x, y) {
+  const size = 260;
+  ctx.shadowColor = "#ff69b4";
+  ctx.shadowBlur = 30;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(x - 14, y - 14, size + 28, size + 28);
+  ctx.strokeStyle = "#ff8dc7";
+  ctx.lineWidth = 10;
+  ctx.strokeRect(x - 6, y - 6, size + 12, size + 12);
+  if (img) {
+    const side = Math.min(img.width, img.height);
+    ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, x, y, size, size);
+  } else {
+    const g = ctx.createLinearGradient(x, y, x + size, y + size);
+    g.addColorStop(0, "#ffb6d9");
+    g.addColorStop(1, "#ff8fb1");
+    ctx.fillStyle = g;
+    ctx.fillRect(x, y, size, size);
+  }
+  ctx.shadowBlur = 0;
+  ctx.font = "35px sans-serif";
+  ctx.fillText("🎀", x - 18, y - 18);
+  ctx.fillText("🎀", x + size - 5, y - 18);
+  ctx.fillText("💖", x - 10, y + size + 28);
+  ctx.fillText("💖", x + size - 5, y + size + 28);
+}
+
+function drawCuteScene(ctx, maleImg, femaleImg, maleName, femaleName, percent) {
+  const gradient = ctx.createLinearGradient(0, 0, 1200, 700);
+  gradient.addColorStop(0, "#ffe6f2");
+  gradient.addColorStop(1, "#fff0f7");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 1200, 700);
+  for (let i = 0; i < 50; i++) {
+    ctx.font = `${20 + Math.random() * 35}px sans-serif`;
+    ctx.fillStyle = "rgba(255,105,180,0.15)";
+    ctx.fillText("💖", Math.random() * 1200, Math.random() * 700);
+  }
+  ctx.strokeStyle = "#ffb6d9";
+  ctx.lineWidth = 16;
+  ctx.strokeRect(12, 12, 1176, 676);
+  ctx.font = "55px sans-serif";
+  for (let i = 0; i < 6; i++) ctx.fillText("🎀", 80 + i * 190, 65);
+  drawCuteFrame(ctx, maleImg, 120, 200);
+  drawCuteFrame(ctx, femaleImg, 820, 200);
+  ctx.font = "130px sans-serif";
+  ctx.fillText("💗", 515, 355);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#ff1493";
+  ctx.font = "bold 48px Sans";
+  ctx.fillText(`${percent}% MATCH`, 600, 520);
+  ctx.fillStyle = "#d63384";
+  ctx.font = "bold 32px Sans";
+  ctx.fillText(truncateName(ctx, maleName, 300), 250, 585);
+  ctx.fillText(truncateName(ctx, femaleName, 300), 950, 585);
+  ctx.font = "28px Sans";
+  ctx.fillStyle = "#ff69b4";
+  ctx.fillText("Made with Love 💕", 600, 650);
+}
+
+async function createPairImage(api, usersData, male, female, percent, maleName, femaleName) {
   if (!createCanvas || !loadImage) return null;
   try {
+    const design = pick(["template", "background", "cute"]);
     const tplOrder = TEMPLATES.slice().sort(() => Math.random() - 0.5).slice(0, 2);
     const [maleImg, femaleImg, ...tplImgs] = await Promise.all([
       getAvatarImage(api, usersData, male.id, male.thumb),
       getAvatarImage(api, usersData, female.id, female.thumb),
-      ...tplOrder.map(t => getTemplateImage(t))
+      ...(design === "template" ? tplOrder.map(t => getTemplateImage(t)) : [])
     ]);
 
     let tpl = null, bg = null;
@@ -298,7 +423,16 @@ async function createPairImage(api, usersData, male, female, percent) {
     }
 
     let canvas, ctx;
-    if (tpl && bg) {
+    if (design === "cute") {
+      canvas = createCanvas(1200, 700);
+      ctx = canvas.getContext("2d");
+      drawCuteScene(ctx, maleImg, femaleImg, maleName, femaleName, percent);
+    } else if (design === "background") {
+      canvas = createCanvas(1200, 800);
+      ctx = canvas.getContext("2d");
+      const done = await drawBackgroundScene(ctx, 1200, 800, maleImg, femaleImg, maleName, femaleName);
+      if (!done) drawFallbackScene(ctx, 1200, 800, maleImg, femaleImg, percent);
+    } else if (tpl && bg) {
       const scale = Math.min(1, 1280 / Math.max(bg.width, bg.height));
       const W = Math.round(bg.width * scale);
       const H = Math.round(bg.height * scale);
@@ -348,10 +482,6 @@ function dbUser(uid) {
   }
 }
 
-/**
- * গ্রুপের সব মেম্বারের { id, name, gender, thumb } ম্যাপ।
- * getThreadInfo → DB → getUserInfo (৪০টা করে ব্যাচ) — যেটাতে যা পাওয়া যায়।
- */
 async function collectMembers(api, threadID) {
   const members = new Map();
 
@@ -449,8 +579,8 @@ async function saveBestIfHigher(data) {
 module.exports = {
   config: {
     name: "pair",
-    version: "3.1.0",
-    author: "JABED D KURÕ",
+    version: "3.2.0",
+    author: "JABED",
     countDown: 5,
     role: 0,
     description: {
@@ -596,7 +726,7 @@ module.exports = {
         const senderIsMale = senderGender === "male";
         const maleObj = senderIsMale ? me : partner;
         const femaleObj = senderIsMale ? partner : me;
-        media = await createPairImage(api, usersData, maleObj, femaleObj, percent);
+        media = await createPairImage(api, usersData, maleObj, femaleObj, percent, senderIsMale ? senderName : targetName, senderIsMale ? targetName : senderName);
         if (!media) media = await downloadRandomGif();
       }
 
