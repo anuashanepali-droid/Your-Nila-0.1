@@ -67,6 +67,20 @@ async function searchMore(searchQuery, mode, num, bookmark, seen, pool) {
   return { found: queue.slice(0, num), pool: queue.slice(num), bookmark: mark };
 }
 
+function queryVariants(searchQuery) {
+  const variants = [searchQuery];
+  const swapped = searchQuery
+    .replace(/\bgirls\b/gi, "females")
+    .replace(/\bgirl\b/gi, "female");
+  if (swapped !== searchQuery) variants.push(swapped);
+  const words = swapped.split(/\s+/).filter(Boolean);
+  while (words.length > 1) {
+    words.pop();
+    variants.push(words.join(" "));
+  }
+  return [...new Set(variants)];
+}
+
 async function fetchBuffer(url) {
   const res = await fetch(url, {
     headers: { "user-agent": HEADERS["user-agent"] },
@@ -107,7 +121,7 @@ async function pickVariant(url) {
       headers: { "user-agent": HEADERS["user-agent"] },
       signal: AbortSignal.timeout(20000)
     });
-    if (!res.ok) return { video: url, audio: null };
+    if (!res.ok) return { video: url, audio: null, variants: [url] };
     const text = await res.text();
     const lines = text.split("\n").map((l) => l.trim());
     let audio = null;
@@ -127,14 +141,186 @@ async function pickVariant(url) {
         if (next && !next.startsWith("#")) variants.push({ bw, side: Math.max(w, h), uri: new URL(next, url).href });
       }
     }
-    if (!variants.length) return { video: url, audio: null };
+    if (!variants.length) return { video: url, audio, variants: [url] };
     variants.sort((a, b) => a.bw - b.bw);
     const ok = variants.filter((v) => v.side <= 1280 && v.bw <= 3200000);
     const chosen = ok.length ? ok[ok.length - 1] : variants[0];
-    return { video: chosen.uri, audio };
+    const ordered = [...variants].sort((a, b) => b.bw - a.bw).filter((v) => v.bw <= chosen.bw);
+    return { video: chosen.uri, audio, variants: ordered.map((v) => v.uri) };
   } catch {
-    return { video: url, audio: null };
+    return { video: url, audio: null, variants: [url] };
   }
+}
+
+let ffmpegReady = null;
+
+function hasFfmpeg() {
+  if (!ffmpegReady) {
+    ffmpegReady = new Promise((resolve) => {
+      execFile("ffmpeg", ["-version"], { timeout: 10000 }, (err) => resolve(!err));
+    });
+  }
+  return ffmpegReady;
+}
+
+function topBoxes(buf) {
+  const boxes = [];
+  let pos = 0;
+  while (pos + 8 <= buf.length) {
+    let size = buf.readUInt32BE(pos);
+    const type = buf.toString("latin1", pos + 4, pos + 8);
+    if (size === 1) size = Number(buf.readBigUInt64BE(pos + 8));
+    else if (size === 0) size = buf.length - pos;
+    if (size < 8 || pos + size > buf.length) break;
+    boxes.push({ type, start: pos, size, data: buf.subarray(pos, pos + size) });
+    pos += size;
+  }
+  return boxes;
+}
+
+function childBoxes(box) {
+  return topBoxes(box.data.subarray(8)).map((b) => ({ ...b, start: b.start + 8 }));
+}
+
+function findChild(box, type) {
+  return childBoxes(box).find((b) => b.type === type) || null;
+}
+
+function makeBox(type, parts) {
+  const body = Buffer.concat(parts);
+  const head = Buffer.alloc(8);
+  head.writeUInt32BE(body.length + 8, 0);
+  head.write(type, 4, "latin1");
+  return Buffer.concat([head, body]);
+}
+
+function trackTimescale(moov) {
+  const trak = findChild(moov, "trak");
+  const mdia = trak && findChild(trak, "mdia");
+  const mdhd = mdia && findChild(mdia, "mdhd");
+  if (!mdhd) return 1;
+  const version = mdhd.data[8];
+  return mdhd.data.readUInt32BE(version === 1 ? 28 : 20) || 1;
+}
+
+function fragmentTime(moof, timescale) {
+  const traf = findChild(moof, "traf");
+  const tfdt = traf && findChild(traf, "tfdt");
+  if (!tfdt) return 0;
+  const version = tfdt.data[8];
+  const value = version === 1
+    ? Number(tfdt.data.readBigUInt64BE(12))
+    : tfdt.data.readUInt32BE(12);
+  return value / timescale;
+}
+
+function fragments(buf, timescale) {
+  const boxes = topBoxes(buf);
+  const list = [];
+  for (let i = 0; i < boxes.length; i++) {
+    if (boxes[i].type !== "moof") continue;
+    const mdat = boxes[i + 1] && boxes[i + 1].type === "mdat" ? boxes[i + 1] : null;
+    if (mdat) list.push({ time: fragmentTime(boxes[i], timescale), moof: boxes[i].data, mdat: mdat.data });
+  }
+  return list;
+}
+
+function muxCmaf(videoBuf, audioBuf) {
+  const vBoxes = topBoxes(videoBuf);
+  const vMoov = vBoxes.find((b) => b.type === "moov");
+  const ftyp = vBoxes.find((b) => b.type === "ftyp");
+  if (!vMoov || !ftyp) throw Object.assign(new Error("bad video"), { reason: "unsupported video format" });
+  const parts = [ftyp.data];
+  const moovParts = [];
+  const mvhd = findChild(vMoov, "mvhd");
+  if (mvhd) moovParts.push(mvhd.data);
+  const vTrak = findChild(vMoov, "trak");
+  if (vTrak) moovParts.push(vTrak.data);
+  const trexList = [];
+  const vMvex = findChild(vMoov, "mvex");
+  let mehd = null;
+  if (vMvex) {
+    mehd = findChild(vMvex, "mehd");
+    trexList.push(...childBoxes(vMvex).filter((b) => b.type === "trex").map((b) => b.data));
+  }
+  let audioFrags = [];
+  if (audioBuf) {
+    const aBoxes = topBoxes(audioBuf);
+    const aMoov = aBoxes.find((b) => b.type === "moov");
+    if (aMoov) {
+      const aTrak = findChild(aMoov, "trak");
+      if (aTrak) moovParts.push(aTrak.data);
+      const aMvex = findChild(aMoov, "mvex");
+      if (aMvex) trexList.push(...childBoxes(aMvex).filter((b) => b.type === "trex").map((b) => b.data));
+      audioFrags = fragments(audioBuf, trackTimescale(aMoov));
+    }
+  }
+  moovParts.push(makeBox("mvex", [...(mehd ? [mehd.data] : []), ...trexList]));
+  const udta = findChild(vMoov, "udta");
+  if (udta) moovParts.push(udta.data);
+  parts.push(makeBox("moov", moovParts));
+  const all = [
+    ...fragments(videoBuf, trackTimescale(vMoov)),
+    ...audioFrags
+  ].sort((a, b) => a.time - b.time);
+  if (!all.length) throw Object.assign(new Error("no fragments"), { reason: "unsupported video format" });
+  let seq = 1;
+  for (const frag of all) {
+    const moof = Buffer.from(frag.moof);
+    const mfhd = findChild({ data: moof }, "mfhd");
+    if (mfhd) moof.writeUInt32BE(seq, mfhd.start + 12);
+    seq++;
+    parts.push(moof, frag.mdat);
+  }
+  return Buffer.concat(parts);
+}
+
+async function fetchPlaylistMedia(playlistUrl) {
+  const res = await fetch(playlistUrl, {
+    headers: { "user-agent": HEADERS["user-agent"] },
+    signal: AbortSignal.timeout(30000)
+  });
+  if (!res.ok) throw new Error(`Playlist failed: ${res.status}`);
+  const text = await res.text();
+  const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
+  const mapLine = lines.find((l) => l.startsWith("#EXT-X-MAP:"));
+  const segments = lines.filter((l) => !l.startsWith("#"));
+  if (!mapLine || !segments.length) {
+    throw Object.assign(new Error("not cmaf"), { reason: "unsupported video format" });
+  }
+  const mapUri = (mapLine.match(/URI="([^"]+)"/) || [])[1];
+  const segUrls = [...new Set(segments.map((s) => new URL(s, playlistUrl).href))];
+  const hasByteRange = text.includes("#EXT-X-BYTERANGE");
+  if (hasByteRange && segUrls.length === 1) return fetchBuffer(segUrls[0]);
+  const init = await fetchBuffer(new URL(mapUri, playlistUrl).href);
+  const chunks = [init];
+  for (const seg of segments) chunks.push(await fetchBuffer(new URL(seg, playlistUrl).href));
+  return Buffer.concat(chunks);
+}
+
+async function downloadVideoNoFfmpeg(url) {
+  const { audio, variants } = await pickVariant(url);
+  let lastErr = null;
+  for (const variant of variants) {
+    try {
+      const videoBuf = await fetchPlaylistMedia(variant);
+      let audioBuf = null;
+      if (audio) {
+        try { audioBuf = await fetchPlaylistMedia(audio); } catch {}
+      }
+      const merged = muxCmaf(videoBuf, audioBuf);
+      if (merged.length < 10000) throw Object.assign(new Error("empty"), { reason: "empty file" });
+      if (merged.length > MAX_VIDEO_BYTES) {
+        lastErr = Object.assign(new Error("too large"), { reason: "video too large for Messenger" });
+        continue;
+      }
+      return merged;
+    } catch (err) {
+      lastErr = err;
+      if (err.reason === "unsupported video format") break;
+    }
+  }
+  throw lastErr || new Error("download failed");
 }
 
 async function ffmpegToFile(url, file, reencode) {
@@ -155,6 +341,12 @@ async function ffmpegToFile(url, file, reencode) {
 
 async function downloadVideo(url, id) {
   if (!url.includes(".m3u8")) return fetchAttachment(url, `${id}.mp4`);
+  if (!(await hasFfmpeg())) {
+    const merged = await downloadVideoNoFfmpeg(url);
+    const stream = Readable.from(merged);
+    stream.path = `${String(id).replace(/[^a-zA-Z0-9_-]/g, "") || "pin"}.mp4`;
+    return stream;
+  }
   const safeId = String(id).replace(/[^a-zA-Z0-9_-]/g, "");
   const file = path.join(os.tmpdir(), `pin-${safeId}-${Date.now()}.mp4`);
   let lastErr = null;
@@ -181,6 +373,12 @@ async function downloadVideo(url, id) {
       if (err.reason === "ffmpeg missing on server") break;
     }
   }
+  try {
+    const merged = await downloadVideoNoFfmpeg(url);
+    const stream = Readable.from(merged);
+    stream.path = `${String(id).replace(/[^a-zA-Z0-9_-]/g, "") || "pin"}.mp4`;
+    return stream;
+  } catch {}
   throw lastErr || new Error("download failed");
 }
 
@@ -387,7 +585,7 @@ module.exports = {
   config: {
     name: "pin",
     aliases: ["pinterest"],
-    version: "3.1.0",
+    version: "3.3.0",
     author: "JABED",
     countDown: 5,
     role: 0,
@@ -422,12 +620,15 @@ module.exports = {
 
     try {
       const seen = new Set();
-      let { found, bookmark, pool } = await searchMore(searchQuery, mode, num, "", seen, []);
-      if (!found.length) ({ found, bookmark, pool } = await searchMore(searchQuery, mode, num, "", seen, []));
+      let found = [], bookmark = null, pool = [], usedQuery = searchQuery;
+      for (const variant of queryVariants(searchQuery)) {
+        ({ found, bookmark, pool } = await searchMore(variant, mode, num, "", seen, []));
+        if (found.length) { usedQuery = variant; break; }
+      }
       if (!found.length) return message.reply(`No ${mode} results found for "${query}".`);
       await sendList({
         api, message, event,
-        state: { query, searchQuery, mode, num, page: 1, bookmark, pool, seen, results: found }
+        state: { query, searchQuery: usedQuery, mode, num, page: 1, bookmark, pool, seen, results: found }
       });
     } catch (err) {
       return message.reply(`Error: ${err.message}`);
