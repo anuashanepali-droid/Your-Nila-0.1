@@ -1,56 +1,109 @@
-const {
-    createCanvas,
-    loadImage,
-    registerFont
-} = require('canvas');
+let createCanvas;
+let loadImage;
+let registerFont;
+try {
+    ({ createCanvas, loadImage, registerFont } = require('canvas'));
+} catch (e) {}
 const fs = require('fs-extra');
 const path = require('path');
-const { getTime, drive } = global.utils;
+const https = require('https');
+const utils = global.utils || {};
+const getTime = typeof utils.getTime == 'function' ? utils.getTime : () => new Date().getHours();
+const drive = utils.drive || { getFile: async () => { throw new Error('drive unavailable'); } };
 
-const fontDir = process.cwd() + "/scripts/cmds/assets/font";
-const canvasFontDir = process.cwd() + "/scripts/cmds/canvas/fonts";
+const fontDir = path.join(__dirname, '..', 'cmds', 'assets', 'font');
+const canvasFontDir = path.join(__dirname, '..', 'cmds', 'canvas', 'fonts');
+const fontBase = 'https://raw.githubusercontent.com/google/fonts/main/ofl';
+const notoUrl = fontBase + '/notosans/NotoSans%5Bwdth%2Cwght%5D.ttf';
+const fonts = [
+    ['NotoSans-Bold.ttf', notoUrl, 'NotoSans', 'bold'],
+    ['NotoSans-SemiBold.ttf', notoUrl, 'NotoSans', '600'],
+    ['NotoSans-Regular.ttf', notoUrl, 'NotoSans', 'normal'],
+    ['BeVietnamPro-Bold.ttf', fontBase + '/bevietnampro/BeVietnamPro-Bold.ttf', 'BeVietnamPro', 'bold'],
+    ['BeVietnamPro-SemiBold.ttf', fontBase + '/bevietnampro/BeVietnamPro-SemiBold.ttf', 'BeVietnamPro', '600'],
+    ['BeVietnamPro-Regular.ttf', fontBase + '/bevietnampro/BeVietnamPro-Regular.ttf', 'BeVietnamPro', 'normal'],
+    ['Kanit-SemiBoldItalic.ttf', fontBase + '/kanit/Kanit-SemiBoldItalic.ttf', 'Kanit', '600', 'italic']
+];
 
-registerFont(path.join(fontDir, "NotoSans-Bold.ttf"), {
-    family: 'NotoSans',
-    weight: 'bold'
-});
+function registerFonts() {
+    let count = 0;
+    if (!registerFont) return count;
+    for (const [name, , family, weight, style] of fonts) {
+        const file = path.join(fontDir, name);
+        try {
+            if (fs.existsSync(file) && fs.statSync(file).size > 0) {
+                registerFont(file, { family, weight, style });
+                count++;
+            }
+        } catch (e) {}
+    }
+    try {
+        const rounded = path.join(canvasFontDir, 'Rounded.otf');
+        if (fs.existsSync(rounded) && fs.statSync(rounded).size > 0)
+            registerFont(rounded, { family: 'Rounded' });
+    } catch (e) {}
+    return count;
+}
 
-registerFont(path.join(fontDir, "NotoSans-SemiBold.ttf"), {
-    family: 'NotoSans',
-    weight: '600'
-});
+function downloadFont(url, dest) {
+    return new Promise((resolve) => {
+        const request = https.get(url, (res) => {
+            if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+                res.resume();
+                downloadFont(res.headers.location, dest).then(resolve);
+                return;
+            }
+            if (res.statusCode !== 200) {
+                res.resume();
+                resolve(false);
+                return;
+            }
+            const tmp = dest + '.tmp';
+            const file = fs.createWriteStream(tmp);
+            res.pipe(file);
+            file.on('finish', () => file.close(() => {
+                try {
+                    if (fs.statSync(tmp).size > 10000) {
+                        fs.renameSync(tmp, dest);
+                        resolve(true);
+                        return;
+                    }
+                    fs.unlinkSync(tmp);
+                } catch (e) {}
+                resolve(false);
+            }));
+            file.on('error', () => resolve(false));
+        });
+        request.setTimeout(15000, () => request.destroy());
+        request.on('error', () => resolve(false));
+    });
+}
 
-registerFont(path.join(fontDir, "NotoSans-Regular.ttf"), {
-    family: 'NotoSans',
-    weight: 'normal'
-});
+let fontsReady = null;
+function ensureFonts() {
+    if (fontsReady) return fontsReady;
+    fontsReady = (async () => {
+        try { await fs.ensureDir(fontDir); } catch (e) {}
+        await Promise.allSettled(fonts.map(async ([name, url]) => {
+            const dest = path.join(fontDir, name);
+            try {
+                if (fs.existsSync(dest) && fs.statSync(dest).size > 0) return;
+            } catch (e) {}
+            await downloadFont(url, dest);
+        }));
+        const count = registerFonts();
+        if (!count) setTimeout(() => { fontsReady = null; }, 60000).unref?.();
+        return count;
+    })();
+    return fontsReady;
+}
 
-registerFont(path.join(fontDir, "BeVietnamPro-Bold.ttf"), {
-    family: 'BeVietnamPro',
-    weight: 'bold'
-});
-
-registerFont(path.join(fontDir, "BeVietnamPro-SemiBold.ttf"), {
-    family: 'BeVietnamPro',
-    weight: '600'
-});
-
-registerFont(path.join(fontDir, "BeVietnamPro-Regular.ttf"), {
-    family: 'BeVietnamPro',
-    weight: 'normal'
-});
-
-registerFont(path.join(fontDir, "Kanit-SemiBoldItalic.ttf"), {
-    family: 'Kanit',
-    weight: '600',
-    style: 'italic'
-});
-
-registerFont(path.join(canvasFontDir, "Rounded.otf"), {
-    family: 'Rounded'
-});
+registerFonts();
+ensureFonts().catch(() => {});
 
 async function createWelcomeCanvas(gcImg, img1, img2, userName, userNumber, threadName, potato) {
+    if (!createCanvas) throw new Error('canvas unavailable');
+    await ensureFonts().catch(() => {});
     const width = 1200;
     const height = 600;
     const canvas = createCanvas(width, height);
@@ -334,7 +387,7 @@ async function createWelcomeCanvas(gcImg, img1, img2, userName, userNumber, thre
 module.exports = {
     config: {
         name: "welcome",
-        version: "1.3",
+        version: "1.4",
         author: "JABED",
         category: "events"
     },
@@ -361,7 +414,9 @@ module.exports = {
     }) => {
         const type = "log:subscribe";
         if (event.logMessageType != type) return;
-        
+
+        let form = null;
+        let sent = false;
         try {
             await threadsData.refreshInfo(event.threadID);
             const threadsInfo = await threadsData.get(event.threadID);
@@ -378,34 +433,20 @@ module.exports = {
             const usernumber = threadsInfo.members?.length || 1;
             const userName = event.logMessageData.addedParticipants[0].fullName || (await usersData.getName(joined));
             const authorN = await usersData.getName(by);
-            
-            const welcomeImage = await createWelcomeCanvas(gcImg, img1, img2, userName, usernumber, threadName, authorN);
-            
-            const imagePath = path.join(__dirname, '../cmds/', global.utils.randomString(4) + ".png");
-            const writeStream = fs.createWriteStream(imagePath);
-            welcomeImage.pipe(writeStream);
-            
-            await new Promise((resolve) => {
-                writeStream.on('finish', resolve);
-            });
-
             const hours = getTime("HH");
             const data = threadsInfo.data || {};
             let { welcomeMessage = getLang("defaultWelcomeMessage") } = data;
-
             const names = await Promise.all(addedList.map(p => usersData.getName(p.userFbId)));
             const nameJoined = names.join(", ");
-
             const multipleText = addedList.length > 1 ? "you guys" : "you";
 
-            const form = {};
+            form = {};
             if (welcomeMessage.includes("{userNameTag}")) {
                 form.mentions = [{
                     id: joined,
                     tag: userName
                 }];
             }
-
             welcomeMessage = (welcomeMessage || "")
                 .replace(/\{userName\}/g, nameJoined)
                 .replace(/\{userNameTag\}/g, userName)
@@ -420,7 +461,6 @@ module.exports = {
                             ? getLang("session3")
                             : getLang("session4")
                 );
-
             form.body = welcomeMessage;
 
             const attachments = [];
@@ -431,15 +471,42 @@ module.exports = {
                     if (r.status == "fulfilled")
                         attachments.push(r.value);
             }
-            attachments.push(fs.createReadStream(imagePath));
-            form.attachment = attachments;
 
-            await message.send(form);
-            
-            fs.unlink(imagePath).catch(() => {});
+            let imagePath = null;
+            try {
+                const welcomeImage = await createWelcomeCanvas(gcImg, img1, img2, userName, usernumber, threadName, authorN);
+                const random = typeof utils.randomString == 'function' ? utils.randomString(4) : Math.random().toString(36).slice(2, 6);
+                imagePath = path.join(__dirname, '../cmds/', 'welcome-' + random + ".png");
+                await new Promise((resolve, reject) => {
+                    const writeStream = fs.createWriteStream(imagePath);
+                    welcomeImage.on('error', reject);
+                    writeStream.on('error', reject);
+                    writeStream.on('finish', resolve);
+                    welcomeImage.pipe(writeStream);
+                });
+                attachments.push(fs.createReadStream(imagePath));
+            } catch (e) {
+                console.error("[WELCOME] Image failed, sending text only:", e.message);
+            }
+
+            if (attachments.length)
+                form.attachment = attachments;
+            try {
+                await message.send(form);
+                sent = true;
+            } catch (e) {
+                if (!form.attachment) throw e;
+                delete form.attachment;
+                await message.send(form);
+                sent = true;
+            }
+            if (imagePath)
+                fs.unlink(imagePath, () => {});
         } catch (error) {
             console.error("[WELCOME] Error:", error.message);
-            console.error(error.stack);
+            if (!sent && form && form.body) {
+                try { await message.send({ body: form.body, mentions: form.mentions }); } catch (e) {}
+            }
         }
     }
 };
