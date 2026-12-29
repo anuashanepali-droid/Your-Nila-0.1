@@ -38,7 +38,7 @@ module.exports = {
     name: "meme",
     aliases: ["meme"],
     version: "25.0",
-    author: "Arafat",
+    author: "JABED",
     countDown: 3,
     role: 0,
     category: "fun"

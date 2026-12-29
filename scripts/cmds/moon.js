@@ -19,7 +19,7 @@ module.exports = {
 	config: {
 		name: "moon",
 		version: "1.4",
-		author: "NTKhang",
+		author: "JABED",
 		countDown: 5,
 		role: 0,
 		description: {
@@ -92,8 +92,7 @@ module.exports = {
 			ctx.textAlign = "center";
 			ctx.fillStyle = "white";
 
-			const yStartText = 2095;//2042;
-			//ctx.fillRect(0, 2042, 1080, 5);
+			const yStartText = 2095;
 			let heightText = yStartText - wrapText.length / 2 * 75;
 			for (const text of wrapText) {
 				ctx.fillText(text, 750, heightText);

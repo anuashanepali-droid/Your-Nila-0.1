@@ -6,7 +6,7 @@ module.exports = {
     aliases: ["convert"],
     description: "Convert Video to audio ",
     version: "1.2",
-    author: "dipto",
+    author: "JABED",
     countDown: 20,
    description: {
       en: "Reply to a video"

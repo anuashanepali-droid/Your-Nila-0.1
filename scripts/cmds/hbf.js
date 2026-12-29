@@ -11,7 +11,7 @@ module.exports = {
     config: {
         name        : "hbf",
         version     : "2.2.3",
-        author      : "Arafat",
+        author      : "JABED",
         countDown   : 10,
         role        : 0,
         description : "Puts a user's avatar on the HBF",
@@ -25,7 +25,6 @@ module.exports = {
         let targetID = (type === "message_reply") ? messageReply.senderID :
                        (Object.keys(mentions).length > 0) ? Object.keys(mentions)[0] : senderID;
 
-        // ── Bot Admin Protection System (Absolute Block for Anyone)
         if (botAdmins && botAdmins.includes(String(targetID))) {
             return api.sendMessage(
                 "⚠️ | 𝐘𝐨𝐮 𝐜𝐚𝐧'𝐭 𝐮𝐬𝐞 𝐭𝐡𝐢𝐬 𝐜𝐨𝐦𝐦𝐚𝐧𝐝 𝐨𝐧 𝐛𝐨𝐭 𝐚𝐝𝐦𝐢𝐧𝐬.",
@@ -46,7 +45,6 @@ module.exports = {
         }
 
         try {
-            // ── Step 1: Resolve avatar URL 
             let avatarUrl = null;
 
             try {
@@ -68,7 +66,6 @@ module.exports = {
                 );
             }
 
-            // ── Step 2: Convert avatar URL → Buffer
             let avatarBuffer = null;
 
             try {
@@ -95,10 +92,8 @@ module.exports = {
                 );
             }
 
-            // ── Step 3: Fetch background 
             const bgBuffer = await fetchBuffer(IMG_URL);
 
-            // ── Step 4: Build circular avatar with white border 
             const diameter   = RADIUS * 2;
             const borderR    = RADIUS + 4;
             const borderDiam = borderR * 2;
@@ -140,7 +135,6 @@ module.exports = {
                 .png()
                 .toBuffer();
 
-            // ── Step 5: Composite avatar onto background 
             const top  = Math.round(HEAD_Y - borderR);
             const left = Math.round(HEAD_X - borderR);
 
@@ -149,7 +143,6 @@ module.exports = {
                 .jpeg({ quality: 90 })
                 .toBuffer();
 
-            // ── Step 6: Save & send 
             await fs.ensureDir(path.join(__dirname, "cache"));
             await fs.outputFile(cachePath, outputBuffer);
 
@@ -170,7 +163,6 @@ module.exports = {
     }
 };
 
-// ─── Helpers 
 
 async function fetchBuffer(url) {
     const res = await axios.get(url, {

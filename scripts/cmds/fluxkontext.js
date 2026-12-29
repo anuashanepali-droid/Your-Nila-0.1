@@ -10,7 +10,7 @@ module.exports = {
     name: "fluxkontext",
     aliases: ["fk", "flux"],
     version: "1.0", 
-    author: "NeoKEX",
+    author: "JABED",
     countDown: 15,
     role: 0,
     longDescription: "Generate an image using the FluxKontext model, optionally referencing an existing image.",
@@ -24,19 +24,15 @@ module.exports = {
     let prompt = args.join(" ");
     let refUrl = null;
 
-    // 1. Check for the optional --ref flag and extract the URL
     const refIndex = prompt.indexOf(REF_FLAG);
     if (refIndex !== -1) {
-      // Extract the rest of the string after '--ref '
       const refPart = prompt.substring(refIndex + REF_FLAG.length).trim();
       
-      // Assume the URL is the first 'word' (token) after the flag
       const urlMatch = refPart.match(/^(https?:\/\/[^\s]+)/i);
       if (urlMatch) {
         refUrl = urlMatch[0];
       }
       
-      // Remove the flag and the URL from the main prompt
       prompt = prompt.substring(0, refIndex).trim();
     }
 
@@ -44,7 +40,6 @@ module.exports = {
         return message.reply("❌ Please provide a valid English prompt to generate an image.");
     }
     
-    // Validate the reference URL format if one was found
     if (refUrl && !refUrl.match(/^https?:\/\/[^\s$.?#].[^\s]*$/i)) {
         return message.reply("❌ Invalid URL provided with the `--ref` flag.");
     }
@@ -55,14 +50,13 @@ module.exports = {
     try {
       let fullApiUrl = `${API_ENDPOINT}?prompt=${encodeURIComponent(prompt.trim())}`;
       
-      // 2. Append the optional 'ref' parameter if a URL was extracted
       if (refUrl) {
         fullApiUrl += `&ref=${encodeURIComponent(refUrl)}`;
       }
       
       const imageDownloadResponse = await axios.get(fullApiUrl, {
           responseType: 'stream',
-          timeout: 60000 // Extended timeout for potentially complex tasks
+          timeout: 60000
       });
 
       if (imageDownloadResponse.status !== 200) {

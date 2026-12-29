@@ -23,7 +23,7 @@ module.exports = {
     name: "npsr",
     aliases: ["animesr"],
     version: "1.3.4",
-    author: "Arafat",
+    author: "JABED",
     countDown: 5,
     role: 0,
     description: "Anime edits from TikTok",
@@ -47,7 +47,6 @@ module.exports = {
   onChat: async function ({ api, event, message }) {
     const body = (event.body || "").trim();
 
-    // Match: -anime name  (dash + optional space)
     const match = body.match(/^-\s*(.+)$/s);
     if (!match) return;
 

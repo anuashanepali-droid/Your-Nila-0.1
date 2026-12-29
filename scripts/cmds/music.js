@@ -6,15 +6,14 @@ const { execFile } = require("child_process");
 /* ══════════════════════════════════════════════════════════════
    ⚙️ সেটিংস
    ══════════════════════════════════════════════════════════════ */
-// তোমার YouTube Music API (All Server এ চলছে)
 const API_BASE = "https://jabed-all-server-production.up.railway.app/apps/music";
 
-const MAX_DURATION = 15 * 60;             // ১৫ মিনিটের বেশি লম্বা ভিডিও বাদ
-const MAX_SIZE = 25 * 1024 * 1024;        // Messenger ফাইলের সীমা ~25MB
-const API_TIMEOUT = 120000;               // Render ঘুমিয়ে থাকলে জাগতে সময় লাগে, তাই লম্বা
-const PICK_COUNT = 5;                     // সবচেয়ে কাছের কয়টা গান থেকে ঘুরিয়ে দেবে
-const MAX_TRIES = 3;                      // একটা ফেল করলে পরের গান (সর্বোচ্চ কয়বার চেষ্টা)
-const SC_MIN_SCORE = 0.4;                 // SoundCloud ফলব্যাকে নামের মিল কমপক্ষে এতটা
+const MAX_DURATION = 15 * 60;
+const MAX_SIZE = 25 * 1024 * 1024;
+const API_TIMEOUT = 120000;
+const PICK_COUNT = 5;
+const MAX_TRIES = 3;
+const SC_MIN_SCORE = 0.4;
 const BIN_MAX_AGE = 3 * 24 * 3600 * 1000;
 const CACHE_DIR = path.join(__dirname, "cache");
 const YT_CACHE = path.join(CACHE_DIR, "ytdlp-cache");
@@ -70,7 +69,7 @@ function rankItems(items, query) {
    ══════════════════════════════════════════════════════════════ */
 function toSeconds(d) {
 	if (d == null || d === "") return 0;
-	if (typeof d === "number") return d > 100000 ? Math.round(d / 1000) : d; // মিলিসেকেন্ড হলে সেকেন্ডে
+	if (typeof d === "number") return d > 100000 ? Math.round(d / 1000) : d;
 	if (typeof d === "object") return toSeconds(d.seconds ?? d.timestamp ?? d.text);
 	const s = String(d).trim();
 	if (/^\d+$/.test(s)) return toSeconds(Number(s));
@@ -84,7 +83,6 @@ function idFromUrl(u) {
 	return m ? m[1] : null;
 }
 
-// API এর উত্তরের ধরন যেমনই হোক, তালিকা বের করে আনা
 function extractItems(data) {
 	let arr = Array.isArray(data)
 		? data
@@ -125,7 +123,6 @@ function extFromType(ct) {
 	return "m4a";
 }
 
-// API থেকে অডিও ফাইল নামিয়ে base নামে সেভ করে, পথ ফেরত দেয়
 async function apiDownloadAudio(videoId, base) {
 	const res = await axios.get(`${API_BASE}/api/stream`, {
 		params: { v: videoId, type: "audio" },
@@ -138,7 +135,6 @@ async function apiDownloadAudio(videoId, base) {
 	const ct = String(res.headers["content-type"] || "");
 	const buf = Buffer.from(res.data);
 
-	// API যদি JSON ফেরত দেয় (এরর বা ডাউনলোড লিংক)
 	if (/json|text/i.test(ct)) {
 		let j = null;
 		try { j = JSON.parse(buf.toString("utf8")); } catch (_) { }
@@ -271,7 +267,6 @@ function cleanup(base) {
 	} catch (_) { }
 }
 
-// ffmpeg দিয়ে mp3 বানানো। সফল হলে true
 function convertToMp3(input, output) {
 	return new Promise(resolve => {
 		execFile(
@@ -286,13 +281,11 @@ function react(api, emoji, messageID) {
 	try { api.setMessageReaction(emoji, messageID, () => { }, true); } catch (_) { }
 }
 
-// ডাউনলোড হওয়া ফাইল mp3 করে (পারলে) পাঠানো
 async function deliver(message, base, rawPath) {
 	if (!fs.existsSync(rawPath) || fs.statSync(rawPath).size === 0) {
 		throw new Error("ডাউনলোড করা ফাইল খালি");
 	}
 	const mp3Path = `${base}.mp3`;
-	// API আগে থেকেই mp3 দিলে কনভার্ট লাগে না
 	const converted = rawPath.endsWith(".mp3") ? false : await convertToMp3(rawPath, mp3Path);
 	const sendPath = converted ? mp3Path : rawPath;
 
@@ -305,7 +298,7 @@ async function deliver(message, base, rawPath) {
 /* ══════════════════════════════════════════════════════════════
    🔁 ঘুরিয়ে দেওয়া: সেরা ৫টা গান থেকে র‍্যান্ডম, ৫ বারের আগে একই গান নয়
    ══════════════════════════════════════════════════════════════ */
-const rotation = new Map(); // "গ্রুপ|কোয়েরি" => { used:Set, last }
+const rotation = new Map();
 
 function rotKey(threadID, query) {
 	return `${threadID}|${String(query).toLowerCase().replace(/\s+/g, " ").trim()}`;
@@ -320,7 +313,6 @@ function shuffle(arr) {
 	return a;
 }
 
-// কোন কোন গান কোন ক্রমে চেষ্টা করব, তার তালিকা বানানো
 function planOrder(key, candidates) {
 	let st = rotation.get(key);
 	if (!st) {
@@ -330,7 +322,6 @@ function planOrder(key, candidates) {
 	}
 	let pool = candidates.filter(c => !st.used.has(c.id));
 	if (!pool.length) {
-		// পাঁচটাই হয়ে গেছে, নতুন চক্র শুরু (আগের বারেরটা আবার সঙ্গে সঙ্গে নয়)
 		st.used.clear();
 		pool = candidates.filter(c => c.id !== st.last);
 		if (!pool.length) pool = candidates.slice();

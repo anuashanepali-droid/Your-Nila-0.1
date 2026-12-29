@@ -4,10 +4,10 @@ const path = require("path");
 
 module.exports = {
   config: {
-    name: "tiktok2", // was "tiktok" (same as Tiktok.js, so this file never loaded)
+    name: "tiktok2",
     aliases: ["tt2"],
     version: "1.0",
-    author: "Azadx69x",
+    author: "JABED",
     role: 0,
     shortDescription: "Fetch a TikTok video with stats",
     longDescription: "Search TikTok and directly send one video with likes, comments, shares",

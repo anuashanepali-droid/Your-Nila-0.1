@@ -4,7 +4,7 @@ module.exports = {
 	config: {
 		name: "rules",
 		version: "1.6",
-		author: "NTKhang",
+		author: "JABED",
 		countDown: 5,
 		role: 0,
 		description: {
@@ -167,7 +167,6 @@ module.exports = {
 			if (num1 == num2)
 				return message.reply(getLang("sameNumberMove"));
 
-			// swap
 			[rulesOfThread[num1 - 1], rulesOfThread[num2 - 1]] = [rulesOfThread[num2 - 1], rulesOfThread[num1 - 1]];
 			try {
 				await threadsData.set(threadID, rulesOfThread, "data.rules");

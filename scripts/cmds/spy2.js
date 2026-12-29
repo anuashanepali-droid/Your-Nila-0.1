@@ -89,7 +89,6 @@ module.exports = {
     const outPath = path.join(cacheDir, `spy2_${Date.now()}_${global.utils.randomString(6)}.png`);
 
     try {
-      // 1. Resolve target UID from reply, mention, URL, raw UID, or self
       let targetID = event.senderID;
       if (event.messageReply && event.messageReply.senderID) {
         targetID = event.messageReply.senderID;
@@ -116,7 +115,6 @@ module.exports = {
 
       const waitMsg = await message.reply(getLang("generating"));
 
-      // 2. Gather Facebook user info & bot database stats concurrently
       const [userInfoMap, dbUser, avatarUrl, threadInfo] = await Promise.all([
         api.getUserInfo(targetID).catch(() => ({})),
         usersData.get(targetID).catch(() => ({})),
@@ -129,7 +127,6 @@ module.exports = {
       const vanity = fbInfo.vanity ? `@${fbInfo.vanity}` : getLang("none");
       const profileUrl = fbInfo.profileUrl || `https://facebook.com/${targetID}`;
 
-      // Normalize gender
       let genderText = getLang("custom");
       const rawGender = String(fbInfo.gender || dbUser?.gender || "").toLowerCase();
       if (rawGender === "2" || rawGender === "male") genderText = getLang("male");
@@ -138,7 +135,6 @@ module.exports = {
       const birthday = fbInfo.isBirthday ? "🎉 Today!" : (fbInfo.birthday || getLang("unknown"));
       const isFriend = fbInfo.isFriend ? getLang("yes") : getLang("no");
 
-      // Group nickname & role
       let nickname = getLang("none");
       let groupRole = getLang("rolePrivate");
       if (event.isGroup && threadInfo) {
@@ -149,7 +145,6 @@ module.exports = {
         groupRole = isAdmin ? getLang("roleAdmin") : getLang("roleMember");
       }
 
-      // Bot economy / activity stats
       const money = Number(dbUser?.money || 0).toLocaleString("en-US");
       const exp = Number(dbUser?.exp || 0).toLocaleString("en-US");
       let msgCount = 0;
@@ -161,7 +156,6 @@ module.exports = {
       }
       const formattedMsgs = Number(msgCount).toLocaleString("en-US");
 
-      // 3. Fetch profile picture buffer safely
       const fallbackAvatar = `https://graph.facebook.com/${targetID}/picture?width=512&height=512&access_token=6628568379%7Cc1e620fa708a1d5696fb991c1bde5662`;
       let avatarImg = null;
       for (const url of [avatarUrl, fallbackAvatar].filter(Boolean)) {
@@ -172,13 +166,11 @@ module.exports = {
         } catch (_) {}
       }
 
-      // 4. Render exclusive dark-gold & cyan cyber-dossier banner + profile card
       const width = 1280;
       const height = 720;
       const canvas = createCanvas(width, height);
       const ctx = canvas.getContext("2d");
 
-      // Deep luxury obsidian background gradient
       const bgGrad = ctx.createLinearGradient(0, 0, width, height);
       bgGrad.addColorStop(0, "#070b14");
       bgGrad.addColorStop(0.5, "#0d1526");
@@ -186,7 +178,6 @@ module.exports = {
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, width, height);
 
-      // Subtle tactical grid overlay
       ctx.strokeStyle = "rgba(56, 189, 248, 0.05)";
       ctx.lineWidth = 1;
       for (let x = 0; x <= width; x += 40) {
@@ -202,7 +193,6 @@ module.exports = {
         ctx.stroke();
       }
 
-      // Top Executive Banner (height: 210px)
       const bannerGrad = ctx.createLinearGradient(0, 0, width, 210);
       bannerGrad.addColorStop(0, "#0f172a");
       bannerGrad.addColorStop(0.5, "#1e1b4b");
@@ -210,7 +200,6 @@ module.exports = {
       ctx.fillStyle = bannerGrad;
       ctx.fillRect(0, 0, width, 210);
 
-      // Glowing radial ambient light on banner
       const glow = ctx.createRadialGradient(230, 175, 20, 230, 175, 320);
       glow.addColorStop(0, "rgba(245, 158, 11, 0.35)");
       glow.addColorStop(0.5, "rgba(56, 189, 248, 0.15)");
@@ -218,7 +207,6 @@ module.exports = {
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, width, 260);
 
-      // Banner Gold-Cyan Accent Line
       const lineGrad = ctx.createLinearGradient(0, 210, width, 210);
       lineGrad.addColorStop(0, "#f59e0b");
       lineGrad.addColorStop(0.5, "#38bdf8");
@@ -226,7 +214,6 @@ module.exports = {
       ctx.fillStyle = lineGrad;
       ctx.fillRect(0, 208, width, 4);
 
-      // Top-Right Classification Badge
       roundRect(ctx, width - 350, 28, 310, 44, 10);
       ctx.fillStyle = "rgba(245, 158, 11, 0.15)";
       ctx.fill();
@@ -239,7 +226,6 @@ module.exports = {
       ctx.textAlign = "center";
       ctx.fillText("★ CLASSIFIED // INTELLIGENCE", width - 195, 56);
 
-      // Banner Subtitle & Agency Header
       ctx.textAlign = "left";
       ctx.fillStyle = "#38bdf8";
       ctx.font = "bold 18px Sans";
@@ -249,12 +235,10 @@ module.exports = {
       ctx.font = "15px Sans";
       ctx.fillText(`SUBJECT ID: ${targetID}  •  STATUS: VERIFIED`, 380, 90);
 
-      // Profile Picture Ring + Avatar (overlapping banner & body)
       const cx = 210;
       const cy = 205;
       const radius = 122;
 
-      // Outer gold/cyan halo ring
       const ringGrad = ctx.createLinearGradient(cx - radius, cy - radius, cx + radius, cy + radius);
       ringGrad.addColorStop(0, "#fbbf24");
       ringGrad.addColorStop(0.5, "#38bdf8");
@@ -264,13 +248,11 @@ module.exports = {
       ctx.fillStyle = ringGrad;
       ctx.fill();
 
-      // Dark inner spacer ring
       ctx.beginPath();
       ctx.arc(cx, cy, radius + 3, 0, Math.PI * 2);
       ctx.fillStyle = "#070b14";
       ctx.fill();
 
-      // Clipped circular avatar
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
@@ -288,7 +270,6 @@ module.exports = {
       }
       ctx.restore();
 
-      // Online / Active status indicator dot
       ctx.beginPath();
       ctx.arc(cx + 88, cy + 88, 18, 0, Math.PI * 2);
       ctx.fillStyle = "#070b14";
@@ -298,7 +279,6 @@ module.exports = {
       ctx.fillStyle = "#22c55e";
       ctx.fill();
 
-      // Target Name & Vanity next to Avatar
       ctx.textAlign = "left";
       ctx.fillStyle = "#ffffff";
       ctx.font = "bold 40px Sans";
@@ -309,7 +289,6 @@ module.exports = {
       ctx.font = "22px Sans";
       ctx.fillText(`${vanity}   |   ${groupRole.toUpperCase()}`, 380, 302);
 
-      // Left Sidebar Summary Card (under Avatar)
       roundRect(ctx, 50, 365, 320, 295, 16);
       ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
       ctx.fill();
@@ -326,7 +305,6 @@ module.exports = {
       drawStatRow(ctx, 75, 565, "MESSAGES", formattedMsgs, "#f472b6");
       drawStatRow(ctx, 75, 625, "BOT FRIEND", isFriend.toUpperCase(), "#fbbf24");
 
-      // Right Main Intelligence Grid (2 columns x 3 cards)
       const cards = [
         { label: "FACEBOOK UID", value: String(targetID), accent: "#38bdf8" },
         { label: "GENDER", value: genderText, accent: "#a78bfa" },
@@ -356,7 +334,6 @@ module.exports = {
         ctx.lineWidth = 1.2;
         ctx.stroke();
 
-        // Left vertical accent bar
         roundRect(ctx, x, y + 16, 5, cardH - 32, 3);
         ctx.fillStyle = item.accent;
         ctx.fill();
@@ -370,19 +347,16 @@ module.exports = {
         ctx.fillText(item.value, x + 22, y + 66);
       });
 
-      // Outer Frame Border
       roundRect(ctx, 12, 12, width - 24, height - 24, 20);
       ctx.strokeStyle = "rgba(245, 158, 11, 0.45)";
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      // Footer watermark
       ctx.fillStyle = "rgba(148, 163, 184, 0.65)";
       ctx.font = "14px Sans";
       ctx.textAlign = "right";
       ctx.fillText(`GENERATED BY GOATBOT V2  •  AUTHOR: JABED  •  ${new Date().toUTCString()}`, width - 40, height - 24);
 
-      // Save canvas to temp file and send
       await fs.writeFile(outPath, canvas.toBuffer("image/png"));
 
       if (waitMsg?.messageID) {

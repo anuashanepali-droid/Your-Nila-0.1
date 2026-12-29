@@ -5,7 +5,7 @@ const path = require("path");
 
 const W = 490, H = 840;
 const AVATAR1 = "https://i.imgur.com/5L1We9h.jpeg";
-const FALLBACK_AVATAR = "https://i.ibb.co/MC6bT5V/default-avatar.png"; // fallback if error
+const FALLBACK_AVATAR = "https://i.ibb.co/MC6bT5V/default-avatar.png";
 
 function formatUptime(ms) {
   const totalSeconds = Math.floor(ms / 1000);
@@ -89,7 +89,7 @@ async function drawPage1(ctx) {
   ctx.fillStyle = "#ff99cc";
   ctx.shadowColor = "#ff33aa";
   ctx.shadowBlur = 25;
-  ctx.fillText("JABED ", W / 2, 295); // slightly lower
+  ctx.fillText("JABED ", W / 2, 295);
 
   ctx.font = "italic 20px Arial";
   ctx.fillStyle = "#ff66cc";

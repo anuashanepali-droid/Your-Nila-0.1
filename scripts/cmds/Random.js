@@ -2,7 +2,6 @@ const axios = require("axios");
 const fs = require("fs-extra");
 const path = require("path");
 
-// Album API base
 const getBaseApi = async () => {
   try {
     const res = await axios.get(
@@ -15,7 +14,6 @@ const getBaseApi = async () => {
   }
 };
 
-// Album ক্যাটাগরি লিস্ট (যেখান থেকে র‍্যান্ডম নিবে)
 const CATEGORIES = [
   { type: "funny",     name: "Funny Video",      emoji: "🤣" },
   { type: "islamic",   name: "Islamic Video",    emoji: "😇" },
@@ -42,7 +40,7 @@ module.exports = {
     name: "random",
     version: "13.0.0",
     role: 0,
-    author: "Connected with Album",
+    author: "JABED",
     shortDescription: { en: "Random media from Album categories" },
     longDescription: { en: "Sends random photo/video from different album categories each time" },
     category: "media",
@@ -52,7 +50,6 @@ module.exports = {
   },
 
   onStart: async function ({ message, event, args }) {
-    // লিস্ট দেখতে চাইলে
     if ((args[0] || "").toLowerCase() === "list") {
       let txt = "🎵 Album Categories (Random picks from these)\n\n";
       CATEGORIES.forEach((c, i) => {
@@ -64,7 +61,6 @@ module.exports = {
     const cacheDir = path.join(__dirname, "cache");
     await fs.ensureDir(cacheDir);
 
-    // র‍্যান্ডম ক্যাটাগরি সিলেক্ট
     const cat = CATEGORIES[Math.floor(Math.random() * CATEGORIES.length)];
 
     try {
@@ -75,7 +71,6 @@ module.exports = {
         return message.reply("❌ Album API পাওয়া যায়নি। একটু পর চেষ্টা করুন।");
       }
 
-      // Album API থেকে মিডিয়া নেওয়া
       const res = await axios.get(`\( {base}/album?type= \){cat.type}`, {
         timeout: 15000,
         headers: { "User-Agent": "Mozilla/5.0" }
@@ -86,7 +81,6 @@ module.exports = {
         return message.reply(`❌ ${cat.name} থেকে মিডিয়া পাওয়া যায়নি। আবার চেষ্টা করুন।`);
       }
 
-      // ডাউনলোড
       const mediaRes = await axios.get(mediaUrl, {
         responseType: "arraybuffer",
         timeout: 40000,
@@ -98,7 +92,6 @@ module.exports = {
         return message.reply("❌ ফাইল নষ্ট বা খুব ছোট। আবার চেষ্টা করুন।");
       }
 
-      // এক্সটেনশন ঠিক করা
       let ext = ".mp4";
       if (mediaUrl.match(/\.(jpg|jpeg|png|webp)(\?|$)/i) || cat.type === "photo") {
         ext = ".jpg";

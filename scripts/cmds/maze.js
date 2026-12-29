@@ -4,7 +4,7 @@ const path = require('path');
 
 exports.config = {
     name: "maze",
-    author: "allou moha",//updated by NeoKEX
+    author: "JABED",
     role: 0,
     countDown: 40,
     description: "Play maze with adjustable difficulty.",
@@ -404,7 +404,6 @@ exports.onStart = async ({ args, message, event, commandName }) => {
         attempts: 0,
         currentProgress: "",
         currentPosition: data.grid[0],
-        // Store the final calculated difficulty level for reward scaling
         finalDifficulty: difficultyLevel 
     });
 };
@@ -431,8 +430,6 @@ exports.onReply = async ({ message, event, Reply, usersData }) => {
     const isCorrectContinuation = isPartialSolutionCorrect(userPath, solutionPath, fullCode);
 
     if (isCorrectContinuation && userPath.length === solutionPath.length) {
-        // Dynamic Reward Calculation: Base 20000 / 8 * finalDifficulty
-        // Minimum reward is set to 2500 (1 * 2500)
         const baseCoinPerLevel = 2500; 
         const rewardAmount = Math.max(2500, Math.floor(baseCoinPerLevel * (finalDifficulty || 8))); 
         
@@ -465,7 +462,6 @@ exports.onReply = async ({ message, event, Reply, usersData }) => {
     }
     
     if (isCorrectContinuation) {
-        // CORRECT CONTINUATION
         const currentCell = userPath[userPath.length - 1];
         Reply.currentProgress = fullCode;
         Reply.currentPosition = currentCell;
@@ -490,10 +486,8 @@ exports.onReply = async ({ message, event, Reply, usersData }) => {
         return;
     }
     
-    // WRONG PATH/MOVE
     Reply.attempts++;
     if (Reply.attempts >= 3) {
-        // GAME OVER
         const data = generateMazeImage(15, grid, cols, solutionPath, userPath);
         
         const imagePath = path.join(__dirname, global.utils.randomString(4) + ".png");
@@ -508,7 +502,6 @@ exports.onReply = async ({ message, event, Reply, usersData }) => {
         fs.unlinkSync(imagePath);
         global.GoatBot.onReply.delete(event.messageID);
     } else {
-        // WRONG MOVE, ATTEMPTS REMAINING
         await message.reply(`❌ Wrong path or move! Try again from your last checkpoint.\n\n🔄 Attempts remaining: ${3 - Reply.attempts}`);
     }
 };

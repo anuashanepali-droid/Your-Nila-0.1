@@ -6,7 +6,7 @@ module.exports = {
 	config: {
 		name: "rankup",
 		version: "1.4",
-		author: "NTKhang",
+		author: "JABED",
 		countDown: 5,
 		role: 0,
 		description: {
@@ -60,7 +60,6 @@ module.exports = {
 			if (customMessage) {
 				userData = await usersData.get(event.senderID);
 				customMessage = customMessage
-					// .replace(/{userName}/g, userData.name)
 					.replace(/{oldRank}/g, currentLevel - 1)
 					.replace(/{currentRank}/g, currentLevel);
 				if (customMessage.includes("{userNameTag}")) {

@@ -4,7 +4,7 @@ module.exports = {
 	config: {
 		name: "antichangeinfobox",
 		version: "1.9",
-		author: "NTKhang",
+		author: "JABED",
 		countDown: 5,
 		role: 0,
 		description: {
@@ -73,7 +73,6 @@ module.exports = {
 		const { threadID } = event;
 		const dataAntiChangeInfoBox = await threadsData.get(threadID, "data.antiChangeInfoBox", {});
 		async function checkAndSaveData(key, data) {
-			// dataAntiChangeInfoBox[key] = args[1] === "on" ? data : false;
 			if (args[1] === "off")
 				delete dataAntiChangeInfoBox[key];
 			else
@@ -127,7 +126,6 @@ module.exports = {
 				if (!dataAntiChange.avatar && role < 1)
 					return;
 				return async function () {
-					// check if user not is admin or bot then change avatar back
 					if (role < 1 && api.getCurrentUserID() !== author) {
 						if (dataAntiChange.avatar != "REMOVE") {
 							message.reply(getLang("antiChangeAvatarAlreadyOn"));
@@ -137,7 +135,6 @@ module.exports = {
 							message.reply(getLang("antiChangeAvatarAlreadyOnButMissingAvt"));
 						}
 					}
-					// else save new avatar
 					else {
 						const imageSrc = logMessageData.url;
 						if (!imageSrc)
@@ -150,8 +147,6 @@ module.exports = {
 			}
 			case "log:thread-name": {
 				const dataAntiChange = await threadsData.get(threadID, "data.antiChangeInfoBox", {});
-				// const name = await threadsData.get(threadID, "data.antiChangeInfoBox.name");
-				// if (name == false)
 				if (!dataAntiChange.hasOwnProperty("name"))
 					return;
 				return async function () {
@@ -167,8 +162,6 @@ module.exports = {
 			}
 			case "log:user-nickname": {
 				const dataAntiChange = await threadsData.get(threadID, "data.antiChangeInfoBox", {});
-				// const nickname = await threadsData.get(threadID, "data.antiChangeInfoBox.nickname");
-				// if (nickname == false)
 				if (!dataAntiChange.hasOwnProperty("nickname"))
 					return;
 				return async function () {
@@ -185,14 +178,12 @@ module.exports = {
 			}
 			case "log:thread-color": {
 				const dataAntiChange = await threadsData.get(threadID, "data.antiChangeInfoBox", {});
-				// const themeID = await threadsData.get(threadID, "data.antiChangeInfoBox.theme");
-				// if (themeID == false)
 				if (!dataAntiChange.hasOwnProperty("theme"))
 					return;
 				return async function () {
 					if (role < 1 && api.getCurrentUserID() !== author) {
 						message.reply(getLang("antiChangeThemeAlreadyOn"));
-						api.changeThreadColor(dataAntiChange.theme || "196241301102133", threadID); // 196241301102133 is default color
+						api.changeThreadColor(dataAntiChange.theme || "196241301102133", threadID);
 					}
 					else {
 						const threadThemeID = logMessageData.theme_id;
@@ -202,8 +193,6 @@ module.exports = {
 			}
 			case "log:thread-icon": {
 				const dataAntiChange = await threadsData.get(threadID, "data.antiChangeInfoBox", {});
-				// const emoji = await threadsData.get(threadID, "data.antiChangeInfoBox.emoji");
-				// if (emoji == false)
 				if (!dataAntiChange.hasOwnProperty("emoji"))
 					return;
 				return async function () {

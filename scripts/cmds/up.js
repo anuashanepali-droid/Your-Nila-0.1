@@ -7,7 +7,7 @@ module.exports = {
     name: "uptime",
     aliases: ["up", "upt"],
     version: "2.0",
-    author: "Rocky",
+    author: "JABED",
     role: 0,
     usePrefix: true,
     shortDescription: {
@@ -39,7 +39,7 @@ module.exports = {
       await new Promise(res => setTimeout(res, 100));
       const ping = Date.now() - start;
 
-      const uptime = Math.floor(process.uptime()); // in seconds
+      const uptime = Math.floor(process.uptime());
       const days = Math.floor(uptime / (3600 * 24));
       const hours = Math.floor((uptime % (3600 * 24)) / 3600);
       const minutes = Math.floor((uptime % 3600) / 60);

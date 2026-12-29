@@ -20,7 +20,7 @@ module.exports = {
         config: {
                 name: "gemini",
                 version: "3.7",
-                author: "MahMUD",
+                author: "JABED",
                 countDown: 10,
                 role: 0,
                 category: "ai",

@@ -2,7 +2,7 @@ module.exports = {
 	config: {
 		name: "offbot",
 		version: "1.0",
-		author: "Samir+modified by Siam Ahmed Saan",
+		author: "JABED",
 		countDown: 45,
 		role: 2,
 		shortDescription: "Turn off bot",

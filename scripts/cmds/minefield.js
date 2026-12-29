@@ -77,7 +77,6 @@ module.exports = {
         return message.reply(getLang("invalidMines"));
       }
 
-      // Prevent duplicate concurrent sessions per user in the same thread
       for (const [, data] of global.GoatBot.onReply.entries()) {
         if (data.commandName === commandName && data.author === event.senderID && data.threadID === event.threadID) {
           return message.reply(getLang("activeGame"));
@@ -90,11 +89,9 @@ module.exports = {
         return message.reply(getLang("notEnoughMoney", bet.toLocaleString(), balance.toLocaleString()));
       }
 
-      // Deduct bet immediately
       await usersData.set(event.senderID, balance - bet, "money");
       const playerName = userData.name || (await usersData.getName(event.senderID));
 
-      // Generate 25-tile board (0 = safe gem, 1 = mine)
       const board = Array(25).fill(0);
       let placed = 0;
       while (placed < mines) {
@@ -160,7 +157,6 @@ module.exports = {
       return message.reply(getLang("notYourGame", `${prefix}${commandName}`));
     }
 
-    // Enforce 3-second cooldown per player per thread on Minefield replies
     const cdKey = `${event.threadID}:${event.senderID}`;
     const now = Date.now();
     const expireAt = replyCooldowns.get(cdKey) || 0;
@@ -176,7 +172,6 @@ module.exports = {
       let { safeRevealed, multiplier } = Reply;
       const totalSafe = 25 - mines;
 
-      // Handle Cashout
       if (["cashout", "cash", "stop", "claim", "out"].includes(input)) {
         if (safeRevealed === 0) {
           return message.reply(getLang("cashoutEmpty"));
@@ -217,7 +212,6 @@ module.exports = {
         return msg;
       }
 
-      // Validate tile selection (1-25)
       const tileNum = Number(input);
       if (!Number.isInteger(tileNum) || tileNum < 1 || tileNum > 25) {
         return message.reply(getLang("invalidInput"));
@@ -232,7 +226,6 @@ module.exports = {
       global.GoatBot.onReply.delete(Reply.messageID);
       message.unsend(Reply.messageID).catch(() => {});
 
-      // Check if Mine Hit
       if (board[idx] === 1) {
         const imgPath = await renderBoard({
           board,
@@ -254,13 +247,11 @@ module.exports = {
         return msg;
       }
 
-      // Safe Gem Found
       safeRevealed += 1;
       multiplier = calcMultiplier(mines, safeRevealed);
       const payout = Math.floor(bet * multiplier);
       const safeLeft = totalSafe - safeRevealed;
 
-      // Check if all safe gems cleared (Jackpot)
       if (safeLeft === 0) {
         const profit = payout - bet;
         const currentBal = (await usersData.get(event.senderID)).money || 0;
@@ -293,7 +284,6 @@ module.exports = {
         return msg;
       }
 
-      // Continue game
       const nextMult = calcMultiplier(mines, safeRevealed + 1);
       const imgPath = await renderBoard({
         board,
@@ -349,7 +339,7 @@ function calcMultiplier(mines, safeRevealed) {
   for (let i = 0; i < safeRevealed; i++) {
     probability *= (25 - mines - i) / (25 - i);
   }
-  const rawMultiplier = 0.96 / probability; // 4% house edge
+  const rawMultiplier = 0.96 / probability;
   return Math.max(1.01, Math.round(rawMultiplier * 100) / 100);
 }
 
@@ -366,23 +356,19 @@ async function renderBoard({ board, revealed, playerName, bet, mines, multiplier
   const canvas = createCanvas(width, height);
   const ctx = canvas.getContext("2d");
 
-  // Background gradient
   const bgGrad = ctx.createLinearGradient(0, 0, width, height);
   bgGrad.addColorStop(0, "#0b1120");
   bgGrad.addColorStop(1, "#111827");
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, width, height);
 
-  // Outer frame border
   ctx.strokeStyle = status === "BUST" ? "#ef4444" : status === "JACKPOT" || status === "CASHED_OUT" ? "#10b981" : "#334155";
   ctx.lineWidth = 6;
   roundRect(ctx, 14, 14, width - 28, height - 28, 22, false, true);
 
-  // Header panel
   ctx.fillStyle = "#1e293b";
   roundRect(ctx, 36, 36, width - 72, 110, 16, true, false);
 
-  // Title & Player Info
   ctx.fillStyle = "#f8fafc";
   ctx.font = "bold 32px Sans-Serif";
   ctx.textAlign = "left";
@@ -393,7 +379,6 @@ async function renderBoard({ board, revealed, playerName, bet, mines, multiplier
   const displayName = playerName.length > 20 ? playerName.slice(0, 20) + "..." : playerName;
   ctx.fillText(`Player: ${displayName}  •  Mines: ${mines}`, 60, 118);
 
-  // Multiplier / Status Badge
   const badgeText =
     status === "BUST"
       ? "BUST!"
@@ -408,7 +393,6 @@ async function renderBoard({ board, revealed, playerName, bet, mines, multiplier
   ctx.textAlign = "center";
   ctx.fillText(badgeText, width - 135, 100);
 
-  // 5x5 Grid Configuration
   const gridStartX = 65;
   const gridStartY = 175;
   const tileSize = 114;
@@ -425,7 +409,6 @@ async function renderBoard({ board, revealed, playerName, bet, mines, multiplier
 
     if (isRevealed || revealAll) {
       if (isMine) {
-        // Mine tile
         ctx.fillStyle = i === hitMineIdx ? "#dc2626" : "#450a0a";
         roundRect(ctx, x, y, tileSize, tileSize, 14, true, false);
         ctx.strokeStyle = "#f87171";
@@ -433,7 +416,6 @@ async function renderBoard({ board, revealed, playerName, bet, mines, multiplier
         roundRect(ctx, x, y, tileSize, tileSize, 14, false, true);
         drawBomb(ctx, x + tileSize / 2, y + tileSize / 2);
       } else {
-        // Safe gem tile
         ctx.fillStyle = isRevealed ? "#064e3b" : "#1e293b";
         roundRect(ctx, x, y, tileSize, tileSize, 14, true, false);
         ctx.strokeStyle = isRevealed ? "#34d399" : "#475569";
@@ -442,18 +424,15 @@ async function renderBoard({ board, revealed, playerName, bet, mines, multiplier
         drawDiamond(ctx, x + tileSize / 2, y + tileSize / 2, isRevealed ? 1 : 0.45);
       }
     } else {
-      // Unrevealed covered tile
       ctx.fillStyle = "#1e293b";
       roundRect(ctx, x, y, tileSize, tileSize, 14, true, false);
       ctx.strokeStyle = "#475569";
       ctx.lineWidth = 2;
       roundRect(ctx, x, y, tileSize, tileSize, 14, false, true);
 
-      // Subtle inner highlight
       ctx.fillStyle = "#293548";
       roundRect(ctx, x + 6, y + 6, tileSize - 12, tileSize - 16, 10, true, false);
 
-      // Tile Number
       ctx.fillStyle = "#e2e8f0";
       ctx.font = "bold 34px Sans-Serif";
       ctx.textAlign = "center";
@@ -463,7 +442,6 @@ async function renderBoard({ board, revealed, playerName, bet, mines, multiplier
     }
   }
 
-  // Footer Bar
   ctx.fillStyle = "#1e293b";
   roundRect(ctx, 36, height - 86, width - 72, 50, 12, true, false);
 
@@ -510,7 +488,6 @@ function drawDiamond(ctx, cx, cy, alpha = 1) {
   ctx.fillStyle = "#10b981";
   ctx.fill();
 
-  // Inner facet highlight
   ctx.beginPath();
   ctx.moveTo(cx, cy - 28);
   ctx.lineTo(cx + 12, cy - 4);
@@ -524,7 +501,6 @@ function drawDiamond(ctx, cx, cy, alpha = 1) {
 
 function drawBomb(ctx, cx, cy) {
   ctx.save();
-  // Bomb body
   ctx.beginPath();
   ctx.arc(cx, cy + 4, 22, 0, Math.PI * 2);
   ctx.fillStyle = "#111827";
@@ -533,7 +509,6 @@ function drawBomb(ctx, cx, cy) {
   ctx.lineWidth = 2.5;
   ctx.stroke();
 
-  // Fuse
   ctx.beginPath();
   ctx.moveTo(cx + 10, cy - 14);
   ctx.quadraticCurveTo(cx + 18, cy - 26, cx + 26, cy - 22);
@@ -541,7 +516,6 @@ function drawBomb(ctx, cx, cy) {
   ctx.lineWidth = 3;
   ctx.stroke();
 
-  // Spark
   ctx.beginPath();
   ctx.arc(cx + 26, cy - 22, 5, 0, Math.PI * 2);
   ctx.fillStyle = "#ef4444";

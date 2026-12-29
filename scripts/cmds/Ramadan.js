@@ -5,7 +5,7 @@ module.exports = {
   config: {
     name: "ramadan",
     version: "1.0",
-    author: "SiAM",
+    author: "JABED",
     countDown: 5,
     role: 0,
     shortDescription: "",
@@ -21,7 +21,7 @@ module.exports = {
         return;
       }
 
-      const botName = 'Halal Fox'; // add your bot name to show it in canvas image';
+      const botName = 'Halal Fox';
 
       const cityName = args.join(" ");
       message.reaction("⏰", event.messageID);

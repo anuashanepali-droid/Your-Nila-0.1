@@ -1,30 +1,28 @@
 const fs = require("fs");
 const path = require("path");
 
-// ═══════════════════════════ SETTINGS (change here) ═══════════════════════════
 const CFG = {
-  OWNER_IDS: ["61591169410501"],   // only these accounts can trigger the react-to-add
-  TRIGGER_EMOJI: "🤓",             // react with this on a member's message -> member is added
-  MAX_GROUP_SIZE: 250,             // Messenger group limit
-  MAX_TARGET_COUNT: 250,           // most members one target group can be asked to move
-  BATCH_SIZE: 10,                  // add 10 members ...
-  BATCH_PAUSE_MS: 20 * 1000,       // ... then wait 20 seconds
-  ADD_GAP_MIN_MS: 3 * 1000,        // small random wait between two adds (safety)
+  OWNER_IDS: ["61591169410501"],
+  TRIGGER_EMOJI: "🤓",
+  MAX_GROUP_SIZE: 250,
+  MAX_TARGET_COUNT: 250,
+  BATCH_SIZE: 10,
+  BATCH_PAUSE_MS: 20 * 1000,
+  ADD_GAP_MIN_MS: 3 * 1000,
   ADD_GAP_MAX_MS: 6 * 1000,
-  REACT_GAP_MIN_MS: 4 * 1000,      // minimum wait between two react-adds
+  REACT_GAP_MIN_MS: 4 * 1000,
   REACT_GAP_MAX_MS: 8 * 1000,
-  STOP_AFTER_BAD_IN_ROW: 4,        // Facebook is probably blocking: stop the transfer
-  ATTEMPT_FACTOR: 2,               // tries at most 2x the wanted count (privacy failures do not loop forever)
-  MAX_REACT_ADDS_PER_HOUR: 40,     // safety against accidental reaction sprees
-  DEDUPE_MS: 30 * 1000,            // the same reaction delivered twice is handled once
-  INFO_GAP_MS: 1000,               // wait between messages to several info groups
-  CALL_TIMEOUT_MS: 30 * 1000,      // one Facebook call may not hang longer than this
-  CACHE_MAX: 5000,                 // remembered messages (to know who wrote the reacted message)
-  DEFAULT_INFO_GROUPS: [],         // optional: put thread IDs here so they survive a fresh deploy
+  STOP_AFTER_BAD_IN_ROW: 4,
+  ATTEMPT_FACTOR: 2,
+  MAX_REACT_ADDS_PER_HOUR: 40,
+  DEDUPE_MS: 30 * 1000,
+  INFO_GAP_MS: 1000,
+  CALL_TIMEOUT_MS: 30 * 1000,
+  CACHE_MAX: 5000,
+  DEFAULT_INFO_GROUPS: [],
   DEFAULT_PUSH_GROUPS: []
 };
 
-// Runtime state lives in a global so a command reload does not lose it
 const M = global.__move || (global.__move = {
   job: null, lastJob: null, lastReaction: null, cache: new Map(), names: new Map(),
   seen: new Map(), reactTimes: [], lastAddAt: 0, hookedKeys: new Set(), chain: Promise.resolve()
@@ -39,7 +37,6 @@ const errText = e => {
   return String(e.errorDescription || e.message || e.error || JSON.stringify(e));
 };
 
-// ═══════════════════════════ SAVED SETTINGS ═══════════════════════════
 const DATA_FILE = () => path.join(process.cwd(), "move_data.json");
 
 function normalizeData(raw) {
@@ -68,8 +65,6 @@ function saveData() {
   catch (e) { console.error("[move] could not save settings:", e.message); }
 }
 
-// ═══════════════════════════ FACEBOOK HELPERS ═══════════════════════════
-// Works with fca functions that use a callback AND with the ones that return a promise.
 function call(invoke) {
   return new Promise((resolve, reject) => {
     let settled = false;
@@ -127,7 +122,6 @@ async function userNames(api, ids) {
   return out;
 }
 
-// Messages for the owner: only to the info groups, never to a group listed in `exclude`
 async function sendInfo(api, text, exclude = []) {
   const skip = new Set(exclude.map(String));
   let first = true;
@@ -140,8 +134,7 @@ async function sendInfo(api, text, exclude = []) {
   }
 }
 
-// ═══════════════════════════ WHY DID IT FAIL ═══════════════════════════
-const BAD_CODES = new Set(["blocked", "timeout", "unknown"]); // these may mean Facebook is blocking us
+const BAD_CODES = new Set(["blocked", "timeout", "unknown"]);
 
 function classify(err) {
   const t = errText(err);
@@ -166,8 +159,6 @@ function reasonText(code, res = {}) {
   }
 }
 
-// ═══════════════════════════ THE ADD ENGINE ═══════════════════════════
-// Only one add runs at a time (react-adds and the bulk transfer take turns).
 function exclusive(fn) {
   const run = M.chain.then(() => fn());
   M.chain = run.catch(() => {});
@@ -200,7 +191,6 @@ async function loadPushStates(api, cache) {
   return states;
 }
 
-// Adds ONE member to the first push group that has room. Returns {ok, code, push, raw}.
 async function addOne(api, uid, opts = {}) {
   const states = await loadPushStates(api, opts.cache);
   const usable = states.filter(s => s.members);
@@ -226,7 +216,6 @@ async function addOne(api, uid, opts = {}) {
   }
 }
 
-// ═══════════════════════════ REACT-TO-ADD ═══════════════════════════
 async function handleReaction(api, event) {
   const note = { at: Date.now(), emoji: event.reaction, userID: event.userID, senderID: event.senderID, threadID: event.threadID, result: "" };
   M.lastReaction = note;
@@ -249,7 +238,7 @@ async function handleReaction(api, event) {
 
   const hourAgo = Date.now() - 60 * 60 * 1000;
   M.reactTimes = M.reactTimes.filter(t => t > hourAgo);
-  const exclude = [event.threadID]; // the group the member comes from stays silent
+  const exclude = [event.threadID];
   if (M.reactTimes.length >= CFG.MAX_REACT_ADDS_PER_HOUR) {
     note.result = "ignored: hourly limit";
     await sendInfo(api, `⚠️ ঘণ্টায় সর্বোচ্চ ${CFG.MAX_REACT_ADDS_PER_HOUR} জন যুক্ত করার সীমা শেষ। অ্যাকাউন্ট বাঁচাতে এই রিয়েক্টটা বাদ দেওয়া হলো।`, exclude);
@@ -267,7 +256,7 @@ async function handleReaction(api, event) {
     exclude);
 
   const res = await exclusive(() => addOne(api, author, { gap: [CFG.REACT_GAP_MIN_MS, CFG.REACT_GAP_MAX_MS] }));
-  if (!res.ok) M.seen.delete(dupKey); // the owner may try again
+  if (!res.ok) M.seen.delete(dupKey);
 
   if (res.ok) {
     await sendInfo(api,
@@ -280,7 +269,6 @@ async function handleReaction(api, event) {
   }
 }
 
-// ═══════════════════════════ BULK TRANSFER ═══════════════════════════
 async function sleepUnlessCancelled(job, ms) {
   let left = ms;
   while (left > 0 && !job.cancel) {
@@ -294,7 +282,7 @@ async function runBulk(api, job) {
   const botID = botIDOf(api);
   const owners = new Set(CFG.OWNER_IDS.map(String));
   const targetIDs = data.targets.map(t => t.id);
-  const info = text => sendInfo(api, text, targetIDs); // the groups members come FROM stay silent
+  const info = text => sendInfo(api, text, targetIDs);
 
   try {
     await info(`🚀 ট্রান্সফার শুরু হয়েছে\n━━━━━━━━━━━━━━━\n📤 টার্গেট গ্রুপ: ${data.targets.length}টি\n📥 push গ্রুপ: ${data.pushGroups.map(p => p.name || p.id).join(", ")}\n⏱️ নিয়ম: প্রতি ${CFG.BATCH_SIZE} জন যুক্ত করার পর ${Math.round(CFG.BATCH_PAUSE_MS / 1000)} সেকেন্ড বিরতি`);
@@ -394,9 +382,6 @@ async function runBulk(api, job) {
   }
 }
 
-// ═══════════════════════════ LISTENER HOOK ═══════════════════════════
-// Sits in FRONT of the bot's main listener (same idea as antidelete.js) so reactions and messages
-// from every group are seen, even where the whitelist stops normal commands.
 async function tap(api, event) {
   if (!api || !event) return;
   if (event.type === "message" || event.type === "message_reply") {
@@ -407,7 +392,7 @@ async function tap(api, event) {
   }
   if (event.type === "message_reaction") await handleReaction(api, event);
 }
-global.moveTap = tap; // the newest version of tap always wins (survives command reinstall)
+global.moveTap = tap;
 
 function installHook() {
   try {
@@ -415,7 +400,7 @@ function installHook() {
     if (!cbt) return;
     const key = Object.keys(cbt).pop();
     if (!key || typeof cbt[key] !== "function") return;
-    if (M.hookedKeys.has(key)) return; // hooked already, even if another command wrapped on top of ours
+    if (M.hookedKeys.has(key)) return;
 
     const original = cbt[key];
     const wrapper = function (error, event) {
@@ -426,7 +411,6 @@ function installHook() {
       catch (e) { /* never break the main listener */ }
       return original.apply(this, arguments);
     };
-    // keep the markers other commands (e.g. antidelete) use to recognise their own wrapper
     Object.keys(original).forEach(k => { if (k.startsWith("__")) wrapper[k] = original[k]; });
     wrapper.__moveHook = true;
     cbt[key] = wrapper;
@@ -439,7 +423,6 @@ if (global.moveHookTimer) clearInterval(global.moveHookTimer);
 installHook();
 global.moveHookTimer = setInterval(installHook, 3000);
 
-// ═══════════════════════════ COMMAND ═══════════════════════════
 const HELP =
   `🛠️ 𝐌𝐎𝐕𝐄 — মেম্বার ট্রান্সফার ম্যানুয়াল\n` +
   `━━━━━━━━━━━━━━━━━━━━\n\n` +
@@ -510,14 +493,12 @@ module.exports = {
     const tokens = (args || []).map(a => String(a).trim()).filter(Boolean);
     const lower = tokens.map(t => t.toLowerCase());
     const section = lower[0] || "help";
-    // the word "group" is optional everywhere
     const rest = tokens.slice(1).filter(t => !/^(group|groups|gc)$/i.test(t));
     const sub = (rest[0] || "").toLowerCase();
     const arg1 = rest[1];
 
     const reply = text => message.reply(text);
 
-    // ── help / status ──
     if (section === "help" || section === "h") return reply(HELP);
 
     if (section === "status") {
@@ -542,7 +523,6 @@ module.exports = {
       );
     }
 
-    // ── react on/off ──
     if (section === "react") {
       if (sub !== "on" && sub !== "off") return reply(`ব্যবহার: move react on | off`);
       data.reactEnabled = sub === "on";
@@ -550,7 +530,6 @@ module.exports = {
       return reply(`${data.reactEnabled ? "✅" : "⏸️"} ${CFG.TRIGGER_EMOJI} রিয়েক্ট মোড ${data.reactEnabled ? "চালু" : "বন্ধ"} করা হয়েছে।`);
     }
 
-    // ── info / push groups ──
     if (section === "info" || section === "push") {
       const isPush = section === "push";
       const list = isPush ? data.pushGroups : data.infoGroups;
@@ -587,7 +566,6 @@ module.exports = {
       return reply(`ব্যবহার:\n• move ${label} group add [TID]\n• move ${label} group remove [TID | নম্বর]\n• move ${label} group list`);
     }
 
-    // ── target groups ──
     if (section === "target") {
       if (sub === "list" || sub === "") {
         return reply(await showList(api, "📤 TARGET গ্রুপ তালিকা", data.targets, t => `\n   🎯 লক্ষ্য: ${t.count} জন`));
@@ -621,7 +599,6 @@ module.exports = {
       }
 
       if (sub === "on" || sub === "off") {
-        // answers go to the info groups when this is typed inside a source group, so that group sees nothing
         const inSource = data.targets.some(t => t.id === tid);
         const quiet = async text => {
           if (inSource && data.infoGroups.length) return sendInfo(api, text, data.targets.map(t => t.id));
@@ -640,7 +617,7 @@ module.exports = {
         if (!data.infoGroups.length) return quiet(`❌ আগে info গ্রুপ যোগ করুন, সব আপডেট সেখানে যাবে: move info group add [TID]`);
 
         const job = M.job = { running: true, cancel: false, added: 0, failed: 0, startedAt: Date.now(), fatal: false };
-        runBulk(api, job).catch(e => console.error("[move] bulk crashed:", e)); // runs in the background
+        runBulk(api, job).catch(e => console.error("[move] bulk crashed:", e));
         return quiet(`🚀 ট্রান্সফার শুরু হয়েছে। প্রতিটা ধাপের খবর info গ্রুপে যাবে।`);
       }
 
@@ -650,6 +627,5 @@ module.exports = {
     return reply(`❓ বুঝতে পারিনি। সব নিয়ম দেখতে লিখুন: move help`);
   },
 
-  // exposed only so the logic can be tested
   __test: { CFG, M, tap, handleReaction, runBulk, installHook, classify, addOne, getData: () => data, setData: d => { data = normalizeData(d); return data; }, saveData }
 };

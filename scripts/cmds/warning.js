@@ -2,24 +2,23 @@ const fs = require("fs-extra");
 const path = require("path");
 const crypto = require("crypto");
 
-// ================= সেটিংস =================
-const GROUP_ID = "9558705787479785";        // রিপোর্ট যাবে এই গ্রুপে
-const OWNER_UID = "61596723346912";         // আপনার আইডি (ট্যাগ করার জন্য)
-const TAG_NAME = "@Boss";                   // ট্যাগে যে নাম দেখাবে
-const VIDEO_FIRST = "https://files.catbox.moe/zl71oz.mp4";    // প্রথম অ্যালার্টের ভিডিও
-const VIDEO_REMIND = "https://files.catbox.moe/yskhac.mp4";   // রিমাইন্ডারের ভিডিও
+const GROUP_ID = "9558705787479785";
+const OWNER_UID = "61596723346912";
+const TAG_NAME = "@Boss";
+const VIDEO_FIRST = "https://files.catbox.moe/zl71oz.mp4";
+const VIDEO_REMIND = "https://files.catbox.moe/yskhac.mp4";
 
-const CHECK_EVERY = 10 * 60 * 1000;         // প্রতি ১০ মিনিটে চেক
-const REMIND_EVERY = 30 * 60 * 1000;        // প্রতি আধাঘন্টায় রিমাইন্ডার
-const ALERT_MIN_LEVEL = 2;                  // এই লেভেল বা তার ওপরে হলে অ্যালার্ট
+const CHECK_EVERY = 10 * 60 * 1000;
+const REMIND_EVERY = 30 * 60 * 1000;
+const ALERT_MIN_LEVEL = 2;
 const SLOW_MS = 8000;
 const COOKIE_WARN_HOURS = 72;
 const SILENT_HOURS = 12;
-const SEND_WINDOW = 30 * 60 * 1000;         // মেসেজ পাঠানোর এরর গোনার সময়সীমা
-const OK_EVERY = 60 * 60 * 1000;            // সব ঠিক থাকলে প্রতি ১ ঘন্টায় "আইডি ঠিক আছে" মেসেজ
-const RATE_10MIN = 40;                      // ১০ মিনিটে এর বেশি মেসেজ পাঠালে সতর্ক (আমার আন্দাজ, দরকারে বদলান)
-const RATE_HOUR = 150;                      // ১ ঘন্টায় এর বেশি মেসেজ পাঠালে উচ্চ ঝুঁকি (আমার আন্দাজ)
-const AUTO_SAFE_MODE = true;                // ঝুঁকি 🔴/🚨 হলে বট নিজে থেকে অন্য মেসেজ পাঠানো বন্ধ রাখবে
+const SEND_WINDOW = 30 * 60 * 1000;
+const OK_EVERY = 60 * 60 * 1000;
+const RATE_10MIN = 40;
+const RATE_HOUR = 150;
+const AUTO_SAFE_MODE = true;
 
 const LEVELS = {
 	0: { icon: "✅", name: "স্বাভাবিক" },
@@ -45,19 +44,19 @@ let state = {
 	fails: 0,
 	slow: 0,
 	log: [],
-	sessionStart: null,   // এই appstate কখন থেকে চলছে
+	sessionStart: null,
 	xsHash: null,
-	lastSeen: null,       // শেষবার কখন আইডি ঠিক ছিল
-	lifetimes: [],        // আগের সেশনগুলো কত ঘন্টা চলেছে
-	leadTimes: [],        // ঝুঁকি শুরুর কত ঘন্টা পরে সেশন শেষ হয়েছে
+	lastSeen: null,
+	lifetimes: [],
+	leadTimes: [],
 	safeMode: false,
 	safeManual: false,
 	lastOk: 0
 };
 let lastEventAt = Date.now();
 let running = false;
-let sendErrors = []; // { t, msg }
-let sendLog = [];    // বট কখন কখন মেসেজ পাঠিয়েছে (গতি মাপার জন্য)
+let sendErrors = [];
+let sendLog = [];
 
 function loadState() {
 	try {
@@ -79,7 +78,6 @@ function errText(err) {
 	try { return String(err.error || err.message || JSON.stringify(err)); } catch (e) { return String(err); }
 }
 
-// ---------- ভিডিও ও মেসেজ পাঠানো ----------
 async function getVideo(url) {
 	try {
 		if (global.utils && typeof global.utils.getStreamFromURL === "function")
@@ -90,8 +88,6 @@ async function getVideo(url) {
 	} catch (e) { return null; }
 }
 
-// ---------- Facebook-এর বাইরের চ্যানেল (আইডি সাসপেন্ড হলেও কাজ করে) ----------
-// Railway Variables-এ WARNING_TG_TOKEN ও WARNING_TG_CHAT দিলে Telegram-এ অ্যালার্ট যাবে
 async function tgSend(text) {
 	try {
 		const token = process.env.WARNING_TG_TOKEN, chat = process.env.WARNING_TG_CHAT;
@@ -100,8 +96,6 @@ async function tgSend(text) {
 		await axios.post(`https://api.telegram.org/bot${token}/sendMessage`, { chat_id: chat, text }, { timeout: 15000 });
 	} catch (e) { }
 }
-// WARNING_HEARTBEAT_URL (যেমন healthchecks.io) দিলে বট ঠিক থাকলে প্রতি ১০ মিনিটে পিং করবে;
-// আইডি/বট মরে গেলে পিং বন্ধ হবে আর ওই সার্ভিস আপনাকে জানাবে
 async function heartbeat() {
 	try {
 		const u = process.env.WARNING_HEARTBEAT_URL;
@@ -121,7 +115,6 @@ function sendOnce(api, payload, threadID) {
 	});
 }
 
-// গ্রুপে আপনাকে ট্যাগ করে পাঠায়; ভিডিও ফেল করলে শুধু টেক্সট; গ্রুপ ফেল করলে ইনবক্সে
 async function notify(api, text, videoUrl, tag = true) {
 	tgSend(text);
 	const body = tag ? `${TAG_NAME}\n${text}` : text;
@@ -138,12 +131,10 @@ async function notify(api, text, videoUrl, tag = true) {
 	err = await sendOnce(api, { body, mentions }, state.groupID);
 	if (!err) return true;
 
-	// গ্রুপে যায়নি, তাই সরাসরি ইনবক্সে
 	await sendOnce(api, `⚠️ (গ্রুপে পাঠানো যায়নি)\n${text}`, OWNER_UID);
 	return false;
 }
 
-// ---------- কুকি / পেজ / সেশন ----------
 function toMs(v) {
 	if (!v || v === "Infinity") return null;
 	if (typeof v === "number") return v < 1e12 ? v * 1000 : v;
@@ -187,7 +178,6 @@ function probe(api) {
 	});
 }
 
-// আপনার কুকি দিয়ে Facebook-এর পেজ খুলে দেখে checkpoint/লগইন পেজে পাঠাচ্ছে কিনা
 async function pageCheck(cookies) {
 	try {
 		if (!cookies || !cookies.length) return null;
@@ -209,20 +199,18 @@ async function pageCheck(cookies) {
 	} catch (e) { return null; }
 }
 
-// মেসেজ পাঠানোর এরর ট্র্যাক করতে api.sendMessage-এ হালকা হুক
 function hookSendMessage(api) {
 	try {
 		if (!api || api.sendMessage.__warnHooked) return;
 		const orig = api.sendMessage;
 		const wrapped = function (...args) {
-			const own = global.__warningSending === true; // Warning-এর নিজের মেসেজ
+			const own = global.__warningSending === true;
 			const idx = args.findIndex((a, i) => i > 0 && typeof a === "function");
 
 			if (!own) {
 				sendLog.push(Date.now());
 				if (sendLog.length > 1000) sendLog.shift();
 
-				// সেফ মোড: ঝুঁকির সময় বটের অন্য সব মেসেজ আটকে দেয়
 				if (state.safeMode) {
 					if (idx > 0) { try { args[idx](null, { messageID: "safe-mode" }); } catch (e) { } }
 					return Promise.resolve({ messageID: "safe-mode" });
@@ -243,12 +231,10 @@ function hookSendMessage(api) {
 	} catch (e) { }
 }
 
-// ---------- মূল বিশ্লেষণ ----------
 async function evaluate(api) {
 	const signals = [];
 	const add = (level, text) => signals.push({ level, text });
 
-	// ১) সেশন প্রোব
 	const res = await probe(api);
 	if (res.ok) {
 		state.fails = 0;
@@ -262,7 +248,6 @@ async function evaluate(api) {
 		else add(2, `সেশন চেক ফেল করেছে: ${res.err.slice(0, 100)}`);
 	}
 
-	// ২) কুকি যাচাই
 	const cookies = getCookies(api);
 	let hoursLeft = null;
 	if (cookies) {
@@ -284,7 +269,6 @@ async function evaluate(api) {
 		}
 	}
 
-	// ৩) Facebook পেজ চেক (checkpoint / লগআউট রিডাইরেক্ট)
 	const page = await pageCheck(cookies);
 	if (page) {
 		if (PAGE_BAD_URL.test(page.finalUrl)) add(4, "Facebook আপনাকে checkpoint/লক পেজে পাঠাচ্ছে");
@@ -292,7 +276,6 @@ async function evaluate(api) {
 		else if (PAGE_BAD_BODY.test(page.body)) add(4, "Facebook পেজে অ্যাকাউন্ট লক/সাসপেন্ডের বার্তা দেখাচ্ছে");
 	}
 
-	// ৪) মেসেজ পাঠানোর এরর (স্প্যাম/রেট লিমিট আগাম লক্ষণ)
 	const cutoff = Date.now() - SEND_WINDOW;
 	sendErrors = sendErrors.filter(e => e.t >= cutoff);
 	const spamErrs = sendErrors.filter(e => SPAM_REGEX.test(e.msg));
@@ -300,7 +283,6 @@ async function evaluate(api) {
 	else if (spamErrs.length >= 1) add(3, `মেসেজ পাঠাতে স্প্যাম/লিমিট এরর এসেছে: ${spamErrs[spamErrs.length - 1].msg.slice(0, 80)}`);
 	else if (sendErrors.length >= 5) add(2, `গত ৩০ মিনিটে ${sendErrors.length} টা মেসেজ পাঠানো ব্যর্থ হয়েছে`);
 
-	// ৪.৫) বট কত দ্রুত মেসেজ পাঠাচ্ছে (বেশি গতি = সাসপেন্ডের বড় কারণ)
 	const nowT = Date.now();
 	sendLog = sendLog.filter(t => t >= nowT - 3600000);
 	const c10 = sendLog.filter(t => t >= nowT - 600000).length;
@@ -308,7 +290,6 @@ async function evaluate(api) {
 	if (c60 >= RATE_HOUR) add(3, `বট গত ১ ঘন্টায় ${c60}টা মেসেজ পাঠিয়েছে, গতি অনেক বেশি`);
 	else if (c10 >= RATE_10MIN) add(2, `বট গত ১০ মিনিটে ${c10}টা মেসেজ পাঠিয়েছে, গতি বেশি`);
 
-	// ৫) লিসেনার নীরব কিনা
 	const silentH = (Date.now() - lastEventAt) / 3600000;
 	if (silentH >= SILENT_HOURS) add(1, `বট ${Math.floor(silentH)} ঘন্টা কোনো মেসেজ পায়নি (লিসেনার বন্ধ হতে পারে)`);
 
@@ -316,8 +297,6 @@ async function evaluate(api) {
 	return { level, signals, hoursLeft, ms: res.ms, alive: res.ok };
 }
 
-// ---------- সেশনের ইতিহাস থেকে শেখা ----------
-// একই xs কুকি কতক্ষণ টিকেছে সেটা মনে রাখে। appstate বদলালে আগের সেশনের আয়ু রেকর্ড হয়।
 function sessionTrack(api) {
 	try {
 		const cookies = getCookies(api);
@@ -357,7 +336,6 @@ function fmtH(h) {
 	return `${Math.round(h * 10) / 10} ঘন্টা`;
 }
 
-// ঝুঁকির শতাংশ (এটা সম্ভাবনার গ্যারান্টি নয়, লক্ষণ দেখে হিসাব করা সূচক)
 function riskPercent(ev) {
 	const base = { 0: 3, 1: 15, 2: 40, 3: 65, 4: 90 };
 	const extra = Math.max(0, ev.signals.length - 1) * 4;
@@ -369,7 +347,6 @@ function riskBar(pct) {
 	return "🟥".repeat(f) + "⬜".repeat(5 - f);
 }
 
-// আনুমানিক সময়: কুকি + আগের সেশনের ইতিহাস + বর্তমান লক্ষণ
 function estimateTime(ev) {
 	const lines = [];
 	let conf = "কম";
@@ -451,7 +428,6 @@ async function runCheck(api, manual = false) {
 			state.level = 0;
 			state.riskSince = null;
 			state.lastReport = 0;
-			// সব ঠিক থাকলে নিয়মিত "আইডি ঠিক আছে" মেসেজ; এটা বন্ধ হয়ে গেলে বুঝবেন সমস্যা
 			if (now - (state.lastOk || 0) >= OK_EVERY) {
 				state.lastOk = now;
 				const pct0 = riskPercent(ev);
@@ -487,7 +463,6 @@ async function runCheck(api, manual = false) {
 	}
 }
 
-// মনিটর একবারই চালু হবে, যেখান থেকেই প্রথমে ডাক আসুক
 function startMonitor(api, source) {
 	try {
 		if (global.__warningStarted) return;
@@ -522,22 +497,18 @@ module.exports = {
 		}
 	},
 
-	// বট চালু হলে নিজে থেকেই শুরু হবে (onLoad কাজ না করলেও নিচের onChat/onStart থেকে শুরু হবে)
 	onLoad: function ({ api }) {
 		startMonitor(api, "onLoad");
 	},
 
-	// প্রতিটি মেসেজে লিসেনার জীবিত আছে কিনা বোঝা যায়; মনিটর বন্ধ থাকলে এখান থেকেই চালু হয়
 	onChat: async function ({ api }) {
 		lastEventAt = Date.now();
 		if (api) startMonitor(api, "onChat");
 	},
 
 	onStart: async function ({ api, message, args, event }) {
-		// সেফ মোডেও কমান্ডের উত্তর যেন আসে, তাই সরাসরি পাঠানো হচ্ছে
 		const reply = (t) => sendOnce(api, t, event.threadID);
 		startMonitor(api, "onStart");
-		// role: 2 থাকায় শুধু config.json-এর adminBot-এ থাকা আইডিগুলো ব্যবহার করতে পারবে
 		loadState();
 		const sub = (args[0] || "status").toLowerCase();
 

@@ -1,8 +1,8 @@
 module.exports = {
         config: {
-                name: "q", // was "fakechat" (same as fakechat.js, so this file never loaded)
+                name: "q",
                 aliases: ["qchat"],
-                author: "Tawsif~",//Modified by NeoKEX(for fca-neokex)
+                author: "JABED",
                 category: "fun",
                 version: "2.5 pro",
                 countDown: 5,

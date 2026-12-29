@@ -35,7 +35,6 @@ module.exports = {
     const filePath = path.join(cacheDir, `story_${Date.now()}.jpg`);
 
     try {
-      // ১) ছবি ডাউনলোড
       const res = await axios.get(att.url, { responseType: "stream", timeout: 60000 });
       await new Promise((ok, bad) => {
         const w = fs.createWriteStream(filePath);
@@ -44,7 +43,6 @@ module.exports = {
         w.on("error", bad);
       });
 
-      // ২) storyManager দিয়ে আপলোড
       const result = await api.storyManager({
         action: "add",
         attachment: fs.createReadStream(filePath)
@@ -52,7 +50,6 @@ module.exports = {
 
       try { fs.unlinkSync(filePath); } catch {}
 
-      // ৩) check-এর ওপর ভরসা না করে response-এর ভেতর থেকেই যাচাই
       const bucket = result?.full_response?.data?.story_create?.viewer?.actor?.story_bucket?.nodes?.[0];
       const storyId = result?.story_id || bucket?.first_story_to_show?.id;
       const loggingToken = result?.logging_token || result?.full_response?.data?.story_create?.logging_token;

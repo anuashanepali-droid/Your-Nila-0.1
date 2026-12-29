@@ -4,7 +4,7 @@ module.exports = {
 	config: {
 		name: "user",
 		version: "1.4",
-		author: "NTKhang",
+		author: "JABED",
 		countDown: 5,
 		role: 2,
 		description: {
@@ -54,7 +54,6 @@ module.exports = {
 	onStart: async function ({ args, usersData, message, event, prefix, getLang }) {
 		const type = args[0];
 		switch (type) {
-			// find user
 			case "find":
 			case "-f":
 			case "search":
@@ -66,7 +65,6 @@ module.exports = {
 				message.reply(result.length == 0 ? getLang("noUserFound", keyWord) : getLang("userFound", result.length, keyWord, msg));
 				break;
 			}
-			// ban user
 			case "ban":
 			case "-b": {
 				let uid, reason;
@@ -108,7 +106,6 @@ module.exports = {
 				message.reply(getLang("userBanned", uid, name, reason, time));
 				break;
 			}
-			// unban user
 			case "unban":
 			case "-u": {
 				let uid;

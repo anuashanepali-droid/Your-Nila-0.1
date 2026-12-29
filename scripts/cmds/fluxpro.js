@@ -9,7 +9,7 @@ module.exports = {
     name: "fluxpro",
     aliases: ["fpro"],
     version: "1.0", 
-    author: "NeoKEX",
+    author: "JABED",
     countDown: 15,
     role: 0,
     longDescription: "Generate an image using the Flux 1.1 Pro model.",
@@ -35,7 +35,7 @@ module.exports = {
       
       const imageDownloadResponse = await axios.get(fullApiUrl, {
           responseType: 'stream',
-          timeout: 60000 // Extended timeout for large models
+          timeout: 60000
       });
 
       if (imageDownloadResponse.status !== 200) {

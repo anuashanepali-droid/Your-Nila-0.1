@@ -2,7 +2,7 @@ module.exports = {
   config: {
     name: "protect",
     version: "1.2",
-    author: "MOHAMMAD AKASH",
+    author: "JABED",
     role: 1,
     shortDescription: "Lock group name, nickname, theme, emoji",
     category: "group",
@@ -25,7 +25,6 @@ module.exports = {
         nickname: {}
       };
 
-      // Safely handle members
       const members = info.members || [];
       members.forEach(u => {
         protectData.nickname[u.userID] = u.nickname || "";
@@ -56,22 +55,18 @@ module.exports = {
     const isBot = api.getCurrentUserID() === author;
 
     if (!isAdmin && !isBot) {
-      // NAME
       if (logMessageType === "log:thread-name") {
         api.setTitle(protectData.name, threadID);
       }
 
-      // EMOJI
       if (logMessageType === "log:thread-icon") {
         api.changeThreadEmoji(protectData.emoji, threadID);
       }
 
-      // COLOR/THEME
       if (logMessageType === "log:thread-color") {
         api.changeThreadColor(protectData.color, threadID);
       }
 
-      // NICKNAME
       if (logMessageType === "log:user-nickname") {
         const { participant_id } = logMessageData;
         api.changeNickname(
@@ -82,7 +77,6 @@ module.exports = {
       }
     }
 
-    // ADMIN changed → update saved data
     if (isAdmin) {
       if (logMessageType === "log:thread-name") {
         await threadsData.set(threadID, logMessageData.name || "", "data.protect.name");

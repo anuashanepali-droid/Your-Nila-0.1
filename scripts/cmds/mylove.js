@@ -15,7 +15,7 @@ module.exports = {
   config: {
     name: "mylove",
     version: "1.0.1",
-    author: "Banu_suna",
+    author: "JABED",
     countDown: 5,
     role: 0,
     shortDescription: {
@@ -58,7 +58,6 @@ module.exports = {
     const searchQuery = args.join(" ").toLowerCase().trim();
 
     try {
-      // ===== Find member by name =====
       const threadInfo = await api.getThreadInfo(threadID);
       const participantIDs = (threadInfo.participantIDs || []).filter(
         id => id != api.getCurrentUserID()
@@ -91,7 +90,6 @@ module.exports = {
         });
       }
 
-      // Matching priority
       let matched = members.filter(m => m.nameLower === searchQuery);
       if (matched.length === 0) {
         matched = members.filter(m => m.firstName === searchQuery);
@@ -119,7 +117,6 @@ module.exports = {
         return message.reply(getLang("cannotTagSelf"));
       }
 
-      // ===== Generate Love Banner =====
       const apiList = await axios.get(
         "https://gitlab.com/shahadat-sahu/sahu-api/-/raw/main/API.json",
         { timeout: 15000 }
@@ -148,7 +145,6 @@ module.exports = {
       const caption = LOVE_CAPTIONS[Math.floor(Math.random() * LOVE_CAPTIONS.length)];
       const tagText = "@" + target.name;
 
-      // এখানে স্ট্রিং যোগ করে বানানো হয়েছে যাতে template issue না হয়
       const finalBody = tagText + "\n\n" + caption;
 
       await message.reply({

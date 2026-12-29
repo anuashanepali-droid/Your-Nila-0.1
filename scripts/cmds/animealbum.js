@@ -8,7 +8,7 @@ module.exports = {
     name: "animealbum",
     aliases: ["anialbum"],
     version: "1.0",
-    author: "Rocky Chowdhury",
+    author: "JABED",
     countDown: 2,
     role: 0,
     description:

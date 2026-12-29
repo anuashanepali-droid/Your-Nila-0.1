@@ -3,7 +3,7 @@ module.exports = {
     name: "adminmention",
     version: "1.0.0",
     role: 0,
-    author: "SHAHADAT SAHU",
+    author: "JABED",
     shortDescription: { en: "Bot will reply when someone tags admins" },
     longDescription: { en: "Bot will reply with random funny messages when someone tags any of the specified admins" },
     category: "Other",
@@ -11,13 +11,11 @@ module.exports = {
   },
 
   onStart: async function () {
-    // এটি খালি থাকবে কারণ এটি মেসেজ বা মেনশন আসার সাথে সাথে (onChat) কাজ করবে
   },
 
   onChat: async function ({ message, event }) {
     const adminIDs = ["100089047474463", "100001039692046", "100044713412032"].map(String);
     
-    // মেসেজ যদি কোনো এডমিন নিজেই পাঠায়, তবে বট কোনো রিপ্লাই দেবে না
     if (adminIDs.includes(String(event.senderID))) return;
 
     const mentionedIDs = event.mentions ? Object.keys(event.mentions).map(String) : [];
@@ -41,7 +39,6 @@ module.exports = {
         "এইভাবে মেনশন করতাস, না জানি তুই প্রেমে পড়ছোস কিনা 😼❤️"
       ];
       
-      // আপনার বটের আসল নিয়ম অনুযায়ী মেসেজ পাঠানো
       return message.reply(replies[Math.floor(Math.random() * replies.length)]);
     }
   }

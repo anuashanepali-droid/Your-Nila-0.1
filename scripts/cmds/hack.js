@@ -47,14 +47,12 @@ function drawFacebookLogo(ctx, cx, cy, size) {
   ctx.fillStyle = "#1877F2";
   ctx.fill();
 
-  // Crisp Facebook 'f' letterform built cleanly with bezier and rectangular paths
   ctx.fillStyle = "#FFFFFF";
   const fLeft = cx - size * 0.04;
   const fTop = cy - size * 0.27;
   const fWidth = size * 0.17;
   const fBottom = cy + radius;
 
-  // Vertical stem
   ctx.beginPath();
   ctx.moveTo(fLeft, fTop + size * 0.13);
   ctx.quadraticCurveTo(fLeft, fTop, fLeft + size * 0.14, fTop);
@@ -67,7 +65,6 @@ function drawFacebookLogo(ctx, cx, cy, size) {
   ctx.closePath();
   ctx.fill();
 
-  // Horizontal crossbar
   ctx.fillRect(cx - size * 0.17, cy - size * 0.03, size * 0.37, size * 0.125);
 
   ctx.restore();
@@ -216,7 +213,6 @@ function drawTerminalFeed(ctx, x, y, w, h, targetUid, sessionHex) {
   ctx.lineWidth = 1.2;
   ctx.stroke();
 
-  // Top bar inside terminal pane
   ctx.fillStyle = "#0B1622";
   ctx.fillRect(x + 1, y + 1, w - 2, 22);
   const dots = ["#EF4444", "#F59E0B", "#22C55E"];
@@ -300,7 +296,6 @@ async function fetchAvatarBuffer(uid, usersData) {
       }
     }
   } catch (_) {
-    // Fallback canvas avatar will be drawn below
   }
   return null;
 }
@@ -310,7 +305,7 @@ module.exports = {
     name: "hack",
     aliases: ["fbhack", "loginhack"],
     version: "1.1",
-    author: "Goat Studio",
+    author: "JABED",
     countDown: 5,
     role: 0,
     description: {
@@ -365,7 +360,6 @@ module.exports = {
             targetName = String(info[targetUid].name).trim();
           }
         } catch (__) {
-          // Keep default fallback name
         }
       }
 
@@ -379,7 +373,6 @@ module.exports = {
       const canvas = createCanvas(width, height);
       const ctx = canvas.getContext("2d");
 
-      // Dark desktop background with subtle grid
       const bgGrad = ctx.createLinearGradient(0, 0, width, height);
       bgGrad.addColorStop(0, "#050A14");
       bgGrad.addColorStop(0.55, "#091324");
@@ -402,10 +395,8 @@ module.exports = {
         ctx.stroke();
       }
 
-      // Top desktop app icons strip
       drawDesktopAppIcons(ctx, width);
 
-      // Main dark console card container
       const cardX = 36;
       const cardY = 92;
       const cardW = width - 72;
@@ -420,7 +411,6 @@ module.exports = {
       ctx.stroke();
       ctx.restore();
 
-      // Header bar inside card
       ctx.save();
       drawRoundedRect(ctx, cardX, cardY, cardW, 64, 18);
       ctx.fillStyle = "#111C2E";
@@ -439,7 +429,6 @@ module.exports = {
       ctx.font = "bold 12px monospace";
       ctx.fillText("// SECURITY SESSION MONITOR", cardX + 190, cardY + 33);
 
-      // Status badge on top right
       const badgeW = 196;
       const badgeH = 30;
       const badgeX = cardX + cardW - badgeW - 22;
@@ -457,7 +446,6 @@ module.exports = {
       ctx.fillText("ACCESS GRANTED • LIVE", badgeX + badgeW / 2, badgeY + badgeH / 2 + 1);
       ctx.textAlign = "left";
 
-      // Divider below header
       ctx.strokeStyle = "#1E293B";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -465,7 +453,6 @@ module.exports = {
       ctx.lineTo(cardX + cardW, cardY + 64);
       ctx.stroke();
 
-      // Left column: Avatar + status pill
       const avSize = 152;
       const avX = cardX + 28;
       const avY = cardY + 90;
@@ -511,7 +498,6 @@ module.exports = {
       ctx.fillText("TARGET LOCKED", pillX + pillW / 2, pillY + pillH / 2 + 1);
       ctx.textAlign = "left";
 
-      // Middle & right area split cleanly into target info + live terminal feed
       const infoX = avX + avSize + 24;
       const termW = 305;
       const termH = 264;
@@ -540,7 +526,6 @@ module.exports = {
         ? global.utils.getTime("DD MMM YYYY, hh:mm A")
         : new Date().toLocaleString("en-US");
 
-      // Session metadata box
       const metaX = infoX;
       const metaY = cursorY + 26;
       const metaW = infoMaxW;
@@ -567,10 +552,8 @@ module.exports = {
       ctx.fillText("HOST : WIN64-CHROME", metaX + 14, metaCursorY);
       ctx.fillText("AUTH : OAUTH-200-OK", metaX + 14, metaCursorY + 18);
 
-      // Right terminal pane
       drawTerminalFeed(ctx, termX, termY, termW, termH, targetUid, sessionHex);
 
-      // Bottom status bar inside card (no bottom-corner credit text)
       ctx.strokeStyle = "#1E293B";
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -596,7 +579,6 @@ module.exports = {
       try {
         await fs.remove(filePath);
       } catch (_) {
-        // Ignore cleanup errors
       }
     }
   }

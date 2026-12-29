@@ -111,7 +111,7 @@ module.exports = {
     name: "find",
     aliases: ["finds", "shazam", "detect"],
     version: "3.8.0",
-    author: "Arafat",
+    author: "JABED",
     countDown: 15,
     role: 0,
     shortDescription: "Detect song from video/audio and download the full track",
@@ -198,7 +198,6 @@ async function handleFindSong({ message, event, api, mode }) {
 
     const info = buildSongInfo(result);
 
-    // Silent direct-download modes (no card)
     if (mode === 'audio') {
       react(api, event, REACT_DONE);
       return sendAudio({
@@ -225,7 +224,6 @@ async function handleFindSong({ message, event, api, mode }) {
       });
     }
 
-    // Default: card flow
     const coverUrl  = result.thumbnail;
     const coverPath = await downloadCover(coverUrl, result.song_link || Date.now());
 
@@ -276,7 +274,6 @@ async function sendVideo({ message, event, api, songData }) {
   let filePath = null;
   let caption = null;
 
-  // Step 1: search YouTube then fetch via new API
   let ytSelected = null;
   try {
     const ytResults = await yts(searchQuery);
@@ -294,7 +291,6 @@ async function sendVideo({ message, event, api, songData }) {
     }
   }
 
-  // All failed — now send error
   if (!filePath) {
     markFailed(cardMsgID);
     react(api, event, REACT_ERROR);
@@ -339,7 +335,6 @@ async function sendAudio({ message, event, api, songData }) {
   let filePath = null;
   let caption = null;
 
-  // Step 1: Railway audioUrl
   if (audioUrl) {
     const railwayPath = path.join(TMP_DIR, `find_railway_${Date.now()}.mp3`);
     try {
@@ -368,7 +363,6 @@ async function sendAudio({ message, event, api, songData }) {
     }
   }
 
-  // Step 2: search YouTube then fetch via new API
   if (!filePath) {
     let ytSelected = null;
     try {
@@ -388,7 +382,6 @@ async function sendAudio({ message, event, api, songData }) {
     }
   }
 
-  // All failed — now send error
   if (!filePath) {
     markFailed(cardMsgID);
     react(api, event, REACT_ERROR);

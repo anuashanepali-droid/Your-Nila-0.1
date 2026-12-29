@@ -1,6 +1,6 @@
 const axios = require('axios');
 const fs = require('fs');
-const p = [ "61576355017916"];//your uid here
+const p = [ "61576355017916"];
 const base = "https://tawsif.is-a.dev/save-text/upload";
 
 module.exports = {

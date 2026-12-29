@@ -20,7 +20,7 @@ module.exports = {
     name: "narutoquiz",
     aliases: ["naruquiz", "nqz", "narutoqz"],
     version: "1.0",
-    author: "Saimx69x",
+    author: "JABED",
     countDown: 10,
     role: 0,
     category: "game",

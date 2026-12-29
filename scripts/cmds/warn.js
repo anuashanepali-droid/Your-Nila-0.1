@@ -4,7 +4,7 @@ module.exports = {
 	config: {
 		name: "warn",
 		version: "1.8",
-		author: "NTKhang",
+		author: "JABED",
 		countDown: 5,
 		role: 0,
 		description: {
@@ -259,7 +259,7 @@ module.exports = {
 						api.removeUserFromGroup(uid, threadID, async (err) => {
 							if (err) {
 								const members = await threadsData.get(event.threadID, "members");
-								if (members.find(item => item.userID == uid)?.inGroup) // check if user is still in group
+								if (members.find(item => item.userID == uid)?.inGroup)
 									return message.reply(getLang("userNotInGroup", userName));
 								else
 									return message.reply(getLang("noPermission5"), (e, info) => {
@@ -351,7 +351,7 @@ module.exports = {
 async function removeUsers(hasBanned, warnList, api, event, message, getLang, members) {
 	const failed = [];
 	for (const user of hasBanned) {
-		if (members.find(item => item.userID == user.uid)?.inGroup) { // check if user is still in group
+		if (members.find(item => item.userID == user.uid)?.inGroup) {
 			try {
 				if (warnList.find(item => item.uid == user.uid)?.list.length ?? 0 >= 3)
 					await api.removeUserFromGroup(user.uid, event.threadID);

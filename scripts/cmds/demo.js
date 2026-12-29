@@ -3,10 +3,10 @@ module.exports = {
                 name: "demo",
                 aliases: ["moneydemo"],
                 version: "1.0",
-                author: "NeoKEX",
+                author: "JABED",
                 countDown: 5,
-                role: 0,                    // Anyone can use (no role requirement)
-                requiredMoney: 1000,        // But they need $1000 balance
+                role: 0,
+                requiredMoney: 1000,
                 description: {
                         vi: "Lệnh demo - yêu cầu $1000 để sử dụng (không cần role đặc biệt)",
                         en: "Demo command - requires $1000 to use (no special role needed)"

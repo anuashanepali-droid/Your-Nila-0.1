@@ -1,4 +1,3 @@
-// url check image
 const checkUrlRegex = /https?:\/\/.*\.(?:png|jpg|jpeg|gif)/gi;
 const regExColor = /#([0-9a-f]{6})|rgb\((\d{1,3}),\s*(\d{1,3}),\s*(\d{1,3})\)|rgba\((\d{1,3}),\s*(\d{1,3}),\s*(\d{1,3}),\s*(\d+\.?\d*)\)/gi;
 const { uploadImgbb } = global.utils;
@@ -8,7 +7,7 @@ module.exports = {
 		name: "customrankcard",
 		aliases: ["crc", "customrank"],
 		version: "1.12",
-		author: "NTKhang",
+		author: "JABED",
 		countDown: 5,
 		role: 0,
 		description: {
@@ -114,7 +113,6 @@ module.exports = {
 			if (value == 'reset') {
 			}
 			else if (value.match(/^https?:\/\//)) {
-				// if image url
 				const matchUrl = value.match(checkUrlRegex);
 				if (!matchUrl)
 					return message.reply(getLang("invalidImage"));
@@ -122,7 +120,6 @@ module.exports = {
 				value = infoFile.image.url;
 			}
 			else if (attachments.length > 0) {
-				// if image attachment
 				if (!["photo", "animated_image"].includes(attachments[0].type))
 					return message.reply(getLang("invalidAttachment"));
 				const url = attachments[0].url;
@@ -130,7 +127,6 @@ module.exports = {
 				value = infoFile.image.url;
 			}
 			else {
-				// if color
 				const colors = value.match(regExColor);
 				if (!colors)
 					return message.reply(getLang("invalidColor"));

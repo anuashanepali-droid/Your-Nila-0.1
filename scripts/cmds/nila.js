@@ -26,9 +26,6 @@ module.exports = {
 
   chatMemory: {},
 
-  // ═══════════════════════════════════════
-  // 👑 OWNER & ADMIN CONFIGURATION
-  // ═══════════════════════════════════════
   OWNER_NAME: "JABED",
   OWNER_TAG: "»»𝐎𝐖𝐍𝐄𝐑««★™  »»𝐉𝐀𝐁𝐄𝐃««",
   ADMIN_NAMES: ["JABED"],
@@ -40,7 +37,6 @@ module.exports = {
   MAX_FILE_SIZE: 25 * 1024 * 1024,
   TRIGGER_WORDS: ["nila", "nil", "নিলা", "নীলা", "নিল"],
 
-  // ===== Helper: Mahmud Base =====
   async getMahmudBase() {
     try {
       const { data } = await axios.get(
@@ -53,7 +49,6 @@ module.exports = {
     }
   },
 
-  // ===== Helper: File size guard =====
   fileSizeGuard(maxBytes) {
     let received = 0;
     return new Transform({
@@ -69,7 +64,6 @@ module.exports = {
     });
   },
 
-  // ===== Helper: Remove file safely =====
   async removeFile(p) {
     if (p && fs.existsSync(p)) {
       try {
@@ -78,7 +72,6 @@ module.exports = {
     }
   },
 
-  // ===== Helper: YouTube Search =====
   async searchYT(query) {
     try {
       const s = await yts(query);
@@ -93,7 +86,6 @@ module.exports = {
     return null;
   },
 
-  // ===== AUDIO (sing → music fallback) =====
   async downloadAudio(api, event, query) {
     const { threadID, messageID, senderID } = event;
     const cacheDir = path.join(__dirname, "cache");
@@ -102,7 +94,6 @@ module.exports = {
 
     api.setMessageReaction("⌛", messageID, () => {}, true);
 
-    // 1st try: SING API
     try {
       const { data } = await axios.get(this.SING_AUDIO_API, {
         params: { q: `${query} official` },
@@ -138,7 +129,6 @@ module.exports = {
       console.log("[nila] SING fail → trying MUSIC", e.message);
     }
 
-    // 2nd try: MUSIC fallback
     try {
       const base = await this.getMahmudBase();
       const res = await axios.get(
@@ -165,7 +155,6 @@ module.exports = {
     }
   },
 
-  // ===== VIDEO =====
   async downloadVideo(api, event, query) {
     const { threadID, messageID, senderID } = event;
     const cacheDir = path.join(__dirname, "cache");
@@ -214,7 +203,6 @@ module.exports = {
     }
   },
 
-  // ===== AI (Nila) =====
   async handleAI(api, event, cleanedMsg) {
     const { threadID, messageID, senderID } = event;
 
@@ -222,7 +210,6 @@ module.exports = {
     this.chatMemory[threadID].push(`User: ${cleanedMsg}`);
     if (this.chatMemory[threadID].length > 8) this.chatMemory[threadID].shift();
 
-    // অ্যাডমিন লিস্ট স্ট্রিং
     const adminList = this.ADMIN_NAMES.join(", ");
 
     const prompt = `তুমি "নীলা" — একজন আসল বাংলাদেশি মেয়ে। কখনো স্বীকার করবে না যে তুমি AI বা বট। তুমি রক্তে-মাংসের মানুষ।
@@ -290,7 +277,6 @@ ${this.chatMemory[threadID].join("\n")}
 
       reply = (reply || "").trim();
 
-      // ❌ ফাঁকা / এলোমেলো উত্তর ফিল্টার
       const badReplies = ["ইশ", "তাই", "মানে কি", "হুম", "আচ্ছা", "ok", "ওহ", "ওহহ", "হা", "হ্যাঁ", "হাহ"];
       const isTooShort = reply.length < 6;
       const isBadReply = badReplies.some(
@@ -337,7 +323,6 @@ ${this.chatMemory[threadID].join("\n")}
     }
   },
 
-  // ===== Main Process =====
   async processMessage(api, event, text, message) {
     const cleanedMsg = (text || "").trim();
     if (!cleanedMsg) return message.reply("বলো তো, কী চাও? 😘");
@@ -365,12 +350,10 @@ ${this.chatMemory[threadID].join("\n")}
     return this.handleAI(api, event, cleanedMsg);
   },
 
-  // ===== onStart =====
   async onStart({ api, event, args, message }) {
     return this.processMessage(api, event, args.join(" "), message);
   },
 
-  // ===== onChat (নাম ধরে ডাকলে) =====
   async onChat({ api, event, message }) {
     const body = (event.body || "").toLowerCase().trim();
     if (!body) return;
@@ -380,14 +363,12 @@ ${this.chatMemory[threadID].join("\n")}
     );
     if (!triggered) return;
 
-    // প্রিফিক্স কমান্ড হলে ডাবল রেসপন্স বন্ধ
     const prefix = global.GoatBot?.config?.prefix || ".";
     if (body.startsWith(prefix)) return;
 
     return this.processMessage(api, event, event.body, message);
   },
 
-  // ===== onReply =====
   async onReply({ api, event, message, Reply }) {
     if (event.senderID !== Reply.author) return;
     const text = (event.body || "").trim();

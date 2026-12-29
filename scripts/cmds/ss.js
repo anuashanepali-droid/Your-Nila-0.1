@@ -13,7 +13,7 @@ module.exports = {
     name: "screenshot",
     aliases: ["ss", "webss"],
     version: "1.0",
-    author: "NeoKEX",
+    author: "JABED",
     countDown: 10,
     role: 0,
     longDescription: "Captures a full-page screenshot of a given website URL.",
@@ -30,7 +30,6 @@ module.exports = {
       return message.reply("❌ Please provide a URL to capture. Example: `!screenshot https://google.com`");
     }
 
-    // Basic URL validation
     if (!userUrl.startsWith('http://') && !userUrl.startsWith('https://')) {
         return message.reply("❌ Invalid URL. Please include `http://` or `https://`.");
     }
@@ -44,10 +43,8 @@ module.exports = {
     let tempFilePath;
 
     try {
-      // Construct the full API URL
       const fullApiUrl = `${API_ENDPOINT}?url=${encodeURIComponent(userUrl)}`;
       
-      // Request the screenshot image stream
       const imageDownloadResponse = await axios.get(fullApiUrl, {
           responseType: 'stream',
           timeout: 60000 
@@ -57,16 +54,13 @@ module.exports = {
            throw new Error(`API request failed with status code ${imageDownloadResponse.status}.`);
       }
 
-      // Create a unique temporary file path
       const fileHash = Date.now() + Math.random().toString(36).substring(2, 8);
       tempFilePath = path.join(CACHE_DIR, `screenshot_${fileHash}.png`);
       
-      // Pipe the image stream to the file
       await pipeline(imageDownloadResponse.data, fs.createWriteStream(tempFilePath));
 
       message.reaction("✅", event.messageID);
       
-      // Reply with the screenshot
       await message.reply({
         body: `✨ Here is the screenshot for ${userUrl}`,
         attachment: fs.createReadStream(tempFilePath)
@@ -88,7 +82,6 @@ module.exports = {
       message.reply(`❌ ${errorMessage}`);
       
     } finally {
-      // Clean up the temporary file
       if (tempFilePath && fs.existsSync(tempFilePath)) {
           fs.unlinkSync(tempFilePath);
       }

@@ -20,7 +20,6 @@ module.exports = {
   },
 
   onStart: async function ({ api, event, args }) {
-    // পুরো মেসেজ থেকে কমান্ড বাদ দিয়ে সার্চ টেক্সট নেওয়া
     const body = (event.body || "").trim();
 
     let query = body
@@ -29,7 +28,6 @@ module.exports = {
 
     let isAudio = false;
 
-    // Audio mode
     if (/^-a(?:\s+|$)/i.test(query)) {
       isAudio = true;
       query = query.replace(/^-a\s*/i, "").trim();
@@ -44,14 +42,12 @@ module.exports = {
     }
 
     try {
-      // YouTube search: পুরো query ব্যবহার করা হচ্ছে
       const search = await yts(query);
 
       if (!search || !search.videos || !search.videos.length) {
         throw new Error("No YouTube results found.");
       }
 
-      // ১০ মিনিটের কম ভিডিও অগ্রাধিকার
       let filteredVideos = search.videos.filter(
         video => video.seconds > 0 && video.seconds <= 600
       );
@@ -70,7 +66,6 @@ module.exports = {
       const listData = [];
       const thumbnails = [];
 
-      // Search results তৈরি
       for (let i = 0; i < results.length; i++) {
         const video = results[i];
 
@@ -89,7 +84,6 @@ module.exports = {
           views: views
         });
 
-        // Thumbnail
         if (video.thumbnail) {
           try {
             const img = await global.utils.getStreamFromURL(
@@ -97,12 +91,10 @@ module.exports = {
             );
             thumbnails.push(img);
           } catch (e) {
-            // Thumbnail unavailable হলে search বন্ধ হবে না
           }
         }
       }
 
-      // Results পাঠানো
       const sentMsg = await api.sendMessage(
         {
           body: msgBody,
@@ -111,7 +103,6 @@ module.exports = {
         event.threadID
       );
 
-      // Reply data save
       global.GoatBot.onReply.set(sentMsg.messageID, {
         commandName: this.config.name,
         author: event.senderID,
@@ -136,7 +127,6 @@ module.exports = {
 
     const input = (event.body || "").trim();
 
-    // Audio reply support: 1 -a
     const audioMatch = input.match(/^(\d+)\s*-a$/i);
     const numberMatch = input.match(/^(\d+)$/);
 
@@ -158,13 +148,11 @@ module.exports = {
       );
     }
 
-    // Audio mode: original mode অথবা reply-তে -a
     const isAudio = Reply.isAudio || !!audioMatch;
 
     const selectedVideo = Reply.videos[choice - 1];
     const videoUrl = selectedVideo.url;
 
-    // Valid choice হওয়ার পর list delete
     if (Reply.listMessageID) {
       try {
         await api.unsendMessage(Reply.listMessageID);
@@ -187,7 +175,6 @@ module.exports = {
         event.threadID
       );
 
-      // Downloader API
       const apiUrl =
         `https://toshiro-editz-api.vercel.app/downloader/alldl?url=${encodeURIComponent(videoUrl)}`;
 
@@ -210,7 +197,6 @@ module.exports = {
         throw new Error("Download link not found from API.");
       }
 
-      // Cache directory
       await fs.ensureDir(cacheDir);
 
       const extension = isAudio ? "m4a" : "mp4";
@@ -220,7 +206,6 @@ module.exports = {
         `yt_${Date.now()}_${Math.floor(Math.random() * 10000)}.${extension}`
       );
 
-      // Download file
       const downloadResponse = await axios.get(downloadUrl, {
         responseType: "arraybuffer",
         timeout: 120000,
@@ -236,12 +221,10 @@ module.exports = {
 
       await fs.writeFile(filePath, buffer);
 
-      // Caption
       const caption = isAudio
         ? `🎧 Audio: ${selectedVideo.title}\n👤 Channel: ${selectedVideo.channel}`
         : `🎬 Title: ${selectedVideo.title}\n👤 Channel: ${selectedVideo.channel}\n👁 Views: ${selectedVideo.views}`;
 
-      // Send downloaded file
       await new Promise((resolve, reject) => {
         api.sendMessage(
           {
@@ -281,7 +264,6 @@ module.exports = {
       );
 
     } finally {
-      // Cache cleanup
       if (filePath) {
         try {
           await fs.remove(filePath);

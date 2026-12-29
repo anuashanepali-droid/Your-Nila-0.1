@@ -16,7 +16,7 @@ module.exports = {
 		name: "emojimean",
 		alias: ["em", "emojimeaning", "emojimean"],
 		version: "1.4",
-		author: "NTKhang",
+		author: "JABED",
 		countDown: 5,
 		role: 0,
 		description: {
@@ -126,8 +126,6 @@ module.exports = {
 			const url = `https://www.emojiall.com/${el.url}`;
 			try {
 				imageLoaded = await Canvas.loadImage(url);
-				// https://www.emojiall.com/en/svg-to-png/openmoji-black/640/1F97A.png
-				// https://www.emojiall.com/images/svg/openmoji-black/1F97A.svg
 			}
 			catch (e) {
 				try {
@@ -211,7 +209,6 @@ async function getEmojiMeaning(emoji, lang) {
 	const meaning = getElMeaning.eq(0).text().trim();
 	const moreMeaning = getElMeaning.eq(1).text().trim();
 
-	// get wikipedia
 	const getEl1 = $(".emoji_card_list.pages > .emoji_card_list.border_top > .emoji_card_content.pointer");
 	const getWikiText = getEl1.text().replace(/\s+/g, " ").trim();
 	let wikiText;

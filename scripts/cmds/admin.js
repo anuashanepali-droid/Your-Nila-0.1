@@ -5,7 +5,7 @@ module.exports = {
   config: {
     name: "admin",
     version: "1.9",
-    author: "NTKhang & Arafat",
+    author: "JABED",
     countDown: 5,
     role: 0,
     description: {
@@ -55,7 +55,6 @@ module.exports = {
       return String(text).split('').map(char => charMap[char] || char).join('');
     };
 
-    // Helper function to extract UIDs using your uid.js logic
     const getUids = async () => {
       let uids = [];
       if (event.messageReply) {
@@ -66,7 +65,6 @@ module.exports = {
         if (!isNaN(args[1])) {
           uids.push(args[1]);
         } else {
-          // Name search logic from uid.js
           const query = args.slice(1).join(" ").toLowerCase().replace("@", "");
           const threadInfo = await api.getThreadInfo(event.threadID);
           const ids = threadInfo.participantIDs || [];
@@ -78,7 +76,7 @@ module.exports = {
           }
         }
       }
-      return [...new Set(uids)]; // Remove duplicates
+      return [...new Set(uids)];
     };
 
     switch (args[0]) {

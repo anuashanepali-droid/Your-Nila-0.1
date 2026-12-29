@@ -96,12 +96,10 @@ module.exports = {
     }
   },
 
-  // Main command
   onStart: async function ({ event, args, message }) {
     const senderID = String(event.senderID);
     const threadID = event.threadID;
 
-    // Add permission
     if (args[0]?.toLowerCase() === "add") {
       if (!isAdmin(senderID)) return;
 
@@ -119,7 +117,6 @@ module.exports = {
       return message.reply("Added successfully.");
     }
 
-    // Access control
     if (!isAdmin(senderID) && !getAllowed().includes(senderID)) {
       return;
     }
@@ -132,7 +129,6 @@ module.exports = {
     return message.reply("চালু হয়েছে");
   },
 
-  // Listen to normal messages
   onChat: async function ({ event, api }) {
     const senderID = String(event.senderID);
     const threadID = event.threadID;
@@ -140,7 +136,6 @@ module.exports = {
 
     if (!body) return;
 
-    // Ignore bot messages
     if (senderID === String(api.getCurrentUserID())) return;
 
     const key = sessionKey(threadID, senderID);
@@ -148,17 +143,14 @@ module.exports = {
 
     if (!session) return;
 
-    // Ignore other command messages
     const prefix = global.GoatBot?.config?.prefix || ".";
     if (body.startsWith(prefix)) return;
 
-    // After final message
     if (session.waiting) {
       sessions.delete(key);
       return send(api, "awww 🥰🥺🫶", threadID, event.messageID);
     }
 
-    // Detect trigger words
     if (!isTrigger(body)) return;
 
     const reply = REPLIES[session.index];

@@ -2,11 +2,9 @@ const fs = require("fs-extra");
 const path = require("path");
 const axios = require("axios");
 
-// ডাটাবেজ ফাইল এবং ক্যাশ ফোল্ডারের পাথ সেট করা
 const dbPath = path.join(__dirname, "cache", "saved_media.json");
 const mediaFolder = path.join(__dirname, "cache", "saved_files");
 
-// ফোল্ডার ও ডাটাবেজ ফাইল না থাকলে তৈরি করা
 if (!fs.existsSync(mediaFolder)) fs.ensureDirSync(mediaFolder);
 if (!fs.existsSync(dbPath)) fs.writeJsonSync(dbPath, {});
 
@@ -17,7 +15,7 @@ module.exports = {
     author: "JABED D KURÕ",
     category: "utility",
     countDown: 2,
-    role: 0, // সবাই ফাইল দেখতে পারবে
+    role: 0,
     shortDescription: "Save and dynamic fetch media by numbers",
     guide: {
       en: "Use '{p}save help' to see instructions."
@@ -27,18 +25,18 @@ module.exports = {
   onStart: async function ({ api, event, args }) {
     const { threadID, messageID, senderID, messageReply } = event;
     
-    // --- ওনার চেনার ১০০% নিশ্চিত মাধ্যম (স্ট্রিং ও নাম্বার দুই ফরম্যাটেই চেক) ---
+   
     const configAdmin = global.GoatBot?.config?.adminBot || [];
-    const hardcodedOwners = ["100083039411474"]; // আপনার ওনার ইউআইডি
+    const hardcodedOwners = ["100083039411474"];
     
     const isOwner = hardcodedOwners.map(String).includes(String(senderID)) || 
                     configAdmin.map(String).includes(String(senderID));
 
-    // ডাটাবেজ রিড করা
+   
     let mediaData = fs.readJsonSync(dbPath);
     const action = args[0] ? args[0].toLowerCase() : "";
 
-    // ১. গাইডলাইন বা হেল্প মেনু চেক
+   
     if (action === "help") {
       let msg = "📂 ═══ 𝐌𝐄𝐃𝐈𝐀 𝐒𝐀𝐕𝐄𝐑 𝐆𝐔𝐈𝐃𝐄 ═══ 📂\n\n";
       msg += "📥 𝐅𝐢𝐥𝐞 𝐒𝐚𝐯𝐞 (Owner Only):\n";
@@ -52,7 +50,7 @@ module.exports = {
       return api.sendMessage(msg, threadID, messageID);
     }
 
-    // ২. সেভ করা ফাইলের লিস্ট দেখা
+   
     if (action === "list") {
       const keys = Object.keys(mediaData);
       if (keys.length === 0) return api.sendMessage("📭 ডাটাবেজে এখনো কোনো ফাইল সেভ করা হয়নি!", threadID, messageID);
@@ -64,7 +62,7 @@ module.exports = {
       return api.sendMessage(listMsg, threadID, messageID);
     }
 
-    // ৩. ফাইল ডিলিট করার লজিক
+   
     if (action === "delete") {
       if (!isOwner) return api.sendMessage("❌ শুধু বট ওনার ফাইল ডিলিট করতে পারবে।", threadID, messageID);
       const targetIndex = args[1];
@@ -76,7 +74,7 @@ module.exports = {
         
         delete mediaData[targetIndex];
         
-        // সিরিয়াল নাম্বার নতুন করে সাজানো (Re-indexing) যাতে মাঝখানের ফাইল ডিলিট হলে সিরিয়াল না ভাঙে
+       
         let newMediaData = {};
         let count = 1;
         for (const k in mediaData) {
@@ -91,14 +89,14 @@ module.exports = {
       }
     }
 
-    // ৪. ফাইল ডাউনলোড ও সেভ করার লজিক (রিপ্লাই দিলে কাজ করবে)
+   
     if (messageReply && messageReply.attachments && messageReply.attachments.length > 0) {
       if (!isOwner) return api.sendMessage("❌ দুঃখিত, শুধু বট ওনার ফাইল সেভ করতে পারবেন।", threadID, messageID);
       
       const fileName = args.join(" ").trim();
       if (!fileName) return api.sendMessage("❌ দয়া করে ফাইলের একটি নাম দিন! যেমন: !save ফানি ভিডিও", threadID, messageID);
 
-      const att = messageReply.attachments[0]; // প্রথম অ্যাটাচমেন্ট নেওয়া হলো
+      const att = messageReply.attachments[0];
       let ext = "bin";
       if (att.type === "photo") ext = "jpg";
       else if (att.type === "video") ext = "mp4";
@@ -111,7 +109,7 @@ module.exports = {
         const uniqueID = Date.now();
         const savedFilePath = path.join(mediaFolder, `${uniqueID}.${ext}`);
 
-        // ফাইল ডাউনলোড করা
+       
         const response = await axios({ method: "get", url: att.url, responseType: "stream" });
         const writer = fs.createWriteStream(savedFilePath);
         response.data.pipe(writer);
@@ -121,7 +119,7 @@ module.exports = {
           writer.on("error", reject);
         });
 
-        // নতুন সিরিয়াল নাম্বার নির্ধারণ করা (১, ২, ৩...)
+       
         const nextNumber = Object.keys(mediaData).length + 1;
         
         mediaData[nextNumber] = {
@@ -136,7 +134,7 @@ module.exports = {
       }
     }
 
-    // ৫. নাম্বার অনুযায়ী চ্যাটে ফাইল ডেলিভারি করা (সরাসরি ফাইল সেন্ড)
+   
     if (args[0] && !isNaN(args[0])) {
       const index = args[0];
       if (!mediaData[index]) return api.sendMessage(`❌ এই নাম্বারে (${index}) কোনো ফাইল সেভ করা নেই! সব ফাইল দেখতে লিখুন: !save list`, threadID, messageID);
@@ -147,7 +145,7 @@ module.exports = {
       }
 
       try {
-        // সরাসরি আসল ফাইল আপলোড করা
+       
         return api.sendMessage({
           body: `📦 এখানে আপনার ফাইল: ${fileInfo.name}`,
           attachment: fs.createReadStream(fileInfo.localPath)
@@ -157,7 +155,7 @@ module.exports = {
       }
     }
 
-    // ভুল ফরম্যাটে দিলে ডিফল্ট অ্যালার্ট
+   
     return api.sendMessage("❌ ভুল ব্যবহার! গাইড দেখতে লিখুন: !save help", threadID, messageID);
   }
 };

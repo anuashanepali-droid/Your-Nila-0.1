@@ -72,7 +72,7 @@ module.exports = {
     }
 
     try {
-      // সঠিক API লিস্ট URL (Rip.js এর মতো)
+     
       const apiList = await axios.get(
         "https://gitlab.com/shahadat-sahu/sahu-api/-/raw/main/API.json",
         { timeout: 15000 }

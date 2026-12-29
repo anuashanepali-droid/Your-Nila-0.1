@@ -43,7 +43,6 @@ module.exports = {
     const sendingMsg = await message.reply(getLang("loading", city));
 
     try {
-      // Using wttr.in JSON API (free, no key required)
       const url = `https://wttr.in/${encodeURIComponent(city)}?format=j1`;
       const { data } = await axios.get(url, { timeout: 15000 });
 
@@ -75,7 +74,6 @@ module.exports = {
         sunset
       );
 
-      // Unsend loading message and send final result
       if (sendingMsg && sendingMsg.messageID) {
         await message.unsend(sendingMsg.messageID);
       }

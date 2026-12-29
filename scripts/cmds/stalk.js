@@ -1,9 +1,6 @@
-// প্রতি২ গ্রুপে চলমান সিকোয়েন্স (threadID -> { timers, targetID })
 const running = new Map();
-// বট রিস্টার্টের আগ পর্যন্ত মেমোরিতে on/off অবস্থা (threadsData না থাকলে এটাই ব্যবহার হবে)
 const memState = new Map();
 
-// [দেরি (ms), মেসেজ]  — নামটা প্রতিটার শেষে ট্যাগ হয়ে যাবে
 const MESSAGES = [
 	[3000, "তোমাকে দেখলে আমার এত ভালো লাগে কেন জান আমি কিছুই তো বুঝতে পারি না? । ?।"],
 	[5000, "টমেটো লাল কাঁচা মরিচ ঝাল তোমার বুকের মাঝে চুমু দেবো আমি চিরকাল জান???   ?.."],
@@ -62,7 +59,7 @@ async function isEnabled(threadsData, threadID) {
 			if (v === true) return true;
 		}
 	} catch (e) {}
-	return memState.has(threadID) ? memState.get(threadID) : true; // ডিফল্ট: চালু
+	return memState.has(threadID) ? memState.get(threadID) : true;
 }
 
 async function setEnabled(threadsData, threadID, value) {
@@ -108,7 +105,6 @@ module.exports = {
 		const threadID = event.threadID;
 		const sub = (args[0] || "").toLowerCase();
 
-		// stalk on / stalk off
 		if (sub === "on") {
 			await setEnabled(threadsData, threadID, true);
 			return message.reply("✅ stalk এই গ্রুপে চালু করা হলো।");
@@ -131,7 +127,6 @@ module.exports = {
 			return message.reply("⏳ এই গ্রুপে আগের stalk এখনো চলছে। থামাতে: stalk off");
 		}
 
-		// টার্গেট বাছা: mention > reply > uid
 		let targetID = null;
 		let name = null;
 
@@ -156,7 +151,6 @@ module.exports = {
 			return message.reply("নিজেকে ট্যাগ করা যাবে না 😄");
 		}
 
-		// টার্গেট গ্রুপের সদস্য কি না দেখে নেওয়া (৫ সেকেন্ডে উত্তর না এলে এই চেক বাদ)
 		try {
 			const info = await Promise.race([
 				Promise.resolve(api.getThreadInfo(threadID)),
@@ -169,12 +163,10 @@ module.exports = {
 		} catch (e) {}
 
 		if (!name) name = await getName(usersData, targetID);
-		// fight1-এর মতো: ট্যাগ "@নাম" আকারে, মেসেজের একদম শুরুতে, fromIndex: 0
 		const cleanName = String(name).replace(/^@/, "");
 		const tag = "@" + cleanName;
 		const mentions = [{ tag, id: targetID, fromIndex: 0 }];
 
-		// আগের কাজ করা কোডের মতোই message.reply দিয়ে পাঠানো; ব্যর্থ হলে api.sendMessage
 		const send = async (form) => {
 			try {
 				await message.reply(form);
@@ -202,7 +194,6 @@ module.exports = {
 				send({ body: tag + " " + text, mentions });
 			}, delay));
 		}
-		// শেষ হলে চলমান তালিকা থেকে সরানো
 		timers.push(setTimeout(() => running.delete(threadID), last + 1000));
 	}
 };

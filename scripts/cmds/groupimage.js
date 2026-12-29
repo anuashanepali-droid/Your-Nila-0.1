@@ -6,7 +6,7 @@ module.exports = {
     name: "groupimage",
     aliases: ["groupimg", "grouppic"],
     version: "1.2.0",
-    author: "Rasel Mahmud",
+    author: "JABED",
     countDown: 5,
     role: 0,
     shortDescription: "Change group photo",

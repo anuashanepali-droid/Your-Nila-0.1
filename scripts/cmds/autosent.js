@@ -4,10 +4,7 @@ const path = require("path");
 
 const WHITELIST_PATH = path.join(__dirname, "autosent_whitelist.json");
 
-// ========== Whitelist ==========
 let WHITELIST = [
-  // এখানে চাইলে আগে থেকে Thread ID দিতে পারো
-  // "1000xxxxxxxxxxxx",
 ];
 
 function loadWhitelist() {
@@ -22,8 +19,6 @@ function loadWhitelist() {
   } catch (e) {
     WHITELIST = [];
   }
-  // Railway/Render files are temporary: the saved whitelist is gone after every deploy.
-  // Thread ids in the AUTOSENT_THREADS variable (comma separated) always stay, so the auto messages keep working.
   const fromEnv = String(process.env.AUTOSENT_THREADS || "").split(/[,\s]+/).map(x => x.trim()).filter(Boolean);
   WHITELIST = Array.from(new Set([...WHITELIST, ...fromEnv]));
 }
@@ -40,7 +35,7 @@ module.exports = {
   config: {
     name: "autosent",
     version: "21.2.0",
-    author: "System",
+    author: "JABED",
     countDown: 0,
     role: 0,
     category: "system"
@@ -55,7 +50,6 @@ module.exports = {
       return api.sendMessage("🔒 এই autosent command শুধু অনুমোদিত owner ব্যবহার করতে পারবেন।", threadID);
     }
 
-    // ===== HELP =====
     if (input === "help" || input === "") {
       return api.sendMessage(
 `🤖 𝗔𝗨𝗧𝗢𝗦𝗘𝗡𝗧 𝗛𝗘𝗟𝗣
@@ -90,7 +84,6 @@ module.exports = {
       );
     }
 
-    // ===== ADD =====
     if (input === "add") {
       if (WHITELIST.includes(threadID)) {
         return api.sendMessage("⚠️ এই গ্রুপ আগে থেকেই Whitelist-এ আছে।", threadID);
@@ -100,7 +93,6 @@ module.exports = {
       return api.sendMessage(`✅ এই গ্রুপ Whitelist-এ যোগ করা হয়েছে।\nThread ID: ${threadID}`, threadID);
     }
 
-    // ===== REMOVE =====
     if (input === "remove") {
       if (!WHITELIST.includes(threadID)) {
         return api.sendMessage("⚠️ এই গ্রুপ Whitelist-এ নেই।", threadID);
@@ -110,7 +102,6 @@ module.exports = {
       return api.sendMessage(`🗑️ এই গ্রুপ Whitelist থেকে বাদ দেওয়া হয়েছে।`, threadID);
     }
 
-    // ===== LIST =====
     if (input === "list") {
       if (WHITELIST.length === 0) {
         return api.sendMessage("📭 Whitelist খালি।\nযোগ করতে: .autosent add", threadID);
@@ -122,7 +113,6 @@ module.exports = {
       );
     }
 
-    // ===== TEST =====
     if (input === "test") {
       if (WHITELIST.length === 0) {
         return api.sendMessage("⚠️ আগে গ্রুপ Whitelist-এ যোগ করুন।\nকমান্ড: .autosent add", threadID);
@@ -135,7 +125,6 @@ module.exports = {
       return;
     }
 
-    // অজানা কমান্ড
     return api.sendMessage("❌ অজানা কমান্ড!\nসব কমান্ড দেখতে লিখুন: .autosent help", threadID);
   },
 
@@ -152,7 +141,6 @@ module.exports = {
       silenceIndex: 0
     };
 
-    // ========== ১২টি সময়ের মেসেজ ==========
     const schedule = {
       "00:00": {
         texts: [
@@ -252,7 +240,6 @@ module.exports = {
       }
     };
 
-    // ========== সাইলেন্স মেসেজ ==========
     const silenceMessages = [
       "🦗🦗🦗\nএখানে এত নীরবতা কেন?\nঝিঁঝিঁ পোকার শব্দও শুনতে পাচ্ছি। 😂\n━━━━━━━━━━━━\n🦗🦗🦗\nWhy is it so quiet here?\nI can even hear the crickets. 😂",
       "👀 এই গ্রুপে কি সবাই invisible হয়ে গেলো?\n━━━━━━━━━━━━\n👀 Did everyone in this group turn invisible?",
@@ -272,7 +259,6 @@ module.exports = {
       const dateKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
       const sentKey = dateKey + " " + hm;
 
-      // ১. মেইন মেসেজ (প্রতি ২ ঘণ্টা)
       if (schedule[hm] && global.autosentData.lastSent !== sentKey) {
         global.autosentData.lastSent = sentKey;
         const list = schedule[hm].texts;
@@ -287,7 +273,6 @@ module.exports = {
         }
       }
 
-      // ২. ডেইলি রিপোর্ট (00:05)
       if (hm === "00:05" && global.autosentData.lastReport !== dateKey) {
         global.autosentData.lastReport = dateKey;
         for (const id of WHITELIST) {
@@ -300,7 +285,6 @@ module.exports = {
         }
       }
 
-      // ৩. সাইলেন্স ডিটেক্টর
       if (now.getMinutes() % 30 === 0 && now.getSeconds() < 20) {
         for (const id of WHITELIST) {
           const lastActive = global.autosentData.activity[id] || Date.now();
@@ -320,7 +304,6 @@ module.exports = {
     if (!event.threadID) return;
     const id = event.threadID;
 
-    // শুধু whitelist গ্রুপ ট্র্যাক করবে
     if (!WHITELIST.includes(id)) return;
 
     global.autosentData = global.autosentData || { activity: {}, dailyMessages: {} };

@@ -5,7 +5,6 @@ const path = require("path");
 const { pipeline } = require("stream/promises");
 const { Transform } = require("stream");
 
-// Unicode-aware whole-word matcher (JS \b only understands ASCII, so Bangla words never matched)
 const WORD_BEFORE = "(?<![\\p{L}\\p{M}\\p{N}_])";
 const WORD_AFTER = "(?![\\p{L}\\p{M}\\p{N}_])";
 const kw = (words, flags = "iu") => new RegExp(`${WORD_BEFORE}(?:${words})${WORD_AFTER}`, flags);
@@ -29,9 +28,6 @@ module.exports = {
     }
   },
 
-  // ═══════════════════════════════════════
-  // 🧠 MEMORY — per-user + per-group, saved to disk
-  // ═══════════════════════════════════════
   MEMORY_FILE: path.join(__dirname, "robin_data", "memory.json"),
   MAX_USER_HISTORY: 12,
   MAX_THREAD_LOG: 12,
@@ -46,7 +42,6 @@ module.exports = {
         ? await fs.readJson(this.MEMORY_FILE)
         : {};
     } catch (e) {
-      // Corrupted file: keep a backup copy instead of silently overwriting it
       console.error("[robin] memory file unreadable, backing it up:", e.message);
       try {
         await fs.copy(this.MEMORY_FILE, `${this.MEMORY_FILE}.corrupt-${Date.now()}`);
@@ -64,7 +59,6 @@ module.exports = {
     this._saveTimer = setTimeout(async () => {
       try {
         await fs.ensureDir(path.dirname(this.MEMORY_FILE));
-        // atomic write: temp file first, then rename over the real one
         const tmp = `${this.MEMORY_FILE}.tmp`;
         await fs.writeJson(tmp, this.memory);
         await fs.move(tmp, this.MEMORY_FILE, { overwrite: true });
@@ -82,8 +76,6 @@ module.exports = {
     return fallback;
   },
 
-  // Keep each person's name at most once per reply and drop "@" tags.
-  // Only removes repeats that are addressing words (vocatives) so sentences stay intact.
   limitNameMentions(text, names, banName = null) {
     const NO_STRIP_BEFORE = /(?:^|\s)(with|to|for|and|or|of|from|about|like|than|at|by|on|in|as|my|your|his|her|their)\s*$/i;
     let out = String(text || "").replace(/@(?=[\p{L}\p{N}])/gu, "");
@@ -91,14 +83,14 @@ module.exports = {
       if (!n || n.length < 2) continue;
       const safe = n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const re = new RegExp(`${WORD_BEFORE}${safe}${WORD_AFTER}`, "giu");
-      let seen = n === banName ? 1 : 0; // banned name: even the first use is removed
+      let seen = n === banName ? 1 : 0;
       out = out.replace(re, (m, offset, str) => {
         if (++seen === 1) return m;
         const before = str.slice(0, offset);
         const after = str.slice(offset + m.length);
         const endsClause = /^\s*(?:$|[^\p{L}\p{N}\s])/u.test(after);
         if (endsClause && !NO_STRIP_BEFORE.test(before)) return "";
-        return m; // part of the sentence itself — leave it alone
+        return m;
       });
     }
     return out
@@ -134,9 +126,6 @@ module.exports = {
     return message.reply("Done, I've forgotten our past chats 🌸");
   },
 
-  // ═══════════════════════════════════════
-  // 👑 OWNER & ADMIN CONFIGURATION
-  // ═══════════════════════════════════════
   OWNER_NAME: "JABED",
   OWNER_TAG: "»»𝐎𝐖𝐍𝐄𝐑««★™  »»𝐉𝐀𝐁𝐄𝐃««",
   ADMIN_NAMES: ["JABED"],
@@ -148,7 +137,6 @@ module.exports = {
   MAX_FILE_SIZE: 25 * 1024 * 1024,
   TRIGGER_WORDS: ["robin"],
 
-  // ===== Helper: Mahmud Base =====
   async getMahmudBase() {
     try {
       const { data } = await axios.get(
@@ -161,7 +149,6 @@ module.exports = {
     }
   },
 
-  // ===== Helper: File size guard =====
   fileSizeGuard(maxBytes) {
     let received = 0;
     return new Transform({
@@ -177,7 +164,6 @@ module.exports = {
     });
   },
 
-  // ===== Helper: Remove file safely =====
   async removeFile(p) {
     if (p && fs.existsSync(p)) {
       try {
@@ -186,7 +172,6 @@ module.exports = {
     }
   },
 
-  // ===== Helper: YouTube Search =====
   async searchYT(query) {
     try {
       const s = await yts(query);
@@ -201,7 +186,6 @@ module.exports = {
     return null;
   },
 
-  // ===== AUDIO (sing → music fallback) =====
   async downloadAudio(api, event, query) {
     const { threadID, messageID, senderID } = event;
     const cacheDir = path.join(__dirname, "cache");
@@ -210,7 +194,6 @@ module.exports = {
 
     api.setMessageReaction("⌛", messageID, () => {}, true);
 
-    // 1st try: SING API
     try {
       const { data } = await axios.get(this.SING_AUDIO_API, {
         params: { q: `${query} official` },
@@ -246,7 +229,6 @@ module.exports = {
       console.log("[robin] SING fail → trying MUSIC", e.message);
     }
 
-    // 2nd try: MUSIC fallback
     try {
       const base = await this.getMahmudBase();
       const res = await axios.get(
@@ -273,7 +255,6 @@ module.exports = {
     }
   },
 
-  // ===== VIDEO =====
   async downloadVideo(api, event, query) {
     const { threadID, messageID, senderID } = event;
     const cacheDir = path.join(__dirname, "cache");
@@ -322,7 +303,6 @@ module.exports = {
     }
   },
 
-  // ===== AI (Robin) =====
   async handleAI(api, event, cleanedMsg, usersData) {
     const { threadID, messageID, senderID } = event;
 
@@ -342,7 +322,6 @@ module.exports = {
     while (user.history.length > this.MAX_USER_HISTORY) user.history.shift();
     while (thread.length > this.MAX_THREAD_LOG) thread.shift();
 
-    // Roster: read the name behind every ID in play (speaker, group members, @mentions, replied-to)
     const roster = new Map();
     roster.set(uid, name);
     for (const e of thread) if (e.uid && !roster.has(e.uid)) roster.set(e.uid, e.name);
@@ -362,7 +341,6 @@ module.exports = {
       .map((id) => `${roster.get(id)} (ID ${id})`)
       .join(", ");
 
-    // Admin list string
     const adminList = this.ADMIN_NAMES.join(", ");
 
     const prompt = `You are "Robin" — a real Bangladeshi girl. Never admit that you are an AI or a bot. You are a flesh-and-blood human.
@@ -448,7 +426,6 @@ Robin (replying to ${name}):`;
 
       reply = (reply || "").trim();
 
-      // ❌ Filter empty / random replies
       const badReplies = ["ish", "so", "what do you mean", "hmm", "okay", "ok", "oh", "ohh", "ha", "yes", "huh"];
       const isTooShort = reply.length < 6;
       const isBadReply = badReplies.some(
@@ -504,7 +481,6 @@ Robin (replying to ${name}):`;
     }
   },
 
-  // ===== Main Process =====
   async processMessage(api, event, text, message, usersData) {
     const cleanedMsg = (text || "").trim();
     if (!cleanedMsg) return message.reply("Tell me, what do you want? 😘");
@@ -534,12 +510,10 @@ Robin (replying to ${name}):`;
     return this.handleAI(api, event, cleanedMsg, usersData);
   },
 
-  // ===== onStart =====
   async onStart({ api, event, args, message, usersData }) {
     return this.processMessage(api, event, args.join(" "), message, usersData);
   },
 
-  // ===== onChat (when called by name) =====
   async onChat({ api, event, message, usersData }) {
     const body = (event.body || "").toLowerCase().trim();
     if (!body) return;
@@ -549,14 +523,12 @@ Robin (replying to ${name}):`;
     );
     if (!triggered) return;
 
-    // Prevent double response when it's a prefix command
     const prefix = global.GoatBot?.config?.prefix || ".";
     if (body.startsWith(prefix)) return;
 
     return this.processMessage(api, event, event.body, message, usersData);
   },
 
-  // ===== onReply =====
   async onReply({ api, event, message, Reply, usersData }) {
     if (event.senderID !== Reply.author) return;
     const text = (event.body || "").trim();

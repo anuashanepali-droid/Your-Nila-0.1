@@ -34,7 +34,6 @@ module.exports = {
     const { threadID, senderID, messageReply } = event;
 
     try {
-      // ========== MODE 1: Reply to someone's message (Fast Path) ==========
       if (messageReply && messageReply.senderID) {
         const targetID = messageReply.senderID;
         const replyToMsgID = messageReply.messageID;
@@ -42,7 +41,6 @@ module.exports = {
 
         let targetName = "User";
 
-        // দ্রুত নাম আনার চেষ্টা
         try {
           const dbName = await usersData.getName(targetID);
           if (dbName) targetName = dbName;
@@ -70,7 +68,6 @@ module.exports = {
         );
       }
 
-      // ========== MODE 2: Tag by name ==========
       if (!args[0]) {
         return message.reply(getLang("missing"));
       }
@@ -78,7 +75,6 @@ module.exports = {
       let searchQuery = args[0].toLowerCase().trim();
       let textAfterName = args.slice(1).join(" ").trim();
 
-      // ---- Fast: threadsData থেকে নাম নেওয়ার চেষ্টা (ক্যাশ) ----
       let members = [];
       try {
         const threadData = await threadsData.get(threadID);
@@ -94,7 +90,6 @@ module.exports = {
         }
       } catch (e) {}
 
-      // ---- threadsData খালি হলে getThreadInfo + batched getUserInfo ----
       if (members.length === 0) {
         const threadInfo = await api.getThreadInfo(threadID);
         const participantIDs = (threadInfo.participantIDs || []).filter(
@@ -105,7 +100,6 @@ module.exports = {
           return message.reply(getLang("notFound", searchQuery));
         }
 
-        // Facebook API তে একবারে অনেক ID দিলে ফেইল করে — ৪০ করে ব্যাচ
         const userInfos = {};
         const chunkSize = 40;
         for (let i = 0; i < participantIDs.length; i += chunkSize) {
@@ -114,11 +108,9 @@ module.exports = {
             const info = await api.getUserInfo(chunk);
             Object.assign(userInfos, info);
           } catch (e) {
-            // একটি চান্ক ফেইল হলেও বাকি চালু থাকবে
           }
         }
 
-        // usersData.getName লুপে না চালিয়ে শুধু getUserInfo ব্যবহার
         for (const uid of participantIDs) {
           const name = userInfos[uid]?.name;
           if (!name) continue;
@@ -135,7 +127,6 @@ module.exports = {
         return message.reply(getLang("notFound", searchQuery));
       }
 
-      // ---- Matching (priority order) ----
       let matched = members.filter(m => m.firstName === searchQuery);
 
       if (matched.length === 0) {
@@ -150,7 +141,6 @@ module.exports = {
         );
       }
 
-      // ২ শব্দের নাম চেষ্টা
       if (matched.length === 0 && args.length > 1) {
         const fullTry = args.slice(0, 2).join(" ").toLowerCase();
         matched = members.filter(
@@ -168,7 +158,6 @@ module.exports = {
         return message.reply(getLang("notFound", searchQuery));
       }
 
-      // অনেক ম্যাচ হলে শুধু প্রথম ১০ জন ট্যাগ (বড় গ্রুপে স্প্যাম আটকাতে)
       if (matched.length > 10) {
         matched = matched.slice(0, 10);
       }

@@ -9,7 +9,7 @@ module.exports = {
     name: "gan",
     version: "1.0.2",
     role: 0,
-    author: "MOHAMMAD AKASH",
+    author: "JABED",
     shortDescription: "Play random song with command 🎶",
     longDescription: "Sends a random mp3 song from preset Catbox links.",
     category: "media",
@@ -47,10 +47,8 @@ module.exports = {
       return api.sendMessage("❌ Nᴏ sᴏɴɢs ᴄᴏᴜʟᴅ ʙᴇ ғᴏᴜɴᴅ!", threadID, messageID);
     }
 
-    // ⏳ React for loading
     api.setMessageReaction("🎵", messageID, () => {}, true);
 
-    // 🎲 Random song index (avoid repeat)
     let index;
     do {
       index = Math.floor(Math.random() * songLinks.length);

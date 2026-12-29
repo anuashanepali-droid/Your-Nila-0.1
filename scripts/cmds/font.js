@@ -3,18 +3,13 @@ const fs = require("fs-extra");
 const path = require("path");
 const { Readable } = require("stream");
 
-// ছবি আঁকা সব কমান্ডের (canvas) লেখায় নিজে নিজে ঠিক করে:
-//  - সব ইমোজি রঙিন ছবি (Twemoji) হয়ে বসে, কমান্ডের ফাইলে হাত দিতে হয় না
-//  - বক্স-রেখা (╭──╮), ফ্যান্সি অক্ষর (𝗛𝗘𝗟𝗣) বক্স হওয়ার বদলে সাধারণ হয়
-//  - বাংলা অক্ষর বক্স হয় না (BanglaFont.ttf, না থাকলে BanglaFallback.ttf)
-// ইমোজি ছবি assets/emoji/ ফোল্ডারে জমা থাকে। না থাকলে বট চালুর সময় সব কমান্ড স্ক্যান করে নামিয়ে নেয়।
 
 const FONT_DIR = path.join(__dirname, "assets", "font");
 const FONT_FILE = path.join(FONT_DIR, "BanglaFont.ttf");
 const FALLBACK_FILE = path.join(FONT_DIR, "BanglaFallback.ttf");
 const EMOJI_FILE = path.join(FONT_DIR, "EmojiFont.ttf");
 const EMOJI_DIR = path.join(__dirname, "assets", "emoji");
-const LANG_DIR = path.join(FONT_DIR, "langs"); // এই ফোল্ডারের সব ফন্ট নিজে নিজে রেজিস্টার হয়
+const LANG_DIR = path.join(FONT_DIR, "langs");
 const STATE_FILE = path.join(__dirname, "cache", "fontfix.json");
 const FAMILY = "BanglaFont";
 const EMOJI_FAMILY = "EmojiFont";
@@ -28,7 +23,6 @@ const EMOJI_URLS = [
 	"https://github.com/google/fonts/raw/main/ofl/notoemoji/NotoEmoji%5Bwght%5D.ttf",
 	"https://raw.githubusercontent.com/google/fonts/main/ofl/notoemoji/NotoEmoji%5Bwght%5D.ttf"
 ];
-// Twemoji ছবির ঠিকানা ({code} বদলে যাবে)
 const TWEMOJI_URLS = [
 	"https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/72x72/{code}.png",
 	"https://raw.githubusercontent.com/jdecked/twemoji/main/assets/72x72/{code}.png",
@@ -36,8 +30,6 @@ const TWEMOJI_URLS = [
 	"https://raw.githubusercontent.com/twitter/twemoji/master/assets/72x72/{code}.png"
 ];
 
-// ভাষা চেনার তালিকা: লেখায় এই অক্ষর পেলে ওই ভাষার Noto ফন্ট না থাকলে নিজে নামিয়ে নেয়
-// [নাম, অক্ষর চেনার প্যাটার্ন, ফন্টের নাম, {lazy: শুধু দরকারে নামবে, urls: নিজস্ব ঠিকানা, ext}]
 const NOTO_BASE = "https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts/";
 const CJK_BASE = "https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/SubsetOTF/";
 const SCRIPTS = [
@@ -46,7 +38,6 @@ const SCRIPTS = [
 	["devanagari", /[\u0900-\u097F]/, "NotoSansDevanagari"],
 	["bengali", /[\u0980-\u09FF]/, "NotoSansBengali"],
 	["thai", /[\u0E00-\u0E7F]/, "NotoSansThai"],
-	// চাইনিজ/জাপানি/কোরিয়ান ফন্ট বড় (প্রায় ৮ MB), তাই শুধু লেখায় ওই অক্ষর এলে বা নাম ধরে নামবে
 	["chinese", /[\u3400-\u4DBF\u4E00-\u9FFF]/, "NotoSansSC", { lazy: true, ext: "otf", urls: [CJK_BASE + "SC/NotoSansSC-Regular.otf"] }],
 	["japanese", /[\u3040-\u30FF]/, "NotoSansJP", { lazy: true, ext: "otf", urls: [CJK_BASE + "JP/NotoSansJP-Regular.otf"] }],
 	["korean", /[\u1100-\u11FF\uAC00-\uD7AF\u3130-\u318F]/, "NotoSansKR", { lazy: true, ext: "otf", urls: [CJK_BASE + "KR/NotoSansKR-Regular.otf"] }]
@@ -54,7 +45,7 @@ const SCRIPTS = [
 
 let enabled = true;
 const info = { patched: [], fontRegistered: false, bnFile: "", emojiRegistered: false, error: "", langFamilies: [], langFiles: new Set() };
-const scriptTried = new Map(); // ভাষা -> শেষ চেষ্টার সময়
+const scriptTried = new Map();
 
 function loadState() {
 	try { enabled = fs.readJsonSync(STATE_FILE).enabled !== false; }
@@ -67,14 +58,12 @@ function saveState() {
 	} catch (e) { }
 }
 
-// ====== ইমোজি চেনা ======
 const MOD = "[\\u{1F3FB}-\\u{1F3FF}]";
 const PICT = `\\p{Extended_Pictographic}\\uFE0F?${MOD}?[\\u{E0020}-\\u{E007F}]*`;
 const EMOJI_SRC = `[#*0-9]\\uFE0F?\\u20E3|\\p{Regional_Indicator}{2}|${PICT}(?:\\u200D${PICT})*`;
 const EMOJI_TEST = new RegExp(`[#*0-9]\\uFE0F\\u20E3|\\p{Regional_Indicator}{2}|\\p{Extended_Pictographic}`, "u");
 const EMOJI_PRES = /\p{Emoji_Presentation}/u;
 
-// সাধারণ চিহ্ন, যেগুলো ইমোজি না — ছবি না করে সাধারণ অক্ষরে বদলাবে
 const SC = { "ᴀ": "A", "ʙ": "B", "ᴄ": "C", "ᴅ": "D", "ᴇ": "E", "ꜰ": "F", "ɢ": "G", "ʜ": "H", "ɪ": "I", "ᴊ": "J", "ᴋ": "K", "ʟ": "L", "ᴍ": "M", "ɴ": "N", "ᴏ": "O", "ᴘ": "P", "ǫ": "Q", "ʀ": "R", "ꜱ": "S", "ᴛ": "T", "ᴜ": "U", "ᴠ": "V", "ᴡ": "W", "ʏ": "Y", "ᴢ": "Z" };
 const SYM = { "➤": ">", "➔": ">", "➜": ">", "❯": ">", "→": "->", "←": "<-", "★": "*", "☆": "*", "✦": "*", "✧": "*", "✓": "v", "✗": "x", "✘": "x", "❝": "\"", "❞": "\"" };
 
@@ -86,7 +75,6 @@ function isRealEmoji(m) {
 	return (cp >= 0x2300 && cp <= 0x23FF) || (cp >= 0x2600 && cp <= 0x27BF) || (cp >= 0x2B00 && cp <= 0x2BFF);
 }
 
-// লেখাকে "সাধারণ লেখা" আর "ইমোজি" টুকরোয় ভাগ করে
 function splitSegments(text) {
 	const out = [];
 	let last = 0;
@@ -108,7 +96,7 @@ function hasEmoji(text) {
 
 function cleanPlain(text) {
 	let t = String(text);
-	if (/^[\x20-\x7E]*$/.test(t)) return t; // সাধারণ ইংরেজি লেখায় কিছুই বদলাবে না
+	if (/^[\x20-\x7E]*$/.test(t)) return t;
 	t = t.replace(/[\u{1D400}-\u{1D7FF}\uFF01-\uFF5E\u2460-\u24FF]/gu, ch => ch.normalize("NFKC"));
 	t = Array.from(t).map(ch => SC[ch] || SYM[ch] || ch).join("");
 	t = t.replace(/[\u2500-\u257F]/g, ch => {
@@ -119,21 +107,19 @@ function cleanPlain(text) {
 	return t.replace(/[\uFE0E\uFE0F\u200D\u20E3]/g, "");
 }
 
-// ====== ইমোজি ছবি (Twemoji) ======
 function emojiCodes(raw) {
 	const cps = Array.from(raw).map(c => c.codePointAt(0).toString(16));
 	const full = cps.join("-");
 	const stripped = cps.filter(c => c !== "fe0f").join("-");
 	const hasZwj = cps.includes("200d");
-	// Twemoji-র নিয়ম: ZWJ না থাকলে fe0f বাদ যায়
 	const list = hasZwj ? [full, stripped] : [stripped, full];
 	return Array.from(new Set(list));
 }
 
-const imgCache = new Map();   // code -> Image | false
-const failedAt = new Map();   // code -> সময় (ব্যর্থ হলে ১ ঘণ্টা আবার চেষ্টা করবে না)
+const imgCache = new Map();
+const failedAt = new Map();
 const queued = new Set();
-const waiters = new Map();    // code -> [resolve]
+const waiters = new Map();
 const queue = [];
 let running = 0;
 const MAX_PARALLEL = 6;
@@ -201,7 +187,7 @@ async function downloadEmoji(codes) {
 				}
 			}
 			catch (e) {
-				if (e.response && e.response.status === 404) break; // এই নামে ছবি নেই, পরের নাম
+				if (e.response && e.response.status === 404) break;
 			}
 		}
 	}
@@ -219,7 +205,6 @@ function waitFor(raw) {
 	});
 }
 
-// লেখার ভেতরের সব ইমোজি নামিয়ে (দরকার হলে) অপেক্ষা করে
 async function ensureEmojis(texts) {
 	const set = new Set();
 	texts.forEach(t => splitSegments(String(t)).forEach(s => { if (s.emoji) set.add(s.text); }));
@@ -227,7 +212,6 @@ async function ensureEmojis(texts) {
 	return { total: set.size, ok: res.filter(Boolean).length };
 }
 
-// সব কমান্ড/ইভেন্ট ফাইল স্ক্যান করে যত ইমোজি আছে বের করে
 function scanProjectEmojis() {
 	const set = new Set();
 	const dirs = [__dirname, path.join(__dirname, "..", "events")];
@@ -253,7 +237,6 @@ async function prefetchAll() {
 	return { found: all.length, missing: missing.length, ok: res.filter(Boolean).length };
 }
 
-// ====== canvas-এ বসানো ======
 function registerBangla() {
 	try {
 		const canvas = require("canvas");
@@ -275,7 +258,6 @@ function registerBangla() {
 	return info.fontRegistered;
 }
 
-// assets/font/langs/ ফোল্ডারের প্রতিটা ফন্ট আলাদা নামে রেজিস্টার করে
 function registerLangFonts(canvas) {
 	let files = [];
 	try { files = fs.readdirSync(LANG_DIR).filter(f => /\.(ttf|otf|ttc)$/i.test(f)).sort(); } catch (e) { return; }
@@ -296,7 +278,6 @@ function scriptFile(sc) {
 	return path.join(LANG_DIR, `${sc[2]}-Regular.${opt.ext || "ttf"}`);
 }
 
-// লেখায় কোন কোন ভাষার অক্ষর আছে দেখে, ফন্ট না থাকলে পেছনে নামিয়ে নেয়
 function detectScripts(text) {
 	if (/^[\x00-\x7F]*$/.test(text)) return;
 	for (const sc of SCRIPTS) {
@@ -340,7 +321,7 @@ function fontSize(ctx) {
 	return m ? parseFloat(m[1]) : 16;
 }
 
-const EM_ADV = 1.15; // একটা ইমোজির চওড়া (ফন্ট-সাইজের গুণিতক)
+const EM_ADV = 1.15;
 
 function drawMixed(ctx, orig, origMeasure, text, x, y, maxWidth, stroke) {
 	const segs = splitSegments(text);
@@ -539,13 +520,10 @@ module.exports = {
 		ensureCmdFonts().catch(() => { });
 		registerBangla();
 		applyPatch();
-		// বাংলা ফন্ট না থাকলে নিজে নামিয়ে বসিয়ে নেয় (রিডিপ্লয়ের পরেও আবার নামবে)
 		if (!info.fontRegistered) {
 			download(FONT_URLS, FONT_FILE).then(r => { if (r.ok) registerBangla(); }).catch(() => { });
 		}
-		// পেছনে চুপচাপ সব ইমোজি ছবি নামিয়ে রাখে
 		setTimeout(() => { prefetchAll().catch(() => { }); }, 3000);
-		// সব ভাষার ফন্টও পেছনে নামিয়ে রাখে (একটা একটা করে, বট ধীর হয় না)
 		setTimeout(() => { prefetchLangs().catch(() => { }); }, 10000);
 	},
 
@@ -599,7 +577,6 @@ module.exports = {
 			catch (e) { return message.reply("❌ পরীক্ষার ছবি বানাতে পারিনি: " + e.message); }
 		}
 
-		// status
 		return message.reply(
 			`🔤 Font fix: ${enabled ? "চালু ✅" : "বন্ধ ⏸️"}\n` +
 			`বাংলা ফন্ট: ${info.fontRegistered ? info.bnFile + " ✅" : "নেই ❌"}\n` +

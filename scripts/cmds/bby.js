@@ -34,7 +34,6 @@ module.exports.config = {
     }
 };
 
-// ইউজার মেসেজ অনুযায়ী ইমোশন/মুড নির্ধারণ করার হেল্পার ফাংশন
 function detectEmotion(text) {
     const message = text.toLowerCase();
 
@@ -145,7 +144,6 @@ module.exports.onStart = async ({ api, event, args, usersData }) => {
             return api.sendMessage(data, event.threadID, event.messageID);
         }
 
-        // ইমোশন ডিটেক্ট করে API রিকোয়েস্টে পাঠানো
         const emotion = detectEmotion(dipto);
         const d = (await axios.get(`${link}?text=${encodeURIComponent(dipto)}&senderID=${uid}&font=1&emotion=${emotion}`)).data.reply;
 
@@ -201,7 +199,6 @@ module.exports.onChat = async ({ api, event }) => {
         if (body.startsWith("baby") || body.startsWith("bby") || body.startsWith("bot") || body.startsWith("jan") || body.startsWith("babu") || body.startsWith("janu")) {
             const arr = body.replace(/^\S+\s*/, "").trim();
 
-            // অনুভূতি অনুযায়ী ক্যাটাগরি করা র্যান্ডম রিপ্লাই
             const emotionalReplies = {
                 romantic: [
                     "〆 জানু, তুমি ডাকলে আর আমি না এসে পারি? 🥰",
@@ -236,7 +233,6 @@ module.exports.onChat = async ({ api, event }) => {
                 ]
             };
 
-            // যদি শুধু কাস্টম নাম দিয়ে ডাকে
             if (!arr) {
                 const allDefault = emotionalReplies.default;
                 const replyText = allDefault[Math.floor(Math.random() * allDefault.length)];
@@ -252,7 +248,6 @@ module.exports.onChat = async ({ api, event }) => {
                 });
             }
 
-            // যদি নামের সাথে অন্য কিছু লেখে
             const link = await baseApiUrl();
             const emotion = detectEmotion(arr);
             const res = await axios.get(`${link}/baby?text=${encodeURIComponent(arr)}&senderID=${event.senderID}&font=1&emotion=${emotion}`);

@@ -7,7 +7,7 @@ module.exports = {
     name: "shazam",
     aliases: ["sz"],
     version: "2.0",
-    author: "Tenzo (fixed)",
+    author: "JABED",
     countDown: 5,
     role: 0,
     shortDescription: { en: "Identify songs from audio/video" },
@@ -44,7 +44,7 @@ module.exports = {
       const cacheDir = path.join(__dirname, "cache");
       await fs.ensureDir(cacheDir);
 
-      // অডিও ফাইল ডাউনলোড করো
+     
       tempAudioPath = path.join(cacheDir, `shazam_audio_${Date.now()}.mp3`);
       const audioRes = await axios.get(url, {
         responseType: "arraybuffer",
@@ -53,14 +53,14 @@ module.exports = {
       });
       await fs.writeFile(tempAudioPath, Buffer.from(audioRes.data));
 
-      // Audd.io API-তে পাঠাও (song recognition)
+     
       const FormData = require("form-data");
       const form = new FormData();
       form.append("file", fs.createReadStream(tempAudioPath));
       form.append("return", "apple_music,spotify");
 
-      // এখানে আপনার নিজের Audd.io API Key বসাতে পারেন (ফ্রি লিমিট শেষ হলে)
-      // form.append("api_token", "YOUR_AUDDIO_API_KEY"); 
+     
+     
 
       const shazamRes = await axios.post("https://api.audd.io/", form, {
         headers: form.getHeaders(),
@@ -91,7 +91,7 @@ module.exports = {
 
       if (songLink) replyText += `🔗 Link: ${songLink}\n`;
 
-      // থাম্বনেইল ডাউনলোডের চেষ্টা
+     
       const thumbnail =
         result.apple_music?.artwork?.url?.replace("{w}", "500").replace("{h}", "500") ||
         result.spotify?.album?.images?.[0]?.url ||
@@ -131,7 +131,7 @@ module.exports = {
       api.setMessageReaction("❌", event.messageID);
       return message.reply("❌ গানটি সনাক্ত করার সময় একটি ত্রুটি ঘটেছে।");
     } finally {
-      // ক্যাশ ক্লিয়ারেন্স (অস্থায়ী ফাইল মুছে ফেলা)
+     
       try {
         if (tempAudioPath && (await fs.exists(tempAudioPath))) {
           await fs.unlink(tempAudioPath);

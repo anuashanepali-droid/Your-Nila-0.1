@@ -4,7 +4,7 @@ module.exports = {
     aliases: ["pp", "dp"],
     version: "0.0.8",
     role: 0,
-    author: "Arafat",
+    author: "JABED",
     description: "Get users profile photo",
     category: "information",
     countDown: 10,
@@ -40,12 +40,10 @@ module.exports = {
 
       const uInfo = userInfo[uid] || {};
 
-      // FIX 1: Try usersData first, then fall back to userInfo's own avatar fields
       let avatarUrl = null;
       try {
         avatarUrl = await usersData.getAvatarUrl(uid);
       } catch (e) {
-        // FIX 2: Fall back to the profileUrl / thumbSrc from userInfo
         avatarUrl = uInfo.profileUrl || uInfo.thumbSrc || null;
       }
 
@@ -77,7 +75,6 @@ module.exports = {
       const userInformation = `>🎀 ${userName}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
 𝐁𝐚𝐛𝐲, 𝐇𝐞𝐫𝐞'𝐬 𝐲𝐨𝐮𝐫 𝐩𝐫𝐨𝐟𝐢𝐥𝐞 😘`;
 
-      // FIX 3: Try to stream the avatar, log errors, and inform user if unavailable
       let attachments = [];
       if (avatarUrl) {
         try {
@@ -92,7 +89,6 @@ module.exports = {
         }
       }
 
-      // FIX 4: Notify user if avatar could not be loaded instead of silently omitting it
       const body = attachments.length === 0
         ? `${userInformation}\n\n⚠️ | Could not load profile picture.`
         : userInformation;

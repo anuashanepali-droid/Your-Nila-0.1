@@ -3,16 +3,13 @@ const path = require("path");
 const os = require("os");
 const axios = require("axios");
 
-// ================== CONFIG ==================
 const API_KEY = "sk-oBBlEqjKpj26Uk70QJe1RY9VJDptruHu3P3YmuYaafVJp5WV";
 const API_BASE = "https://neroai.carwraman.shop";
 const MODEL = "cx/gpt-image-2.5";
 
-// Image generation takes ~45s on this gateway, so the timeout must be generous.
 const REQUEST_TIMEOUT = 300000;
 const TMP_DIR = path.join(os.tmpdir(), "gpt-img-cmd");
 const SIZE_PATTERN = /^(auto|\d{3,4}x\d{3,4})$/;
-// ============================================
 
 fs.ensureDirSync(TMP_DIR);
 
@@ -60,7 +57,7 @@ module.exports = {
   config: {
     name: "gpt",
     version: "1.0.0",
-    author: "rX",
+    author: "JABED",
     role: 0,
     shortDescription: "Generate an image from a text prompt with GPT image models",
     longDescription: "Generates an image from your prompt using the configured GPT image model. Pass -size WxH to request dimensions (default: auto). Note: this gateway may ignore the size hint and return its own aspect ratio.",
@@ -95,7 +92,6 @@ module.exports = {
       await message.reaction("✅", event.messageID);
       const sent = await message.reply({ body: `"${prompt}"`, attachment });
 
-      // Delete after a delay so the upload can finish first.
       if (filePath) setTimeout(() => fs.remove(filePath).catch(() => {}), 120000);
       return sent;
     } catch (error) {

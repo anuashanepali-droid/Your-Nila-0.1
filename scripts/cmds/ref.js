@@ -1,10 +1,8 @@
-// code from goatstore
-// api: https://store.agi.bd
 module.exports = {
   config: {
     name: "ref",
     version: "1.0.0",
-    author: "Hridoy",
+    author: "JABED",
     countDown: 5,
     role: 0,
     shortDescription: "Giant Refresh Message",

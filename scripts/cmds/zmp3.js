@@ -5,7 +5,6 @@ const yts = require("yt-search");
 
 const MAX_SIZE = 25 * 1024 * 1024;
 
-// ✅ আপনার বটে যে API কাজ করে (sing2.js, music.js, videos.js এটাই ব্যবহার করে)
 async function baseApiUrl() {
     const base = await axios.get(
         "https://raw.githubusercontent.com/mahmudx7/HINATA/main/baseApiUrl.json",
@@ -17,7 +16,7 @@ async function baseApiUrl() {
 module.exports.config = {
     name: "zmp3",
     version: "2.1.0",
-    author: "Khánh Milo (Goat V2 port)",
+    author: "JABED",
     countDown: 5,
     role: 0,
     description: "গানের নাম দিয়ে YouTube থেকে MP3 ডাউনলোড",
@@ -27,7 +26,6 @@ module.exports.config = {
     }
 };
 
-// ==================== ON START ====================
 module.exports.onStart = async function ({ api, event, args, message }) {
     const { threadID, messageID, senderID } = event;
     const query = args.join(" ").trim();
@@ -72,7 +70,6 @@ module.exports.onStart = async function ({ api, event, args, message }) {
     }
 };
 
-// ==================== ON REPLY ====================
 module.exports.onReply = async function ({ api, event, message, Reply }) {
     const { threadID, messageID, senderID, body } = event;
 
@@ -86,7 +83,6 @@ module.exports.onReply = async function ({ api, event, message, Reply }) {
 
     api.setMessageReaction("⏳", messageID, () => {}, true);
 
-    // লিস্ট মেসেজ ডিলিট
     try { api.unsendMessage(Reply.messageID); } catch (e) {}
     global.GoatBot.onReply.delete(Reply.messageID);
 
@@ -101,7 +97,6 @@ module.exports.onReply = async function ({ api, event, message, Reply }) {
     });
 
     try {
-        // ✅ Mahmud API দিয়ে অডিও URL নিন
         const apiUrl = `${await baseApiUrl()}/api/sing?search=${encodeURIComponent(video.title)}&type=audio`;
         console.log("[zmp3] Fetching:", apiUrl);
 
@@ -111,7 +106,6 @@ module.exports.onReply = async function ({ api, event, message, Reply }) {
             headers: { "User-Agent": "Mozilla/5.0" }
         });
 
-        // Content-type চেক
         const ctype = String(res.headers["content-type"] || "").toLowerCase();
         if (ctype.includes("json") || ctype.includes("text/html")) {
             throw new Error("API returned error (not audio)");

@@ -16,7 +16,6 @@ module.exports = {
   onStart: async function ({ api, event, args, message, threadsData }) {
     const { threadID, messageID, senderID } = event;
 
-    // ===== Permission Check =====
     const ADMINS = global.GoatBot?.config?.adminBot || [];
     const isBotAdmin = ADMINS.includes(senderID);
 
@@ -26,13 +25,11 @@ module.exports = {
       isGroupAdmin = threadInfo.adminIDs?.some(item => item.id == senderID);
     } catch (e) {}
 
-    // অ্যাডমিন না হলে সম্পূর্ণ ইগনোর (কোনো মেসেজ না)
     if (!isBotAdmin && !isGroupAdmin) return;
 
     const command = (args[0] || "").toLowerCase();
     const subCommand = (args[1] || "").toLowerCase();
 
-    // ===== HELP =====
     if (command === "help") {
       return api.sendMessage(
 `╔═══════『 𝗢𝗨𝗧 𝗛𝗘𝗟𝗣 』═══════╗
@@ -55,7 +52,6 @@ module.exports = {
       );
     }
 
-    // ===== GC LIST =====
     if (command === "gc" && subCommand === "list") {
       try {
         const allThreads = await api.getThreadList(100, null, ["INBOX"]);
@@ -92,7 +88,6 @@ module.exports = {
       }
     }
 
-    // ===== শুধু .out → বর্তমান গ্রুপ থেকে লিভ =====
     if (!command) {
       return api.removeUserFromGroup(api.getCurrentUserID(), threadID, (err) => {
         if (err) {
@@ -101,7 +96,6 @@ module.exports = {
       });
     }
 
-    // ভুল কমান্ড হলে
     return api.sendMessage(
       "❌ ভুল কমান্ড!\nসঠিক ব্যবহার দেখতে লিখো: .out help",
       threadID,
@@ -112,7 +106,6 @@ module.exports = {
   onReply: async function ({ api, event, Reply, message }) {
     const { threadID, messageID, senderID, body } = event;
 
-    // শুধু যিনি লিস্ট চেয়েছেন তিনিই রিপ্লাই দিতে পারবে
     if (senderID !== Reply.author) return;
 
     if (Reply.type !== "chooseGroup") return;

@@ -1,10 +1,8 @@
 const axios = require("axios");
 const FormData = require("form-data");
 
-// ====== EDIT THESE TWO LINES ======
-const API_URL = "https://my-album-jabed.vercel.app"; // no trailing slash
-const API_KEY = "JABED500";                        // same as ADMIN_KEY on Vercel
-// ==================================
+const API_URL = "https://my-album-jabed.vercel.app";
+const API_KEY = "JABED500";
 
 const http = axios.create({ baseURL: API_URL, timeout: 120000, headers: { "x-api-key": API_KEY } });
 const isUrl = s => /^https?:\/\/\S+$/i.test(s || "");
@@ -12,7 +10,6 @@ const isCatbox = s => /^https?:\/\/([\w-]+\.)?catbox\.moe\//i.test(s || "");
 const KIND = { video: "video", audio: "audio", photo: "photo", animated_image: "gif", sticker: "sticker", file: "file" };
 const errText = e => (e.response && e.response.data && e.response.data.error) || e.message;
 
-// 𝗕𝗼𝗹𝗱 𝗳𝗼𝗻𝘁 like your list design
 function bold(s) {
   return String(s).replace(/[A-Za-z0-9]/g, c => {
     const n = c.charCodeAt(0);
@@ -54,7 +51,6 @@ async function sendMedia(message, folder, n) {
   }
 }
 
-// Upload a file straight to catbox from the bot (no size limit here, the bot is not on Vercel)
 async function uploadCatbox(buffer, kind, url) {
   const valid = ["mp4", "mov", "webm", "mkv", "3gp", "mp3", "m4a", "ogg", "wav", "opus", "aac", "gif", "jpg", "jpeg", "png", "webp"];
   let ext = "";
@@ -71,8 +67,6 @@ async function uploadCatbox(buffer, kind, url) {
   return link;
 }
 
-// Save one media. Order: 1) your own storage via the server  2) small direct upload  3) catbox from the bot.
-// Catbox links are always saved as they are.
 async function saveToServer(folder, att) {
   if (isCatbox(att.url)) {
     const r = await http.post("/api/add", { category: folder, url: att.url, kind: att.kind, fetch: false });
@@ -138,7 +132,6 @@ module.exports = {
   onStart: async function ({ api, event, args, message, role }) {
     const sub = (args[0] || "").toLowerCase();
 
-    // ---- folder list ----
     if (!args[0] || sub === "list") {
       let folders;
       try {
@@ -157,7 +150,6 @@ module.exports = {
       return;
     }
 
-    // ---- totals by type ----
     if (sub === "stats" || sub === "info") {
       try {
         const db = (await http.get("/api/all")).data;
@@ -171,7 +163,6 @@ module.exports = {
       }
     }
 
-    // ---- create folder ----
     if (sub === "create" || sub === "new") {
       if (role < 2) return message.reply("❌ শুধু বটের অ্যাডমিন ফোল্ডার বানাতে পারবে।");
       let parts = args.slice(1);
@@ -187,7 +178,6 @@ module.exports = {
       }
     }
 
-    // ---- delete folder ----
     if (sub === "delete") {
       if (role < 2) return message.reply("❌ শুধু বটের অ্যাডমিন ফোল্ডার মুছতে পারবে।");
       let parts = args.slice(1);
@@ -204,7 +194,6 @@ module.exports = {
       }
     }
 
-    // ---- add media ----
     if (sub === "add") {
       if (role < 2) return message.reply("❌ শুধু বটের অ্যাডমিন মিডিয়া যোগ করতে পারবে।");
 
@@ -250,7 +239,6 @@ module.exports = {
       return message.reply(txt);
     }
 
-    // ---- remove one media ----
     if (sub === "remove" || sub === "del") {
       if (role < 2) return message.reply("❌ শুধু বটের অ্যাডমিন মুছতে পারবে।");
       const rest = args.slice(1);
@@ -266,7 +254,6 @@ module.exports = {
       }
     }
 
-    // ---- show media: album <folder> [number] ----
     let parts = args.slice();
     let n;
     if (parts.length > 1 && /^\d+$/.test(parts[parts.length - 1])) n = parseInt(parts.pop(), 10);

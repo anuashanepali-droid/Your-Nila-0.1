@@ -11,7 +11,7 @@ module.exports = {
     name: "edit",
     aliases: ["imgedit", "aiedit"],
     version: "3.1.0",
-    author: "🔰𝐑𝐀𝐇𝐀𝐓 𝐈𝐒𝐋𝐀𝐌🔰 (Fixed by AI)",
+    author: "JABED",
     countDown: 25,
     role: 0,
     shortDescription: "Edit image with AI (Rotating APIs)",
@@ -116,7 +116,6 @@ module.exports = {
     try {
       /* ═══════════ API LIST (Rotation) ═══════════ */
       const apiFunctions = [
-        // ════ API 1: Oculux Flux Kontext (Stream) ════
         async () => {
           const url = `https://dev.oculux.xyz/api/fluxkontext?prompt=${encodeURIComponent(prompt)}&ref=${encodeURIComponent(imageUrl)}`;
           const response = await axios.get(url, {
@@ -130,9 +129,7 @@ module.exports = {
           await fs.writeFile(outputPath, Buffer.from(response.data));
         },
 
-        // ════ API 2: Xrahat NanoBanana Edit (Multipart) 🍌 ════
         async () => {
-          // Download input image
           const imgRes = await axios.get(imageUrl, {
             responseType: "arraybuffer",
             timeout: 15000,
@@ -140,7 +137,6 @@ module.exports = {
           });
           await fs.writeFile(inputPath, Buffer.from(imgRes.data));
 
-          // Build form data (Xrahat format)
           const form = new FormData();
           form.append("image", fs.createReadStream(inputPath), {
             filename: "image.jpg",
@@ -150,7 +146,6 @@ module.exports = {
           form.append("resolution", "2K");
           form.append("ratio", "match_input_image");
 
-          // POST to Xrahat API
           const apiResponse = await axios.post(
             "https://xrahat-image-edit.vercel.app/api/edit",
             form,
@@ -167,7 +162,6 @@ module.exports = {
             throw new Error(data.error || "Xrahat edit failed");
           }
 
-          // Download generated image
           const outRes = await axios.get(data.imageUrl, {
             responseType: "arraybuffer",
             timeout: 15000,
@@ -179,7 +173,6 @@ module.exports = {
           await fs.writeFile(outputPath, Buffer.from(outRes.data));
         },
 
-        // ════ API 3: FluxCDI Seedream V4 Edit (JSON) ════
         async () => {
           const url = `https://fluxcdibai-1.onrender.com/generate?prompt=${encodeURIComponent(prompt)}&model=seedream v4 edit&imageUrl=${encodeURIComponent(imageUrl)}`;
           const response = await axios.get(url, {
@@ -206,7 +199,6 @@ module.exports = {
           await fs.writeFile(outputPath, Buffer.from(imgRes.data));
         },
 
-        // ════ API 4: Azadx Editor (Stream) ════
         async () => {
           const url = `https://azadx69x.is-a.dev/api/editor?url=${encodeURIComponent(imageUrl)}&prompt=${encodeURIComponent(prompt)}`;
           const response = await axios.get(url, {
@@ -234,7 +226,6 @@ module.exports = {
 
       const apiNames = ["Oculux", "Xrahat 🍌", "FluxCDI", "Azadx"];
 
-      // Try current API first
       try {
         await apiFunctions[currentAPI]();
         success = true;
@@ -244,7 +235,6 @@ module.exports = {
         lastError = err;
         console.log(`[edit] ❌ API #${currentAPI + 1} (${apiNames[currentAPI]}) failed: ${err.message}`);
 
-        // If failed, try backup APIs
         for (let i = 1; i < totalAPIs; i++) {
           const backupIndex = (currentAPI + i) % totalAPIs;
           try {
@@ -305,7 +295,6 @@ module.exports = {
       /* ═══════════ ERROR HANDLING ═══════════ */
       console.error("[edit] Final Error:", error.message);
 
-      // Delete waiting message
       if (waitMsgID) {
         try { await api.unsendMessage(waitMsgID); } catch (e) {}
       }

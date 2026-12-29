@@ -53,13 +53,10 @@ module.exports = {
     category: "system"
   },
 
-  // No-prefix trigger: this fires on EVERY message. We check if the
-  // message text is exactly "0up" (case-insensitive) and run the HUD.
   onChat: async function ({ api, event }) {
     const body = (event.body || '').trim();
     if (!body) return;
 
-    // Only trigger on an exact "0up" message (ignoring case/extra spaces)
     if (body.toLowerCase() !== '0up') return;
 
     const { threadID, messageID, timestamp } = event;
@@ -113,8 +110,6 @@ module.exports = {
     }
   },
 
-  // Keeping onStart too, in case the bot loader requires it and/or
-  // someone still calls it with the prefix (prefix + 0up).
   onStart: async function ({ api, event }) {
     const { threadID, messageID, timestamp } = event;
 

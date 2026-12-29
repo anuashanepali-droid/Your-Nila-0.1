@@ -17,7 +17,6 @@ module.exports = {
     }
   },
 
-  // === Emoji to Voice Map ===
   emojiAudioMap: {
     "🥱": "https://files.catbox.moe/9pou40.mp3",
     "😁": "https://files.catbox.moe/60cwcg.mp3",
@@ -52,7 +51,6 @@ module.exports = {
     "🐸": "https://files.catbox.moe/utl83s.mp3"
   },
 
-  // === Runs only when emoji matches (no prefix needed) ===
   onChat: async function ({ api, event }) {
     const { threadID, messageID, body } = event;
     if (!body || body.length > 2) return;
@@ -96,6 +94,5 @@ module.exports = {
   },
 
   onStart: async function () {
-    // Not needed for noprefix, but kept for framework consistency
   }
 };

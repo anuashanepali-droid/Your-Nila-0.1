@@ -7,8 +7,6 @@ const CREDENTIALS_PATH = path.join(process.cwd(), "credentials.json");
 const DRIVE_SCOPES = ["https://www.googleapis.com/auth/drive"];
 let drive = null;
 
-// প্রথমে চেষ্টা করা হচ্ছে GOOGLE_CREDENTIALS environment variable থেকে পড়তে
-// (Railway/Render-এর মতো হোস্টিং-এ যেখানে credentials.json ফাইল হিসেবে রাখা যায় না)
 let credentialsJSON = null;
 if (process.env.GOOGLE_CREDENTIALS) {
     try {
@@ -17,7 +15,6 @@ if (process.env.GOOGLE_CREDENTIALS) {
         console.log("❌ GOOGLE_CREDENTIALS environment variable ভ্যালিড JSON না:", e.message);
     }
 } else if (fs.existsSync(CREDENTIALS_PATH)) {
-    // environment variable না থাকলে লোকাল credentials.json ফাইল থেকে পড়া হচ্ছে
     credentialsJSON = fs.readJsonSync(CREDENTIALS_PATH);
 }
 
@@ -66,7 +63,7 @@ module.exports = {
         name: "gdrive",
         aliases: ["gd", "drive"],
         version: "12.1",
-        author: "Arafat & Sahu",
+        author: "JABED",
         countDown: 2,
         role: 0,
         shortDescription: { en: "Advanced Gmail Google Drive Control Panel" },
@@ -186,10 +183,8 @@ module.exports = {
             const fileData = getFileData(targetName);
             if (!fileData) return message.reply("❌ ফাইলটি পাওয়া যায়নি।");
 
-            // লিংক টেক্সট আগে পাঠানো হচ্ছে
             await message.reply(`📁 𝐅𝐢𝐥𝐞: ${targetName}\n🔗 𝐃𝐨𝐰𝐧𝐥𝐨𝐚𝐝 𝐋𝐢𝐧𝐤:\n${fileData.link}`);
 
-            // এরপর video/audio/image/gif হলে অটোমেটিক প্রিভিউ দেখানো হচ্ছে (শুধু প্লেব্যাক, নতুন করে সেভ হচ্ছে না)
             if (["video", "audio", "image", "gif"].includes(fileData.type)) {
                 try {
                     const wait = await message.reply(`⏳ '${targetName}' প্রিভিউ লোড হচ্ছে...`);

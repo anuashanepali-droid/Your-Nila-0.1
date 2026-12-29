@@ -45,7 +45,6 @@ const TITLES = [
   "🌹 Made For Each Other"
 ];
 
-// getLang ফেল করলে (যেমন থ্রেডের ভাষা vi) এই টেক্সট ব্যবহার হবে
 const FALLBACK_TEXT = {
   waiting: "💘 Finding your perfect match...",
   noMembers: "❌ | No suitable match found in this group!",
@@ -142,7 +141,6 @@ async function bufferToImage(buf) {
   }
 }
 
-// ---------- Template cache (একবার নামালে মেমোরিতে থাকবে) ----------
 const templateCache = new Map();
 async function getTemplateImage(tpl) {
   if (templateCache.has(tpl.url)) return templateCache.get(tpl.url);
@@ -151,8 +149,7 @@ async function getTemplateImage(tpl) {
   return img;
 }
 
-// ---------- Avatar (একাধিক সোর্স + ক্যাশ) ----------
-const avatarCache = new Map(); // uid -> { img, at }
+const avatarCache = new Map();
 const AVATAR_TTL = 10 * 60 * 1000;
 
 async function getAvatarImage(api, usersData, uid, thumb) {
@@ -184,7 +181,6 @@ async function getAvatarImage(api, usersData, uid, thumb) {
   return null;
 }
 
-// ---------- Drawing ----------
 function heartPath(ctx, x, y, s) {
   ctx.save();
   ctx.translate(x, y);
@@ -202,7 +198,6 @@ function heartPath(ctx, x, y, s) {
 function drawAvatar(ctx, img, cx, cy, size) {
   const r = size / 2;
 
-  // shadow + ring base
   ctx.save();
   ctx.shadowColor = "rgba(0,0,0,0.35)";
   ctx.shadowBlur = size * 0.06;
@@ -219,13 +214,11 @@ function drawAvatar(ctx, img, cx, cy, size) {
   ctx.clip();
 
   if (img) {
-    // center-crop to square (cover)
     const side = Math.min(img.width, img.height);
     const sx = (img.width - side) / 2;
     const sy = (img.height - side) / 2;
     ctx.drawImage(img, sx, sy, side, side, cx - r, cy - r, size, size);
   } else {
-    // placeholder silhouette (ফন্ট ছাড়াই, তাই বাংলা নামেও সমস্যা নেই)
     const g = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
     g.addColorStop(0, "#c9a0dc");
     g.addColorStop(1, "#ff8fb1");
@@ -257,7 +250,6 @@ function drawFallbackScene(ctx, W, H, leftImg, rightImg, percent) {
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
-  // ছড়ানো হার্ট (deterministic পজিশন)
   for (let i = 0; i < 26; i++) {
     const x = ((i * 137) % 100) / 100 * W;
     const y = ((i * 71 + 13) % 100) / 100 * H;
@@ -271,7 +263,6 @@ function drawFallbackScene(ctx, W, H, leftImg, rightImg, percent) {
   drawAvatar(ctx, leftImg, W * 0.24, H * 0.46, size);
   drawAvatar(ctx, rightImg, W * 0.76, H * 0.46, size);
 
-  // মাঝের বড় হার্ট + শতাংশ
   ctx.save();
   ctx.shadowColor = "rgba(0,0,0,0.3)";
   ctx.shadowBlur = 18;
@@ -294,7 +285,6 @@ function drawFallbackScene(ctx, W, H, leftImg, rightImg, percent) {
 async function createPairImage(api, usersData, male, female, percent) {
   if (!createCanvas || !loadImage) return null;
   try {
-    // টেমপ্লেট ও দুই অ্যাভাটার একসাথে লোড
     const tplOrder = TEMPLATES.slice().sort(() => Math.random() - 0.5).slice(0, 2);
     const [maleImg, femaleImg, ...tplImgs] = await Promise.all([
       getAvatarImage(api, usersData, male.id, male.thumb),
@@ -316,7 +306,6 @@ async function createPairImage(api, usersData, male, female, percent) {
       ctx = canvas.getContext("2d");
       ctx.drawImage(bg, 0, 0, W, H);
 
-      // টেমপ্লেটের maleSide অনুযায়ী ছেলে/মেয়ে বসবে
       const leftImg = tpl.maleSide === "left" ? maleImg : femaleImg;
       const rightImg = tpl.maleSide === "left" ? femaleImg : maleImg;
 
@@ -350,7 +339,6 @@ async function downloadRandomGif() {
   return null;
 }
 
-// ---------- Members / gender ----------
 function dbUser(uid) {
   try {
     const list = global.db && global.db.allUserData;
@@ -390,7 +378,6 @@ async function collectMembers(api, threadID) {
     }
   }
 
-  // DB থেকে পূরণ
   for (const m of members.values()) {
     if (m.gender && m.name) continue;
     const d = dbUser(m.id);
@@ -400,7 +387,6 @@ async function collectMembers(api, threadID) {
     }
   }
 
-  // তবুও ফাঁকা থাকলে getUserInfo
   const missing = [...members.values()].filter(m => !m.gender || !m.name).map(m => m.id);
   for (let i = 0; i < missing.length; i += 40) {
     const chunk = missing.slice(i, i + 40);
@@ -440,7 +426,6 @@ async function finalName(usersData, member) {
   return "Facebook User";
 }
 
-// ---------- Best match store ----------
 async function readBest() {
   try {
     return await fs.readJson(BEST_FILE);
@@ -512,7 +497,7 @@ module.exports = {
     const streams = [];
     const openStream = () => {
       const st = fs.createReadStream(tmpFile);
-      st.on("error", () => {}); // ফাইল মুছে গেলে প্রসেস ক্র্যাশ ঠেকায়
+      st.on("error", () => {});
       streams.push(st);
       return st;
     };
@@ -520,7 +505,6 @@ module.exports = {
     try {
       try { await api.setMessageReaction("😍", messageID, () => {}, true); } catch (e) {}
 
-      // ===== .pair best =====
       if (firstArg === "best") {
         const best = await readBest();
         if (!best || best.date !== todayDhaka()) {
@@ -533,7 +517,6 @@ module.exports = {
         );
       }
 
-      // ===== টার্গেট নির্ধারণ =====
       let targetID = null;
       if (messageReply && messageReply.senderID) {
         targetID = String(messageReply.senderID);
@@ -554,7 +537,7 @@ module.exports = {
       if (targetID) {
         partner = members.get(targetID) || (await getSingleUser(api, targetID));
       } else {
-        const myGender = me.gender; // MALE / FEMALE / null
+        const myGender = me.gender;
         const others = [...members.values()].filter(m => m.id !== senderID && m.id !== botID);
 
         let candidates = [];
@@ -562,7 +545,7 @@ module.exports = {
           const want = myGender === "MALE" ? "FEMALE" : "MALE";
           candidates = others.filter(m => m.gender === want);
         }
-        if (!candidates.length) candidates = others; // অপর জেন্ডার না পেলে যে কেউ
+        if (!candidates.length) candidates = others;
 
         if (!candidates.length) {
           if (waiting) try { await api.unsendMessage(waiting.messageID); } catch (e) {}
@@ -574,17 +557,15 @@ module.exports = {
 
       const senderName = await finalName(usersData, me);
       const targetName = await finalName(usersData, partner);
-      // sender এর জেন্ডার অজানা হলে পার্টনারের উল্টোটা ধরি; তাও না জানলে male
       let sg = me.gender;
       if (!sg && partner.gender) sg = partner.gender === "MALE" ? "FEMALE" : "MALE";
       const senderGender = sg === "FEMALE" ? "female" : "male";
 
-      const percent = Math.floor(Math.random() * 36) + 65; // 65–100
+      const percent = Math.floor(Math.random() * 36) + 65;
       const badge = getBadge(percent);
       const title = pick(TITLES);
       const caption = makeCaption(percent, title);
 
-      // ===== মেসেজ বডি + সঠিক mention অফসেট =====
       let body = caption + "\n\n👤 ";
       const senderIdx = body.length;
       body += senderName;
@@ -608,7 +589,6 @@ module.exports = {
         badge
       });
 
-      // ===== ছবি / GIF =====
       let media = null;
       if (wantGif) {
         media = await downloadRandomGif();
@@ -625,7 +605,6 @@ module.exports = {
         waiting = null;
       }
 
-      // ===== পাঠানো: ছবি+mention → শুধু mention → প্লেইন টেক্সট =====
       if (media && media.buffer) {
         await fs.ensureDir(CACHE_DIR);
         tmpFile = path.join(CACHE_DIR, `pair_${Date.now()}_${Math.floor(Math.random() * 1e6)}.${media.ext}`);
@@ -649,7 +628,6 @@ module.exports = {
         }
       }
 
-      // শেষ ভরসা: প্লেইন টেক্সট (spam হ্যান্ডলিংসহ)
       return message.reply(body);
 
     } catch (err) {

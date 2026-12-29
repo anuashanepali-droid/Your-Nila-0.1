@@ -3,7 +3,6 @@ const fs = require("fs-extra");
 const path = require("path");
 const yts = require("yt-search");
 
-// ─── Optional deps ───
 let ffmpeg = null;
 try {
   ffmpeg = require("fluent-ffmpeg");
@@ -55,10 +54,8 @@ module.exports.onChat = async function ({ api, event, message }) {
   return sendSong(api, event, message, m[1].trim());
 };
 
-// ─── Download audio from multiple sources ───
 async function downloadAudio(query, video, destPath) {
   const sources = [
-    // Source 1: HINATA /api/singv4
     {
       name: "HINATA singv4",
       fn: async () => {
@@ -72,7 +69,6 @@ async function downloadAudio(query, video, destPath) {
         return res.data;
       }
     },
-    // Source 2: HINATA /api/singv3
     {
       name: "HINATA singv3",
       fn: async () => {
@@ -86,7 +82,6 @@ async function downloadAudio(query, video, destPath) {
         return res.data;
       }
     },
-    // Source 3: HINATA /api/sing (basic)
     {
       name: "HINATA sing",
       fn: async () => {
@@ -100,7 +95,6 @@ async function downloadAudio(query, video, destPath) {
         return res.data;
       }
     },
-    // Source 4: Direct YouTube via ytdl-core
     {
       name: "ytdl-core direct",
       fn: async () => {
@@ -121,7 +115,6 @@ async function downloadAudio(query, video, destPath) {
       console.log("[msg] --- trying:", src.name);
       const stream = await src.fn();
 
-      // Write to file
       const w = fs.createWriteStream(destPath);
       stream.pipe(w);
       await new Promise((r, j) => {
@@ -150,7 +143,6 @@ async function downloadAudio(query, video, destPath) {
   return { ok: false };
 }
 
-// ─── Main ───
 async function sendSong(api, event, message, query) {
   const { messageID } = event;
   const cacheDir = path.join(__dirname, "cache");
@@ -161,7 +153,6 @@ async function sendSong(api, event, message, query) {
   const videoPath = path.join(cacheDir, `msg_${ts}.mp4`);
 
   try {
-    // yts search
     console.log("[msg] yts:", query);
     const searchRes = await yts(query);
     const videos = (searchRes.videos || []).slice(0, 5);
@@ -174,14 +165,12 @@ async function sendSong(api, event, message, query) {
     const video = videos[0];
     console.log("[msg] picked:", video.title);
 
-    // Multi-source download
     const result = await downloadAudio(query, video, audioPath);
     if (!result.ok) {
       api.setMessageReaction("❌", messageID, () => {}, true);
       return message.reply("❌ সব সোর্সে গান পাওয়া যায়নি, আবার চেষ্টা করুন।");
     }
 
-    // Card render
     let cardOk = false;
     if (Canvas) {
       try {
@@ -195,7 +184,6 @@ async function sendSong(api, event, message, query) {
       } catch (e) { console.log("[msg] card fail:", e.message); }
     }
 
-    // Combine to mp4
     if (cardOk && ffmpeg) {
       try {
         await combineMp4(cardPath, audioPath, videoPath);
@@ -218,7 +206,6 @@ async function sendSong(api, event, message, query) {
       }
     }
 
-    // Audio only fallback
     console.log("[msg] audio only");
     api.setMessageReaction("✅", messageID, () => {}, true);
     return message.reply({

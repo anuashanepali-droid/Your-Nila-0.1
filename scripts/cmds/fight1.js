@@ -23,7 +23,6 @@ module.exports = {
       return message.reply("⚠️ সঠিক অপশন ব্যবহার করুন: {pn} on @mention অথবা {pn} off");
     }
 
-    // --- OFF ---
     if (subCmd === "off") {
       if (!global.fight1Status[threadID]) {
         return message.reply("❌ এই গ্রুপে কোনো fight1 চালু নেই!");
@@ -34,12 +33,10 @@ module.exports = {
       return message.reply("🏳️ Fight-1 সফলভাবে বন্ধ করা হয়েছে! গ্রুপ এখন শান্ত।");
     }
 
-    // --- ON ---
     if (global.fight1Status[threadID]) {
       return message.reply("🔥 এই গ্রুপে অলরেডি fight1 চলছে!");
     }
 
-    // টার্গেট খোঁজা: mention অথবা reply
     let targetUID = null;
     let targetName = "তুই";
 
@@ -94,6 +91,6 @@ module.exports = {
         delete global.fight1Target[threadID];
         message.reply("✅ ৫ মিনিট শেষ! Fight-1 অটোমেটিকভাবে বন্ধ হয়ে গেছে।");
       }
-    }, 4000); // 4000ms = 4 seconds
+    }, 4000);
   }
 };

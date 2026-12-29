@@ -1,5 +1,3 @@
-// code from goatstore
-// api: https://store.agi.bd
 const axios = require("axios");
 const fs = require("fs-extra");
 const path = require("path");
@@ -9,7 +7,7 @@ module.exports = {
     name: "ed",
     aliases: ["edt", "nd"],
     version: "4.1",
-    author: "Siam Ahmed Saan",
+    author: "JABED",
     countDown: 10,
     role: 0,
     shortDescription: "AI Image Editor",

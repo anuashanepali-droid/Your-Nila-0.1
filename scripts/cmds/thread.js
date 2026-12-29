@@ -4,7 +4,7 @@ module.exports = {
 	config: {
 		name: "thread",
 		version: "1.5",
-		author: "NTKhang",
+		author: "JABED",
 		countDown: 5,
 		role: 0,
 		description: {
@@ -65,7 +65,6 @@ module.exports = {
 		const type = args[0];
 
 		switch (type) {
-			// find thread
 			case "find":
 			case "search":
 			case "-f":
@@ -88,7 +87,6 @@ module.exports = {
 				message.reply(msg);
 				break;
 			}
-			// ban thread
 			case "ban":
 			case "-b": {
 				if (role < 2)
@@ -123,7 +121,6 @@ module.exports = {
 				});
 				return message.reply(getLang("banned", tid, name, reason, time));
 			}
-			// unban thread
 			case "unban":
 			case "-u": {
 				if (role < 2)
@@ -147,7 +144,6 @@ module.exports = {
 				});
 				return message.reply(getLang("unbanned", tid, name));
 			}
-			// info thread
 			case "info":
 			case "-i": {
 				let tid;

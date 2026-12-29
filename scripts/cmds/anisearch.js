@@ -2,9 +2,9 @@ const axios = require("axios");
 
 module.exports = {
   config: {
-    name: "amv2", // was "amv" (same as amv.js, so this file never loaded)
+    name: "amv2",
     version: "1.0",
-    author: "Siam Ahmed Saan",
+    author: "JABED",
     countDown: 5,
     role: 0,
     shortDescription: {
@@ -24,7 +24,6 @@ module.exports = {
 
     if (!keyword) keyword = "amv";
 
-    // reaction while starting
     api.setMessageReaction("🎀", event.messageID, () => {}, true);
 
     const searching = await message.reply(
@@ -47,7 +46,6 @@ Please wait...`
 
       await message.unsend(searching.messageID);
 
-      // done reaction
       api.setMessageReaction("✅", event.messageID, () => {}, true);
 
       return api.sendMessage(

@@ -7,7 +7,7 @@ module.exports = {
         config: {
                 name: "update",
                 version: "1.6",
-                author: "Chat GPT, NTKhang",
+                author: "JABED",
                 role: 4,
                 description: {
                         en: "Check for and install updates for the chatbot.",
@@ -60,7 +60,6 @@ module.exports = {
         },
 
         onStart: async function ({ message, getLang, commandName, event }) {
-                // Check for updates
                 const { data: { version } } = await axios.get("https://raw.githubusercontent.com/ntkhang03/Goat-Bot-V2/main/package.json");
                 const { data: versions } = await axios.get("https://raw.githubusercontent.com/ntkhang03/Goat-Bot-V2/main/versions.json");
 
@@ -86,7 +85,6 @@ module.exports = {
                         .slice(0, 10)
                         .map(file => ` - ${file}`).join("\n");
 
-                // Prompt user to update
                 message.reply(
                         getLang(
                                 "updatePrompt",
@@ -117,7 +115,6 @@ module.exports = {
 
                 const { data: lastCommit } = await axios.get('https://api.github.com/repos/ntkhang03/Goat-Bot-V2/commits/main');
                 const lastCommitDate = new Date(lastCommit.commit.committer.date);
-                // if < 5min then stop update and show message
                 if (new Date().getTime() - lastCommitDate.getTime() < 5 * 60 * 1000) {
                         const minutes = Math.floor((new Date().getTime() - lastCommitDate.getTime()) / 1000 / 60);
                         const seconds = Math.floor((new Date().getTime() - lastCommitDate.getTime()) / 1000 % 60);
@@ -127,7 +124,6 @@ module.exports = {
                 }
 
                 await message.reply(getLang("updateConfirmed"));
-                // Update chatbot
                 execSync("node update", {
                         stdio: "inherit"
                 });

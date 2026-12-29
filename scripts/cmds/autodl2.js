@@ -38,7 +38,7 @@ module.exports = {
   config: {
     name: "autodl2",
     version: "6.5",
-    author: "TAHA KHAN",
+    author: "JABED",
     role: 0,
     category: "media",
     description: { en: "Auto download videos from multiple platforms" },

@@ -1,14 +1,13 @@
 const NAME = "settings";
 const VERSION = "2.0.0";
-const NICK_MAX = 50;          // নিকনেমের সর্বোচ্চ অক্ষর
-const GROUP_DELAY_MS = 2000;  // প্রতি গ্রুপের মাঝে বিরতি (স্প্যাম/সাসপেন্ড ঝুঁকি কমাতে)
+const NICK_MAX = 50;
+const GROUP_DELAY_MS = 2000;
 
 let nickRunning = false;
-let lastNick = null; // শুধু দেখানোর জন্য, কনফিগে কিছু লেখা হয় না
+let lastNick = null;
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-// fca-র callback স্টাইলের ফাংশনকে promise বানানো (১৫ সেকেন্ডে সাড়া না এলে ব্যর্থ)
 function callApi(fn, ...args) {
 	return new Promise((resolve, reject) => {
 		const timer = setTimeout(() => reject(new Error("timeout")), 15000);
@@ -34,8 +33,6 @@ async function safeName(usersData, uid) {
 }
 
 
-// বটের আসল গ্রুপ: ফেসবুকের ইনবক্স থেকে (যেসব গ্রুপে বট এখন সত্যিই আছে)।
-// ডাটাবেসে পুরনো/ছেড়ে আসা গ্রুপও জমে থাকে, তাই সেটা শুধু ব্যাকআপ হিসেবে ব্যবহার হয়।
 async function getRealGroups(api, threadsData, botID) {
 	try {
 		const map = new Map();
@@ -56,7 +53,6 @@ async function getRealGroups(api, threadsData, botID) {
 		console.error("settings: getThreadList failed, using database:", e && (e.message || e.error || e));
 	}
 
-	// ব্যাকআপ: ডাটাবেস, তবে শুধু যেসব গ্রুপে বট এখনো সদস্য বলে নিশ্চিত
 	const all = await threadsData.getAll();
 	const groups = all
 		.filter(t => t.isGroup !== false && Array.isArray(t.members))
@@ -74,7 +70,7 @@ module.exports = {
 		version: VERSION,
 		author: "JABED VAO",
 		countDown: 5,
-		role: 2, // Only bot owner can use
+		role: 2,
 		shortDescription: {
 			vi: "Bảng điều khiển cài đặt bot",
 			en: "Bot configuration panel"
@@ -176,7 +172,6 @@ module.exports = {
 	},
 
 	onStart: async function ({ api, event, message, threadsData, getLang }) {
-		// প্যানেল খোলার সময় বট নিজে খোঁজ করে আসল গ্রুপ সংখ্যা বের করে
 		let countLine = null;
 		try {
 			const { groups, source } = await getRealGroups(api, threadsData, String(api.getCurrentUserID()));
@@ -220,7 +215,6 @@ module.exports = {
 		const { type, author } = Reply;
 		if (String(author) !== String(event.senderID)) return;
 
-		// পরের ধাপে রিপ্লাই নেওয়ার জন্য প্রম্পট পাঠানো
 		const askNext = (text, nextType) => message.reply(text, (err, info) => {
 			if (err || !info) return;
 			global.GoatBot.onReply.set(info.messageID, {
@@ -330,7 +324,6 @@ module.exports = {
 				}
 			}
 
-			// ---- বটের নিকনেম: সব গ্রুপে পরিবর্তন ----
 			case "changeBotName": {
 				const nick = String(event.body || "").trim();
 				if (!nick) return message.reply(getLang("botNameEmpty"));
@@ -342,7 +335,6 @@ module.exports = {
 					const botID = String(api.getCurrentUserID());
 					const { groups: found, source } = await getRealGroups(api, threadsData, botID);
 
-					// যে গ্রুপে কমান্ড দিয়েছেন সেটা আগে
 					const groups = found.slice().sort((x, y) =>
 						(String(y.threadID) === String(event.threadID)) - (String(x.threadID) === String(event.threadID)));
 
@@ -385,7 +377,6 @@ module.exports = {
 				for (const thread of groups) {
 					if (String(thread.threadID) === String(event.threadID)) continue;
 					try {
-						// অন্য গ্রুপে পাঠাতে api.sendMessage লাগে (message.send শুধু বর্তমান গ্রুপে যায়)
 						await callApi(api.sendMessage, `[⚜️] Announcement from admin ${senderName}\n\n${event.body}`, thread.threadID);
 						successCount++;
 					} catch (e) {

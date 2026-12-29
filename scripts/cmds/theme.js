@@ -5,7 +5,7 @@ module.exports = {
     name: "theme",
     aliases: ["aitheme", "changetheme"],
     version: "2.0",
-    author: "Neoaz ゐ",
+    author: "JABED",
     countDown: 5,
     role: 1,
     description: {
@@ -272,13 +272,11 @@ module.exports = {
 
       const replyMessage = getLang("preview", themes.length, prompt, themeList.trim());
       
-      // Try sending with attachments first
       message.reply({ 
         body: replyMessage,
         attachment: attachments.length > 0 ? attachments : undefined
       }, (err, info) => {
         if (err) {
-          // If sending with attachments failed, retry without them
           message.reply(replyMessage, (retryErr, retryInfo) => {
             if (retryErr) return;
             global.GoatBot.onReply.set(retryInfo.messageID, {
@@ -322,7 +320,6 @@ module.exports = {
     const selectedTheme = themes[selection - 1];
     
     try {
-      // Get current theme before applying new one
       const threadInfo = await api.getThreadInfo(event.threadID);
       const currentTheme = threadInfo.threadTheme;
       const currentThemeId = currentTheme?.id || currentTheme?.theme_fbid || "Default";
@@ -331,7 +328,6 @@ module.exports = {
       message.reply(getLang("applying"));
       await api.changeThreadColor(selectedTheme.id, event.threadID);
       
-      // Show previous theme info with success message
       const successMsg = getLang("applied") + "\n\n" + getLang("previousTheme", currentThemeId, currentColor);
       message.reply(successMsg);
       

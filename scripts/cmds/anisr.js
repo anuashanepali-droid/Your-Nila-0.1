@@ -23,7 +23,7 @@ module.exports = {
     name: "anisr",
     aliases: ["anisearch"],
     version: "1.3.2",
-    author: "Arafat",
+    author: "JABED",
     countDown: 5,
     role: 0,
     description: "Anime edits from TikTok",

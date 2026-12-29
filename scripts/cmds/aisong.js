@@ -40,7 +40,7 @@ module.exports = {
     name: "ai-song",
     aliases: ["aisong", "aimusic"],
     version: "3.0",
-    author: "𝐒𝐈𝐀𝐌 𝐀𝐇𝐌𝐄𝐃 𝐒𝐀𝐀𝐍",
+    author: "JABED",
     countDown: 20,
     role: 0,
     shortDescription: "Generate AI songs",

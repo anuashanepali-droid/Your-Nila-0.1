@@ -221,7 +221,7 @@ module.exports = {
     name: "quizz",
     aliases: ["quiz", "q"],
     version: "4.0",
-    author: "Goat Studio",
+    author: "JABED",
     countDown: 5,
     role: 0,
     description: {
@@ -327,7 +327,6 @@ module.exports = {
             sentInfo.messageID
           );
         } catch (err) {
-          // Ignore send failure during timeout cleanup
         }
       }, TIME_LIMIT_MS);
 

@@ -4,7 +4,6 @@ const fs = require("fs");
 const path = require("path");
 const FormData = require("form-data");
 
-// === API utils ===
 async function getStreamFromURL(url) {
   const res = await axios.get(url, { responseType: "stream" });
   return res.data;
@@ -70,7 +69,6 @@ async function imgToVideo(prompt, filePath, duration = 5) {
   return await getStatus(task, pack);
 }
 
-// === Avatar fetch ===
 async function getAvatar(uid, usersData) {
   let url = null;
   try {
@@ -82,7 +80,6 @@ async function getAvatar(uid, usersData) {
   return url;
 }
 
-// === Merge two avatars into single img ===
 async function mergeAvatars(url1, url2) {
   const img1 = await loadImage(url1);
   const img2 = await loadImage(url2);
@@ -101,13 +98,12 @@ async function mergeAvatars(url1, url2) {
   return filePath;
 }
 
-// === Command ===
 module.exports = {
   config: {
     name: "hug",
     aliases: ["xdis"],
     version: "1.1",
-    author: "rX",
+    author: "JABED",
     role: 0,
     description: "🤗 Send a hug animation with the person you tag or reply to",
     category: "fun",
@@ -120,13 +116,11 @@ module.exports = {
     const uid1 = event.senderID;
     let uid2 = null;
 
-    // 1. রিপ্লাই থেকে নেওয়া
     if (event.messageReply && event.messageReply.senderID) {
       uid2 = event.messageReply.senderID;
     }
-    // 2. ট্যাগ (@mention) থেকে নেওয়া
     else if (event.mentions && Object.keys(event.mentions).length > 0) {
-      uid2 = Object.keys(event.mentions)[0]; // প্রথম ট্যাগ করা ইউজার
+      uid2 = Object.keys(event.mentions)[0];
     }
 
     if (!uid2) {

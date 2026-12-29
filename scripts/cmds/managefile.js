@@ -6,9 +6,9 @@ module.exports = {
  name: "managefile",
  aliases: ["managefile"],
  version: "1.0.0",
- author: "SHAHADAT SAHU",
+ author: "JABED",
  countDown: 0,
- role: 3, // শুধুমাত্র বট অ্যাডমিনরা (Bot Admin) এটি ব্যবহার করতে পারবে
+ role: 3,
  shortDescription: { en: "List & delete command files" },
  longDescription: { en: "List all files in the command folder and delete them via reply." },
  category: "Admin",
@@ -16,7 +16,6 @@ module.exports = {
  },
 
  onStart: async function ({ message, args, event, role }) {
- // 🔒 সাধারণ ইউজার বা গ্রুপ অ্যাডমিনদের কমান্ড ব্যবহার করা থেকে সম্পূর্ণ ব্লক করার মেইন চেক
  if (role < 3) {
  return message.reply("❌ এই কমান্ডটি শুধুমাত্র বটের মূল অ্যাডমিনদের (Bot Admin) জন্য! আপনি এটি ব্যবহার করতে পারবেন না।");
  }
@@ -52,7 +51,6 @@ module.exports = {
  },
 
  onReply: async function ({ message, event, Reply, role }) {
- // 🔒 সিকিউরিটি চেক: শুধু মূল ব্যবহারকারী এবং অ্যাডমিনই রিপ্লাই করতে পারবে
  if (role < 3 || event.senderID !== Reply.author) {
  return message.reply("❌ আপনার এই ফাইল এক্সেস করার পারমিশন নেই!");
  }

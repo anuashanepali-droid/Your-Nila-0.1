@@ -6,7 +6,7 @@ module.exports = {
   config: {
     name: "anivoice",
     aliases: ["aniaudio"],
-    author: "乛 SIYAM ゎ",
+    author: "JABED",
     version: "1.0",
     cooldowns: 5,
     role: 0,

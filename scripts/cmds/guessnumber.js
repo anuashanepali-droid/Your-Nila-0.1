@@ -23,7 +23,7 @@ module.exports = {
 		name: "guessnumber",
 		aliases: ["guessnum"],
 		version: "1.1",
-		author: "NTKhang",
+		author: "JABED",
 		countDown: 5,
 		role: 0,
 		description: {
@@ -482,25 +482,21 @@ function guessNumberGame(options) {
 		ctx.fillStyle = backgroundColor;
 		ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-		// draw game name
 		ctx.font = fontGameName;
 		ctx.fillStyle = '#404040';
 		ctx.textAlign = 'center';
 		ctx.textBaseline = 'middle';
 		ctx.fillText(gameName, canvas.width / 2, yGameName / 2);
 
-		// draw guide
 		ctx.font = fontGameGuide;
 		ctx.fillStyle = '#404040';
 		ctx.textAlign = 'left';
 		const yGuide = heightGameName + marginY / 2 + row * (sizeOfOneSquare + distance) + marginY / 2 + lineHeightGuideText * 2;
 
-		// draw note
 		const yNote = drawWrappedText(ctx, gameGuide, yGuide, canvas.width - marginX, lineHeightGuideText, true, marginX, marginText);
 
 		drawWrappedText(ctx, gameNote, yNote + 10, canvas.width - marginX, lineHeightGuideText, true, marginX, marginText);
 
-		// draw all squares
 		for (let i = 0; i < col; i++) {
 			for (let j = 0; j < row; j++) {
 				const { xOutSide, yOutSide, xInSide, yInSide } = getPositionOfSquare(i, j, sizeOfOneSquare, distance, marginX, marginY, lineWidth, heightGameName);
@@ -532,14 +528,12 @@ function guessNumberGame(options) {
 	}
 
 	if (!canvasHightLight) {
-		// if there's no canvasHightLight, then of course ctxHightLight, canvasNumbers and ctxNumbers doesn't either
 		canvasHightLight = createCanvas(canvas.width, canvas.height);
 		ctxHightLight = canvasHightLight.getContext('2d');
 		canvasNumbers = createCanvas(canvas.width, canvas.height);
 		ctxNumbers = canvasNumbers.getContext('2d');
 	}
 
-	// draw numbers
 	let isWin = null;
 	if (numbers.length) {
 		ctxNumbers.font = fontNumbers;
@@ -548,7 +542,6 @@ function guessNumberGame(options) {
 		ctxNumbers.textBaseline = 'middle';
 		for (let i = 0; i < col; i++) {
 			const { xOutSide, yOutSide, xInSide, yInSide } = getPositionOfSquare(i, tryNumber, sizeOfOneSquare, distance, marginX, marginY, lineWidth, heightGameName);
-			// draw background of square
 			drawBorderSquareRadius(
 				ctx,
 				xInSide,
@@ -560,15 +553,13 @@ function guessNumberGame(options) {
 				'#a3a3a3',
 				true
 			);
-			// draw number
 			const x = xOutSide + sizeOfOneSquare / 2;
 			const y = yOutSide + sizeOfOneSquare / 2;
 			ctxNumbers.fillText(numbers[i], x, y);
 
-			// yellow || green 
 			if (
-				answer.includes(numbers[i]) // yellow (correct number)
-				|| numbers[i] === answer[i] // green (correct number and position)
+				answer.includes(numbers[i])
+				|| numbers[i] === answer[i]
 			) {
 				drawBorderSquareRadius(
 					ctxHightLight,
@@ -595,7 +586,6 @@ function guessNumberGame(options) {
 			}
 		}
 
-		// After each guess, you will get additional hints of the number of correct digits (shown on the left) and the number of correct digits (shown on the right).
 		let numberRight = 0;
 		let numberRightPosition = 0;
 		answer.split('').forEach((item, index) => {
@@ -620,7 +610,6 @@ function guessNumberGame(options) {
 
 			ctx.font = isWin ? fontResultWin : fontResultLose;
 			ctx.fillStyle = isWin ? '#005900' : '#590000';
-			// rotate -45 degree
 			ctx.globalAlpha = 0.4;
 			ctx.translate(canvas.width / 2, marginY + heightGameName + (row * (sizeOfOneSquare + distance)) / 2);
 			ctx.textAlign = 'center';

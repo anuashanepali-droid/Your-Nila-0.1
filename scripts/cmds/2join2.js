@@ -19,7 +19,6 @@ module.exports = {
     console.log(chalk.bold.hex("#00c300")(" JOIN COMMAND LOADED SUCCESSFULLY✅"));
   },
 
-  // এই ফাংশনটি গ্রুপ লিস্ট দেখাবে
   onStart: async function({ api, event }) {
     const { threadID, messageID } = event;
     
@@ -47,17 +46,14 @@ module.exports = {
     }
   },
 
-  // এই ফাংশনটি বটের সমস্ত মেসেজ ও রিপ্লাই রিয়েল-টাইমে স্ক্যান করবে
   onChat: async function({ api, event }) {
     const { threadID, messageID, senderID, body, type, messageReply } = event;
 
-    // যদি মেসেজটি কোনো রিপ্লাই না হয় অথবা বটের দেওয়া লিস্টের রিপ্লাই না হয়, তবে ইগনোর করবে
     if (type !== "message_reply" || !messageReply || !messageReply.body) return;
     if (!messageReply.body.includes("𝗝𝗢𝗜𝗡 𝗕𝗢𝗫 𝗟𝗜𝗦𝗧")) return;
     if (!body) return;
 
     try {
-      // আবার গ্রুপ লিস্টটি নিয়ে আসা আইডি ম্যাচ করার জন্য
       const inbox = await api.getThreadList(100, null, ['INBOX']);
       const groupList = inbox.filter(group => group.isSubscribed && group.isGroup);
       const ID = groupList.map(group => group.threadID);

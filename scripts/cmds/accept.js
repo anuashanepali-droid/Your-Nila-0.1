@@ -1,9 +1,8 @@
 const moment = require("moment-timezone");
 
-// ---- shared helper: fetch one page of pending friend requests ----
 async function fetchPage(api, cursor) {
   const variables = { input: { scale: 3 } };
-  if (cursor) variables.after = cursor; // pagination cursor, if the API accepts it
+  if (cursor) variables.after = cursor;
 
   const form = {
     av: api.getCurrentUserID(),
@@ -42,8 +41,6 @@ function buildListText(listRequest, pageNum) {
   return msg;
 }
 
-// Sends a page of requests, wires up BOTH onReply (add/del) and
-// onReaction (react = jump to next page) for that message.
 async function sendPage({ api, event, commandName, threadID, listRequest, cursor, hasNextPage, pageNum, author }) {
   const text = buildListText(listRequest, pageNum);
   const footer = `\nReply <add: del> <number: or "all"> to take action.` +
@@ -108,8 +105,6 @@ module.exports = {
     });
   },
 
-  // React to the list message => jump straight to the next batch,
-  // no matter what (doesn't require typing "add all" first).
   onReaction: async function ({ event, Reaction, api, commandName }) {
     const ctx = Reaction;
     if (!ctx || ctx.author !== event.userID) return;
@@ -129,7 +124,6 @@ module.exports = {
       return api.sendMessage("এটাই শেষ ব্যাচ — আর কোনো pending request নেই।", event.threadID);
     }
 
-    // clear old bindings so old message doesn't double-trigger
     global.GoatBot.onReply.delete(ctx.messageID);
     if (global.GoatBot.onReaction) global.GoatBot.onReaction.delete(ctx.messageID);
 
@@ -225,8 +219,6 @@ module.exports = {
     api.sendMessage(resultMsg, event.threadID, event.messageID);
 
     if (isAll) {
-      // "add all" / "del all" => this page is fully handled, clean it
-      // up and automatically pull in the next batch if one exists.
       global.GoatBot.onReply.delete(messageID);
       if (global.GoatBot.onReaction) global.GoatBot.onReaction.delete(messageID);
       api.unsendMessage(messageID);
@@ -256,10 +248,6 @@ module.exports = {
         author
       });
     } else {
-      // Single / specific-number accept => keep the SAME list active
-      // so the user can keep picking more people from it, or react
-      // to move on whenever they're ready. Re-register to be safe in
-      // case the dispatcher auto-clears reply bindings after one use.
       global.GoatBot.onReply.set(messageID, ctx);
       if (global.GoatBot.onReaction) global.GoatBot.onReaction.set(messageID, ctx);
     }

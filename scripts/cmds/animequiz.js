@@ -20,7 +20,7 @@ module.exports = {
     name: "animequiz",
     aliases: ["animeqz", "aniquiz", "aniqz"],
     version: "1.0",
-    author: "Saimx69x",
+    author: "JABED",
     countDown: 10,
     role: 0,
     category: "game",

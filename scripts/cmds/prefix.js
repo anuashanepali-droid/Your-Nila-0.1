@@ -75,7 +75,6 @@ module.exports = {
       fs.writeFileSync(global.client.dirConfig, JSON.stringify(global.GoatBot.config, null, 2));
       return message.reply(getLang("successGlobal", newPrefix));
     } else {
-      // কী-টি সহজ করে দেওয়া হয়েছে যাতে কোর হ্যান্ডলার দ্রুত চিনতে পারে
       await threadsData.set(event.threadID, newPrefix, "data.prefix");
       return message.reply(getLang("successThisThread", newPrefix));
     }
@@ -94,7 +93,6 @@ module.exports = {
       "https://i.imgur.com/W06OhiM.mp4", 
     ];
 
-    // মিডিয়া ডাউনলোডার লজিক (আপনার আগের কোডের মতোই)
     const cacheDir = path.join(__dirname, "cache");
     if (!fs.existsSync(cacheDir)) fs.mkdirSync(cacheDir, { recursive: true });
     const indexFile = path.join(cacheDir, "prefix_media_index.json");

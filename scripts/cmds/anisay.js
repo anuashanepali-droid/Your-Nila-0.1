@@ -9,7 +9,7 @@ module.exports = {
     aliases: ["anisay", "speak"],
     version: "3.2.0",
     role: 0,
-    author: "Rafix4x",
+    author: "JABED",
     countDown: 10,
     category: "media",
     shortDescription: "Text to speech",

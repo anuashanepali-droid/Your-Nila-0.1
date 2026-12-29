@@ -20,7 +20,7 @@ module.exports = {
   config: {
     name: "lyrics",
     aliases: ["lrvideo"],
-    author: "𝗔𝗿𝗮𝗳𝗮𝘁",
+    author: "JABED",
     version: "1.0",
     shortDescription: {
       en: "get lyrics video",

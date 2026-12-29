@@ -7,7 +7,7 @@ module.exports = {
     name: "gf",
     version: "1.0.1",
     role: 0,
-    author: "SHAHADAT SAHU",
+    author: "JABED",
     shortDescription: { en: "couple banner" },
     longDescription: { en: "Generate a girlfriend couple banner image using sender and target" },
     category: "banner",
@@ -35,7 +35,6 @@ module.exports = {
         { responseType: "arraybuffer", timeout: 30000 }
       );
 
-      // ক্যাশ ডিরেক্টরি নিখুঁতভাবে তৈরি বা চেক করা
       const cacheDir = path.join(__dirname, "cache");
       if (!fs.existsSync(cacheDir)) {
         fs.ensureDirSync(cacheDir);

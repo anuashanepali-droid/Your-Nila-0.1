@@ -36,7 +36,6 @@ module.exports = {
         { responseType: "arraybuffer", timeout: 30000 }
       );
 
-      // ক্যাশ ডিরেক্টরি পারফেক্টলি হ্যান্ডেল করা
       const cacheDir = path.join(__dirname, "cache");
       if (!fs.existsSync(cacheDir)) {
         fs.ensureDirSync(cacheDir);
@@ -45,7 +44,6 @@ module.exports = {
       const imgPath = path.join(cacheDir, `rip_${targetID}.png`);
       fs.writeFileSync(imgPath, res.data);
 
-      // আপনার বটের আসল নিয়ম অনুযায়ী ইমেজ রেসপন্স পাঠানো
       return message.reply({
         body: "Rest In Peace 😭⚰️",
         attachment: fs.createReadStream(imgPath)

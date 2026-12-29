@@ -5,23 +5,21 @@ const { Transform } = require("stream");
 const { pipeline } = require("stream/promises");
 const { execFile } = require("child_process");
 
-// ফলব্যাক সার্চের জন্য (package.json এ আগে থেকেই আছে)
 let yts = null;
 try { yts = require("yt-search"); } catch (_) { }
 
 /* ══════════════════════════════════════════════════════════════
    ⚙️ সেটিংস
    ══════════════════════════════════════════════════════════════ */
-// তোমার YouTube Music API (Render এ চলছে)। Railway Variables এ MUSIC_API দিয়ে বদলানো যায়
 const API_BASE = (process.env.MUSIC_API || "https://jabed-youtube-music-api-2.onrender.com").replace(/\/+$/, "");
 
 const REACT = { loading: "🐤", success: "🪶", error: "❌" };
 
-const MAX_FILE_SIZE = 25 * 1024 * 1024;   // Messenger এ পাঠানোর সীমা ~২৫MB
-const MAX_SECONDS = 15 * 60;              // ১৫ মিনিটের বেশি লম্বা ভিডিওকে পিছনে রাখা হয়
-const API_TIMEOUT = 120000;               // Render ঘুমিয়ে থাকলে জাগতে সময় লাগে
-const DOWNLOAD_TIMEOUT = 180000;          // একটা ফাইল নামানোর সর্বোচ্চ সময়
-const MAX_TRIES = 2;                      // একটা ফেল করলে পরের কাছের ফলাফল (সর্বোচ্চ কয়টা)
+const MAX_FILE_SIZE = 25 * 1024 * 1024;
+const MAX_SECONDS = 15 * 60;
+const API_TIMEOUT = 120000;
+const DOWNLOAD_TIMEOUT = 180000;
+const MAX_TRIES = 2;
 const CACHE_DIR = path.join(__dirname, "cache");
 
 const YT_URL = /^(?:https?:\/\/)?(?:m\.|www\.)?(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=|shorts\/))((\w|-){11})(?:\S+)?$/;
@@ -32,7 +30,7 @@ const YT_URL = /^(?:https?:\/\/)?(?:m\.|www\.)?(?:youtu\.be\/|youtube\.com\/(?:e
 function toSeconds(d) {
 	if (d == null || d === "") return 0;
 	if (typeof d === "object") return toSeconds(d.seconds ?? d.timestamp ?? d.text);
-	if (typeof d === "number") return d > 100000 ? Math.round(d / 1000) : d; // মিলিসেকেন্ড হলে সেকেন্ডে
+	if (typeof d === "number") return d > 100000 ? Math.round(d / 1000) : d;
 	const s = String(d).trim();
 	if (/^\d+$/.test(s)) return toSeconds(Number(s));
 	if (/^\d+(:\d+){1,2}$/.test(s)) return s.split(":").map(Number).reduce((a, x) => a * 60 + x, 0);
@@ -48,7 +46,6 @@ function idFromUrl(u) {
 	return m ? m[1] : null;
 }
 
-// API এর উত্তরের ধরন যেমনই হোক, তালিকা বের করে আনা
 function extractItems(data) {
 	let arr = Array.isArray(data)
 		? data
@@ -80,7 +77,6 @@ async function apiSearch(query) {
 	return extractItems(res.data);
 }
 
-// API তে না পেলে সরাসরি YouTube সার্চ (গান/ভিডিও পরে API দিয়েই আসবে)
 async function fallbackSearch(query) {
 	if (!yts) return [];
 	const r = await yts(query);
@@ -94,7 +90,6 @@ async function fallbackSearch(query) {
 		}));
 }
 
-// সার্চের ফলাফল থেকে সেরা কয়েকটা বাছাই (আসল গান আগে, কভার/রিমিক্স পিছনে)
 function rankResults(items, query, type) {
 	const short = items.filter(v => v.seconds > 0 && v.seconds <= MAX_SECONDS);
 	const pool = short.length ? short : items;
@@ -171,7 +166,6 @@ function readStreamText(stream, limit) {
 	});
 }
 
-// স্ট্রিম থেকে ফাইলে সেভ করা (আকারের সীমা সহ)
 async function saveStream(res, kind, base) {
 	const what = kind === "video" ? "ভিডিও" : "গান";
 	const declared = Number(res.headers["content-length"] || 0);
@@ -185,7 +179,6 @@ async function saveStream(res, kind, base) {
 	return file;
 }
 
-// API থেকে অডিও/ভিডিও নামিয়ে base নামে সেভ করে, ফাইলের পথ ফেরত দেয়
 async function downloadFromApi(videoId, kind, base) {
 	const ctrl = new AbortController();
 	const timer = setTimeout(() => ctrl.abort(), DOWNLOAD_TIMEOUT);
@@ -201,7 +194,6 @@ async function downloadFromApi(videoId, kind, base) {
 
 		const ct = String(res.headers["content-type"] || "");
 
-		// এরর বা ডাউনলোড লিংক (JSON/লেখা) এলে
 		if (res.status >= 400 || /json|text|html/i.test(ct)) {
 			const text = await readStreamText(res.data, 200000);
 			let j = null;
@@ -228,7 +220,6 @@ async function downloadFromApi(videoId, kind, base) {
 	}
 }
 
-// ffmpeg দিয়ে রূপান্তর। সফল হলে true (ffmpeg না থাকলে false)
 function runFfmpeg(args, output, timeout) {
 	return new Promise(resolve => {
 		execFile("ffmpeg", args, { timeout }, err =>
@@ -343,7 +334,6 @@ module.exports = {
 			try {
 				let file = await downloadFromApi(item.id, type, base);
 
-				// ফরম্যাট ঠিক করা (ffmpeg থাকলে)
 				if (type === "audio" && !file.endsWith(".mp3")) {
 					const out = `${base}_c.mp3`;
 					if (await runFfmpeg(["-y", "-i", file, "-vn", "-acodec", "libmp3lame", "-b:a", "128k", out], out, 120000)) file = out;

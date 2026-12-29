@@ -103,7 +103,6 @@ async function fetchScreenshotBuffer(targetUrl, preset) {
       }
     }
   } catch (_) {
-    // Fallback to secondary free public screenshot provider
   }
 
   const widthParam = preset.fullPage ? `${preset.width}/fullpage` : `${preset.width}`;

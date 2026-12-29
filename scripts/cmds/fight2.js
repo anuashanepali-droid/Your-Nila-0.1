@@ -2,7 +2,7 @@ module.exports = {
   config: {
     name: "fight2",
     version: "5.1",
-    author: "Aura boy",
+    author: "JABED",
     countDown: 0,
     role: 1,
     shortDescription: "Heavy spam roasting for exactly 5 minutes with mention",
@@ -23,7 +23,6 @@ module.exports = {
       return message.reply("⚠️ সঠিক অপশন ব্যবহার করুন: {pn} on @mention অথবা {pn} off");
     }
 
-    // --- OFF ---
     if (subCmd === "off") {
       if (!global.fight1Status[threadID]) {
         return message.reply("❌ এই গ্রুপে কোনো fight1 চালু নেই!");
@@ -34,12 +33,10 @@ module.exports = {
       return message.reply("🏳️ Fight-1 সফলভাবে বন্ধ করা হয়েছে! গ্রুপ এখন শান্ত।");
     }
 
-    // --- ON ---
     if (global.fight1Status[threadID]) {
       return message.reply("🔥 এই গ্রুপে অলরেডি fight1 চলছে!");
     }
 
-    // টার্গেট খোঁজা
     let targetUID = null;
     let targetName = "তুই";
     const mentionIDs = Object.keys(event.mentions || {});

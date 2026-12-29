@@ -13,7 +13,7 @@ module.exports = {
 	config: {
 		name: "setname",
 		version: "1.5",
-		author: "NTKhang",
+		author: "JABED",
 		countDown: 5,
 		role: 0,
 		description: {
@@ -73,7 +73,7 @@ module.exports = {
 			uids = mentions;
 			const allName = new RegExp(
 				Object.values(event.mentions)
-					.map(name => name.replace(/[-\/\\^$*+?.()|[\]{}]/g, "\\$&")) // fix error when name has special characters
+					.map(name => name.replace(/[-\/\\^$*+?.()|[\]{}]/g, "\\$&"))
 					.join("|")
 				, "g"
 			);

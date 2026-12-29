@@ -6,8 +6,8 @@ module.exports = {
   config: {
     name: "npm",
     version: "1.0.0",
-    role: 2, // শুধু Owner / Admin ব্যবহার করতে পারবে
-    author: "Custom",
+    role: 2,
+    author: "JABED",
     shortDescription: {
       en: "Run npm install commands from bot"
     },
@@ -33,7 +33,7 @@ module.exports = {
 
     const action = args[0].toLowerCase();
 
-    // ========== LIST ==========
+   
     if (action === "list" || action === "ls") {
       return message.reply("⏳ Checking installed packages...", async (err, info) => {
         exec("npm list --depth=0", { cwd: process.cwd(), maxBuffer: 1024 * 1024 * 10 }, (error, stdout, stderr) => {
@@ -43,7 +43,7 @@ module.exports = {
       });
     }
 
-    // ========== INSTALL ==========
+   
     if (action === "install" || action === "i" || action === "add") {
       const packages = args.slice(1);
 
@@ -51,7 +51,7 @@ module.exports = {
         return message.reply("❌ কোনো প্যাকেজের নাম দাও!\nউদাহরণ: .npm install canvas");
       }
 
-      // সিকিউরিটি: শুধু প্যাকেজ নাম allow করবে
+     
       const safePackages = packages.filter(pkg => /^[@a-zA-Z0-9\-_\/\.]+$/.test(pkg));
 
       if (safePackages.length === 0) {
@@ -70,7 +70,7 @@ module.exports = {
           if (stdout) result += `✅ Output:\n${stdout}\n`;
           if (stderr) result += `⚠ stderr:\n${stderr}`;
 
-          // খুব বড় হলে কেটে দিবে
+         
           if (result.length > 15000) {
             result = result.slice(0, 15000) + "\n\n... (output truncated)";
           }
@@ -82,7 +82,7 @@ module.exports = {
       return;
     }
 
-    // ========== UNINSTALL ==========
+   
     if (action === "uninstall" || action === "remove" || action === "rm") {
       const packages = args.slice(1);
 

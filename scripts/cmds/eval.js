@@ -4,9 +4,9 @@ module.exports = {
   config: {
     name: "eval",
     version: "1.8",
-    author: "NTKhang",
+    author: "JABED",
     countDown: 2,
-    role: 4, // শুধুমাত্র বটের প্রধান ওনার ব্যবহার করতে পারবেন
+    role: 4,
     description: {
       vi: "Test code nhanh",
       en: "Test code quickly"
@@ -30,7 +30,7 @@ module.exports = {
   onStart: async function ({ api, args, message, event, threadsData, usersData, dashBoardData, globalData, threadModel, userModel, dashBoardModel, globalModel, role, commandName, getLang }) {
     const { threadID, messageID } = event;
 
-    // চ্যাটে আউটপুট দেখানোর জন্য কাস্টম ফাংশন
+   
     function output(msg) {
       if (typeof msg == "number" || typeof msg == "boolean" || typeof msg == "function")
         msg = msg.toString();
@@ -59,15 +59,15 @@ module.exports = {
       return obj;
     }
 
-    // কোড এক্সিকিউশন ইঞ্জিন
+   
     try {
       const code = args.join(" ");
       if (!code) return api.sendMessage("❌ দয়া করে রান করার জন্য কোনো কোড লিখুন।", threadID, messageID);
       
-      // ইভাল ফাংশন রান করা
+     
       let evalResult = await eval(`(async () => { ${code} })()`);
       
-      // যদি কোড থেকে সরাসরি কোনো রিটার্ন আসে, তবে তা চ্যাটে দেখাবে
+     
       if (evalResult !== undefined) {
         output(evalResult);
       }

@@ -2,9 +2,6 @@ const axios = require("axios");
 const fs = require("fs-extra");
 const path = require("path");
 
-// ====== আপনার GIF-এর লিংক (ibb পেজের লিংক চলবে, কোড নিজে সরাসরি ছবির লিংক বের করে নেবে) ======
-// সরাসরি লিংক (i.ibb.co/...gif) থাকলে সেটা বসালে আরও নির্ভরযোগ্য হবে।
-// নতুন লিংক যোগ করলে প্রতিটার শেষে কমা (,) দেবেন, শুধু সবার শেষটায় লাগবে না।
 const GIF_LINKS = [
 	"https://ibb.co.com/hJ7fjFG4",
 	"https://ibb.co.com/KpGVks5K",
@@ -16,35 +13,31 @@ const GIF_LINKS = [
 	"https://ibb.co.com/Jj9R4bvY"
 ];
 
-// ====== মেইন এডমিন (এই ফাইলে বসানো UID) ======
-// এছাড়া config.json এর adminBot ও devUsers এর সবাইও মেইন এডমিন।
-// মেইন এডমিনরা effect চালাতে পারবে এবং `admin add/remove` দিয়ে এক্সট্রা ইউজার যোগ/বাদ করতে পারবে।
 const MAIN_ADMIN_UIDS = [
 	"61591169410501"
 ];
 
-const SHOW_MS = 3000; // GIF কত মিলিসেকেন্ড দেখা যাবে
+const SHOW_MS = 3000;
 const DATA_FILE = path.join(__dirname, "cache", "effectavatar.json");
 const urlCache = {};
 const lastReplay = {};
 
-// ====== বাবল + GIF এক ছবিতে (ভিডিওর মতো) ======
-const BUBBLE_MODE = true;        // false দিলে আগের মতো আলাদা GIF-পপআপ হবে
-const MAX_W = 640;               // ছবির সর্বোচ্চ প্রস্থ
-const GIF_H = 260;               // উপরের ক্যারেক্টারের উচ্চতা
-const OVERLAP = 18;              // ক্যারেক্টারের পা বাবলের মাথায় কতটা ঢুকবে (পিক্সেল)
-const CHAR_LEFT = 0.35;          // ক্যারেক্টার কোথায় বসবে: 0 = বাঁয়ে, 0.5 = মাঝে, 1 = ডানে
-const MAX_FRAMES = 60;           // GIF-এর ফ্রেম বেশি হলে এর বেশি নেবে না (বট ধীর হয় না)
-const CRACK_CHANCE = 0.4;        // বাবলে ফাটলের নকশা আসার সম্ভাবনা (0 = কখনো না, 1 = সবসময়)
+const BUBBLE_MODE = true;
+const MAX_W = 640;
+const GIF_H = 260;
+const OVERLAP = 18;
+const CHAR_LEFT = 0.35;
+const MAX_FRAMES = 60;
+const CRACK_CHANCE = 0.4;
 const PALETTE = [
-	["#ff6fa5", "#ff3d77"], // গোলাপি
-	["#4aa3ff", "#2f7bff"], // নীল
-	["#ffd24a", "#ff9a2e"], // সোনালি
-	["#ff5a5a", "#d92b2b"], // লাল
-	["#b36bff", "#7b3dff"], // বেগুনি
-	["#3ddc97", "#1fb57a"], // সবুজ
-	["#ff8a3d", "#ff5e1a"], // কমলা
-	["#5ad7ff", "#2fb3e8"]  // আকাশি
+	["#ff6fa5", "#ff3d77"],
+	["#4aa3ff", "#2f7bff"],
+	["#ffd24a", "#ff9a2e"],
+	["#ff5a5a", "#d92b2b"],
+	["#b36bff", "#7b3dff"],
+	["#3ddc97", "#1fb57a"],
+	["#ff8a3d", "#ff5e1a"],
+	["#5ad7ff", "#2fb3e8"]
 ];
 
 let _canvas = null;
@@ -58,7 +51,6 @@ function getCanvas() {
 	return _canvas;
 }
 
-// একটা লেখাকে অক্ষর-অক্ষর ভাগ করে (ইমোজি/যুক্তাক্ষর না ভেঙে)
 function splitChars(str) {
 	try {
 		if (typeof Intl !== "undefined" && Intl.Segmenter) {
@@ -68,7 +60,6 @@ function splitChars(str) {
 	return Array.from(str);
 }
 
-// ফাটলের মতো আঁকাবাঁকা সরু রেখা
 function drawCracks(ctx, w, h) {
 	ctx.strokeStyle = "rgba(0,0,0,0.22)";
 	ctx.lineWidth = 1.6;
@@ -85,7 +76,7 @@ function drawCracks(ctx, w, h) {
 			const len = 14 + Math.random() * 22;
 			x += Math.cos(ang) * len; y += Math.sin(ang) * len;
 			ctx.lineTo(x, y);
-			if (Math.random() < 0.25) { // ছোট শাখা
+			if (Math.random() < 0.25) {
 				const bx = x + Math.cos(ang + 0.9) * 14, by = y + Math.sin(ang + 0.9) * 14;
 				ctx.moveTo(x, y); ctx.lineTo(bx, by); ctx.moveTo(x, y);
 			}
@@ -94,7 +85,6 @@ function drawCracks(ctx, w, h) {
 	}
 }
 
-// লেখা থেকে ঢেউ-কিনারার রঙিন বাবল PNG বানায়
 function renderBubble(text) {
 	const { createCanvas } = getCanvas();
 	const pad = 30, fontSize = 30, lineH = 42, wave = 9;
@@ -131,7 +121,6 @@ function renderBubble(text) {
 	ctx.moveTo(r, 0);
 	ctx.lineTo(w - r, 0); ctx.quadraticCurveTo(w, 0, w, r);
 	ctx.lineTo(w, bottom - r); ctx.quadraticCurveTo(w, bottom, w - r, bottom);
-	// নিচের ঢেউ
 	const steps = Math.max(4, Math.round((w - 2 * r) / 36));
 	const sw = (w - 2 * r) / steps;
 	for (let i = 0; i < steps; i++) {
@@ -143,7 +132,6 @@ function renderBubble(text) {
 	ctx.closePath();
 	ctx.fillStyle = grad; ctx.fill();
 
-	// চকচকে ভাব + (মাঝে মাঝে) ফাটলের নকশা, শুধু বাবলের ভেতরে
 	ctx.save();
 	ctx.clip();
 	const gloss = ctx.createLinearGradient(0, 0, 0, h * 0.55);
@@ -158,8 +146,6 @@ function renderBubble(text) {
 	return { png: canvas.toBuffer("image/png"), width: w, height: h };
 }
 
-// ক্যারেক্টার বাবলের ওপর দাঁড়িয়ে আছে, পা সামান্য বাবলে ঢোকা (ভিডিওর মতো)।
-// ক্যারেক্টার বাবলের সামনে থাকে, প্রতিটা ফ্রেম আলাদা করে জোড়া লাগানো হয়।
 async function composeGifOverlap(gifBuf, bubble) {
 	const sharp = require("sharp");
 	const meta = await sharp(gifBuf, { animated: true }).metadata();
@@ -197,7 +183,6 @@ async function composeGifOverlap(gifBuf, bubble) {
 		.toBuffer();
 }
 
-// আগের সরল পদ্ধতি (ওপরে ক্যারেক্টার, নিচে বাবল): নতুন পদ্ধতি না চললে এটা কাজে লাগে
 async function composeGifStacked(gifBuf, bubble) {
 	const sharp = require("sharp");
 	const meta = await sharp(gifBuf, { animated: true }).metadata();
@@ -221,7 +206,6 @@ async function composeGif(gifBuf, bubble) {
 	catch (e) { return await composeGifStacked(gifBuf, bubble); }
 }
 
-// ====== GIF ডাউনলোড: মেমরি + ডিস্কে জমিয়ে রাখে, একটা ব্যর্থ হলে আরেকটা চেষ্টা করে ======
 const GIF_DIR = path.join(__dirname, "cache", "effectavatar_gifs");
 const gifBufCache = {};
 
@@ -237,7 +221,7 @@ async function fetchGifBuffer(link) {
 		}
 	} catch (e) { }
 	let lastErr;
-	for (let t = 0; t < 2; t++) { // প্রতি লিংকে ২ বার চেষ্টা
+	for (let t = 0; t < 2; t++) {
 		try {
 			delete urlCache[link];
 			const url = await resolveUrl(link);
@@ -253,13 +237,11 @@ async function fetchGifBuffer(link) {
 	throw lastErr;
 }
 
-// লিংকগুলো এলোমেলো ক্রমে সাজায়, যেগুলো আগে থেকেই জমানো আছে সেগুলো আগে
 function orderedLinks() {
 	const arr = GIF_LINKS.slice().sort(() => Math.random() - 0.5);
 	return arr.sort((a, b) => (gifBufCache[b] ? 1 : 0) - (gifBufCache[a] ? 1 : 0) + (Math.random() - 0.5) * 0.01);
 }
 
-// পিছনে চুপচাপ সব GIF নামিয়ে রাখে, যাতে পরে আর দেরি/ব্যর্থতা না হয়
 async function warmGifs() {
 	for (const link of GIF_LINKS) {
 		try { await fetchGifBuffer(link); }
@@ -274,7 +256,6 @@ function bufferStream(buf, name) {
 	return s;
 }
 
-// উত্তর দিলে রেজাল্ট, কোনো কারণে না পারলে null (তখন সাধারণ লেখা যাবে)
 async function sendBubble(origReply, form, cb) {
 	const body = typeof form === "string" ? form : (form && form.body);
 	if (!body || typeof body !== "string" || body.length > 1500) return null;
@@ -284,7 +265,6 @@ async function sendBubble(origReply, form, cb) {
 	try { bubble = renderBubble(body); }
 	catch (e) { console.error("[effectavatar] bubble render failed:", e && e.message); return null; }
 
-	// একটা GIF ব্যর্থ হলে পরেরটা, সর্বোচ্চ ৪টা পর্যন্ত চেষ্টা
 	const links = orderedLinks().slice(0, 4);
 	let out = null;
 	for (const link of links) {
@@ -301,7 +281,6 @@ async function sendBubble(origReply, form, cb) {
 	catch (e) { console.error("[effectavatar] send failed:", e && e.message); return null; }
 }
 
-// ====== ডেটা ফাইল: effect-ওয়ালা কমান্ড + এক্সট্রা ইউজার (UID) ======
 function loadData() {
 	try {
 		const d = fs.readJsonSync(DATA_FILE);
@@ -338,7 +317,6 @@ async function resolveUrl(link) {
 	return url;
 }
 
-// GIF পাঠায়, SHOW_MS পর মুছে দেয়
 async function showGif(api, threadID) {
 	try {
 		const link = GIF_LINKS[Math.floor(Math.random() * GIF_LINKS.length)];
@@ -373,9 +351,9 @@ function hook(name) {
 				if (!used) {
 					used = true;
 					if (BUBBLE_MODE) res = await sendBubble(origReply, form, cb);
-					else await showGif(api, event.threadID); // GIF আগে, লেখা পরে
+					else await showGif(api, event.threadID);
 				}
-				if (!res) res = await origReply(form, cb);   // বাবল না বানাতে পারলে সাধারণ লেখা
+				if (!res) res = await origReply(form, cb);
 				try {
 					if (!BUBBLE_MODE && res && res.messageID && global.GoatBot.onReaction) {
 						global.GoatBot.onReaction.set(res.messageID, {
@@ -405,8 +383,6 @@ function installAll() {
 	for (const name of loadList()) hook(name);
 }
 
-// ====== অনুমতি ======
-// মেইন এডমিন: এই ফাইলের MAIN_ADMIN_UIDS + config.json এর adminBot ও devUsers
 function isMainAdmin(senderID) {
 	const id = String(senderID);
 	if (MAIN_ADMIN_UIDS.map(String).includes(id)) return true;
@@ -417,7 +393,6 @@ function isMainAdmin(senderID) {
 	}
 	catch (e) { return false; }
 }
-// effect কমান্ড চালাতে পারবে: মেইন এডমিন অথবা `admin add` দিয়ে যোগ করা এক্সট্রা ইউজার
 function canUse(senderID) {
 	return isMainAdmin(senderID) || loadData().admins.includes(String(senderID));
 }
@@ -429,8 +404,6 @@ module.exports = {
 		version: "1.4",
 		author: "JABED",
 		countDown: 3,
-		// অনুমতি-চেক নিচে কোডের ভেতরেই হয় (মেইন এডমিন + এক্সট্রা ইউজার), তাই এখানে onStart: 0
-		// onChat/onReaction সবার জন্য খোলা, কারণ ওগুলো ভেতরের কাজ।
 		role: { onStart: 0, onChat: 0, onReaction: 0 },
 		description: { en: "Add a GIF popup effect (shown 3s) to chosen commands (main admins + added users only)" },
 		category: "owner",
@@ -445,7 +418,6 @@ module.exports = {
 	},
 
 	onLoad: function () {
-		// অন্য কমান্ড লোড হওয়ার পর হুক বসাতে একটু দেরি
 		setTimeout(installAll, 10000);
 		setTimeout(() => { warmGifs().catch(() => { }); }, 15000);
 	},
@@ -455,13 +427,11 @@ module.exports = {
 	},
 
 	onStart: async function ({ args, message, event }) {
-		// নিরাপত্তা: মেইন এডমিন বা যোগ করা এক্সট্রা ইউজার ছাড়া কেউ চালাতে পারবে না
 		if (!canUse(event && event.senderID))
 			return message.reply("⛔ এই কমান্ড শুধু বটের এডমিন ও অনুমতি পাওয়া ইউজাররা ব্যবহার করতে পারবেন।");
 
 		const sub = (args[0] || "").toLowerCase();
 
-		// ---- এক্সট্রা ইউজার ম্যানেজ ----
 		if (sub === "admin") {
 			const act = (args[1] || "").toLowerCase();
 			const data = loadData();
@@ -472,7 +442,6 @@ module.exports = {
 					: "কোনো এক্সট্রা ইউজার নেই।");
 			}
 
-			// যোগ/বাদ শুধু মেইন এডমিন
 			if (!isMainAdmin(event.senderID))
 				return message.reply("⛔ এক্সট্রা ইউজার যোগ/বাদ শুধু বটের মেইন এডমিন করতে পারবেন।");
 
@@ -501,7 +470,6 @@ module.exports = {
 			return message.reply("✅ বাদ দেওয়া হলো:\n" + removed.join("\n"));
 		}
 
-		// ---- effect ম্যানেজ ----
 		const list = loadList();
 
 		if (sub === "list") {
@@ -534,7 +502,6 @@ module.exports = {
 		return message.reply(`✅ ${real} কমান্ডে effect বন্ধ হলো।`);
 	},
 
-	// effect-ওয়ালা মেসেজে কেউ রিঅ্যাক্ট করলে GIF আবার দেখাবে
 	onReaction: async function ({ event, api }) {
 		const key = event.messageID;
 		const now = Date.now();

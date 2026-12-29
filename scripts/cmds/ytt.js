@@ -9,16 +9,15 @@ const os = require("os");
 /* ══════════════════════════════════════════════════════════════
    ⚙️ সেটিংস
    ══════════════════════════════════════════════════════════════ */
-// তোমার YouTube Music API (Render এ চলছে)। Railway Variables এ MUSIC_API দিয়ে বদলানো যায়
 const API = (process.env.MUSIC_API || "https://jabed-all-server-production.up.railway.app/apps/music").replace(/\/+$/, "");
 
-const MAX_SIZE = 25 * 1024 * 1024;       // Messenger এ পাঠানোর সীমা ~২৫MB
-const MAX_RESULTS = 8;                   // কয়টা ফলাফল দেখাবে
-const SEARCH_TIMEOUT = 120000;           // Render ঘুমিয়ে থাকলে জাগতে সময় লাগে
-const INFO_TIMEOUT = 15000;              // একটা ভিডিওর তথ্য আনার সর্বোচ্চ সময়
-const THUMB_TIMEOUT = 8000;              // একটা থাম্বনেইল নামানোর সর্বোচ্চ সময়
-const DOWNLOAD_TIMEOUT = 180000;         // ভিডিও নামানোর সর্বোচ্চ সময়
-const REPLY_EXPIRE = 3 * 60 * 1000;      // search result ৩ মিনিট পর নিজে unsend হবে
+const MAX_SIZE = 25 * 1024 * 1024;
+const MAX_RESULTS = 8;
+const SEARCH_TIMEOUT = 120000;
+const INFO_TIMEOUT = 15000;
+const THUMB_TIMEOUT = 8000;
+const DOWNLOAD_TIMEOUT = 180000;
+const REPLY_EXPIRE = 3 * 60 * 1000;
 const CACHE = path.join(__dirname, "cache");
 
 /* ══════════════════════════════════════════════════════════════
@@ -34,7 +33,7 @@ function parseDuration(value) {
 		value = value.timestamp || value.duration || "";
 	}
 
-	if (typeof value === "number") return value > 100000 ? Math.round(value / 1000) : value; // মিলিসেকেন্ড হলে সেকেন্ডে
+	if (typeof value === "number") return value > 100000 ? Math.round(value / 1000) : value;
 	if (!value) return 0;
 
 	if (/^\d+(\.\d+)?$/.test(String(value))) return Number(value);
@@ -114,7 +113,6 @@ function getResults(data) {
 	return Array.isArray(results) ? results : [];
 }
 
-// একসাথে কয়েকটা কাজ চালানো (ক্রমে নয়, তাই দ্রুত)। ফলাফল আগের ক্রমেই থাকে
 async function mapLimit(items, limit, fn) {
 	const out = new Array(items.length);
 	let next = 0;
@@ -227,7 +225,6 @@ function videoExt(ct) {
 	return "mp4";
 }
 
-// স্ট্রিম থেকে ফাইলে সেভ (আকারের সীমা সহ)
 async function saveStream(res, base) {
 	const declared = Number(res.headers["content-length"] || 0);
 	if (declared > MAX_SIZE) {
@@ -240,7 +237,6 @@ async function saveStream(res, base) {
 	return file;
 }
 
-// API থেকে ভিডিও নামানো, ফাইলের পথ ফেরত দেয়
 async function downloadVideo(videoId, base) {
 	const ctrl = new AbortController();
 	const timer = setTimeout(() => ctrl.abort(), DOWNLOAD_TIMEOUT);
@@ -256,7 +252,6 @@ async function downloadVideo(videoId, base) {
 
 		const ct = String(res.headers["content-type"] || "");
 
-		// এরর বা ডাউনলোড লিংক (JSON/লেখা) এলে
 		if (res.status >= 400 || /json|text|html/i.test(ct)) {
 			const text = await readStreamText(res.data, 200000);
 			let j = null;
@@ -282,7 +277,6 @@ async function downloadVideo(videoId, base) {
 	}
 }
 
-// ffmpeg দিয়ে mp4 বানানো (webm হলে)। সফল হলে true, ffmpeg না থাকলে false
 function toMp4(input, output) {
 	return new Promise(resolve => {
 		execFile(
@@ -294,7 +288,6 @@ function toMp4(input, output) {
 	});
 }
 
-// ফাইল পাঠানোর স্ট্রিমে এরর এলে (যেমন ফাইল আগে মুছে গেলে) বট যেন ক্র্যাশ না করে
 function safeStream(file) {
 	const s = fs.createReadStream(file);
 	s.on("error", () => { });
@@ -316,7 +309,6 @@ function removeByPrefix(base) {
 	} catch (_) { }
 }
 
-// বাংলা অঙ্ক (১২৩) কে ইংরেজি অঙ্কে (123)
 function normalizeDigits(str) {
 	return String(str || "").replace(/[০-৯]/g, d => String("০১২৩৪৫৬৭৮৯".indexOf(d)));
 }
@@ -609,7 +601,6 @@ module.exports = {
 		let imageFiles = [];
 
 		try {
-			// -s থাকলে Shorts
 			let isShort = false;
 			const words = [];
 			for (const a of args) {
@@ -641,7 +632,6 @@ module.exports = {
 			ensureCache();
 			react(api, "🔎", event.messageID);
 
-			// ভিডিও আর Shorts এর আলাদা API রুট
 			const endpoint = isShort ? "/api/shorts" : "/api/search";
 
 			const search = await axios.get(`${API}${endpoint}`, {
@@ -651,7 +641,6 @@ module.exports = {
 
 			const rawResults = getResults(search.data);
 
-			// ID আছে এমন ফলাফল, ডুপ্লিকেট ছাড়া, প্রথম MAX_RESULTS টা
 			const seen = new Set();
 			const candidates = [];
 			for (const item of rawResults) {

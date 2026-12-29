@@ -11,7 +11,7 @@ module.exports = {
   config: {
     name: "gen",
     version: "1.0.0",
-    author: "🔰𝐑𝐀𝐇𝐀𝐓 𝐈𝐒𝐋𝐀𝐌🔰",
+    author: "JABED",
     countDown: 10,
     role: 0,
 
@@ -37,9 +37,6 @@ module.exports = {
       messageReply
     } = event;
 
-    // =========================
-    // Check replied message
-    // =========================
 
     if (
       !messageReply ||
@@ -55,9 +52,6 @@ module.exports = {
       );
     }
 
-    // =========================
-    // Find image attachment
-    // =========================
 
     const attachment = messageReply.attachments.find(
       (a) =>
@@ -82,9 +76,6 @@ module.exports = {
       );
     }
 
-    // =========================
-    // Get prompt
-    // =========================
 
     const prompt = (args || [])
       .join(" ")
@@ -109,9 +100,6 @@ module.exports = {
     let tempFilePath = null;
 
     try {
-      // =========================
-      // Wait message
-      // =========================
 
       waitMessageID = await new Promise((resolve) => {
         api.sendMessage(
@@ -126,9 +114,6 @@ module.exports = {
         );
       });
 
-      // =========================
-      // Download image
-      // =========================
 
       const imageResponse = await axios.get(
         imageUrl,
@@ -142,9 +127,6 @@ module.exports = {
         imageResponse.data
       );
 
-      // =========================
-      // Create FormData
-      // =========================
 
       const form = new FormData();
 
@@ -160,9 +142,6 @@ module.exports = {
       form.append("prompt", prompt);
       form.append("mode", "image");
 
-      // =========================
-      // Generate video
-      // =========================
 
       const genResponse = await axios.post(
         GENERATE_ENDPOINT,
@@ -188,9 +167,6 @@ module.exports = {
           "content-type"
         ] || "";
 
-      // =========================
-      // API JSON error
-      // =========================
 
       if (
         contentType.includes(
@@ -218,9 +194,6 @@ module.exports = {
         );
       }
 
-      // =========================
-      // Validate video response
-      // =========================
 
       if (
         genResponse.status < 200 ||
@@ -239,9 +212,6 @@ module.exports = {
         );
       }
 
-      // =========================
-      // Get extension
-      // =========================
 
       const ext =
         (
@@ -252,9 +222,6 @@ module.exports = {
           .split(";")[0]
           .trim();
 
-      // =========================
-      // Save video temporarily
-      // =========================
 
       const videoBuffer = Buffer.from(
         genResponse.data
@@ -272,9 +239,6 @@ module.exports = {
         videoBuffer
       );
 
-      // =========================
-      // Send video
-      // =========================
 
       await new Promise(
         (resolve, reject) => {
@@ -305,9 +269,6 @@ module.exports = {
         }
       );
 
-      // =========================
-      // Remove wait message
-      // =========================
 
       if (waitMessageID) {
         try {
@@ -325,7 +286,6 @@ module.exports = {
           error
       );
 
-      // Remove wait message
       if (waitMessageID) {
         try {
           api.unsendMessage(
@@ -342,9 +302,6 @@ module.exports = {
       );
 
     } finally {
-      // =========================
-      // Cleanup temporary file
-      // =========================
 
       if (tempFilePath) {
         fs.unlink(

@@ -1,9 +1,6 @@
 const SUPPORT_INVITE =
   "https://m.me/j/AbZuPvoJfy0AMP4k/?send_source=gc%3Acopy_invite_link_t";
 
-// Optional: put your Support group Thread ID here for auto-add.
-// Example: "1234567890123456"
-// Leave empty ("") to only send the invite link.
 const SUPPORT_THREAD_ID = "";
 
 module.exports = {
@@ -11,7 +8,7 @@ module.exports = {
     name: "support",
     aliases: ["sp", "helpsupport", "joinsupport"],
     version: "1.0.0",
-    author: "Banu",
+    author: "JABED",
     countDown: 5,
     role: 0,
     description: {
@@ -28,7 +25,6 @@ module.exports = {
   onStart: async function ({ api, event, message }) {
     const { senderID, threadID, messageID } = event;
 
-    // 1) If SUPPORT_THREAD_ID is set → try direct add
     if (SUPPORT_THREAD_ID && /^\d+$/.test(String(SUPPORT_THREAD_ID))) {
       try {
         const info = await api.getThreadInfo(SUPPORT_THREAD_ID);
@@ -62,12 +58,10 @@ module.exports = {
             `লিংক (প্রয়োজনে): ${SUPPORT_INVITE}`
         );
       } catch (err) {
-        // Fall through to invite link
         console.error("[support] addUserToGroup failed:", err?.message || err);
       }
     }
 
-    // 2) Fallback / default — send invite link (always works)
     return message.reply(
       "🆘 𝗦𝗨𝗣𝗣𝗢𝗥𝗧 𝗚𝗥𝗢𝗨𝗣\n" +
         "━━━━━━━━━━━━━━\n" +

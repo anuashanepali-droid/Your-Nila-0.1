@@ -20,7 +20,6 @@ const BROWSER_HEADERS = {
   Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
 };
 
-// ---------- Pinterest: কোনো তৃতীয়-পক্ষ API লাগে না, সরাসরি পেজ থেকে ভিডিও বের করে ----------
 async function resolvePinterestShortlink(url) {
   if (!/pin\.it/i.test(url)) return url;
   const res = await axios.get(url, {
@@ -64,7 +63,6 @@ function extractFromMetaTags(html) {
 }
 
 function extractFromInlineJson(html) {
-  // Pinterest মাঝে মাঝে video_list/videoUrl সরাসরি স্ক্রিপ্টের ভেতরে embed করে রাখে
   const match = html.match(/"url"\s*:\s*"(https:[^"]+\.mp4[^"]*)"/i);
   if (match) return match[1].replace(/\\u002F/g, "/").replace(/\\\//g, "/");
   return null;
@@ -84,7 +82,6 @@ async function pinterestDownload(originalUrl) {
   return videoUrl;
 }
 
-// ---------- অন্যান্য প্ল্যাটফর্ম: বিদ্যমান aggregator, কিন্তু স্পষ্ট ডায়াগনস্টিক সহ ----------
 async function aggregatorDownload(link) {
   const base = await baseApiUrl();
   const apiUrl = `${base}/api/download?url=${encodeURIComponent(link)}`;

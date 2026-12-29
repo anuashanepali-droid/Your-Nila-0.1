@@ -26,7 +26,7 @@ module.exports = {
   config: {
     name: "nijix",
     version: "1.1",
-    author: "Vincenzo",
+    author: "JABED",
     description: {
       en: "Anime-style image generation with style, preset, and aspect ratio support."
     },
@@ -97,7 +97,7 @@ module.exports = {
     };
 
     const styles = {
-      "0": { prompt: "", negative_prompt: "" }, // do nothing if style is 0
+      "0": { prompt: "", negative_prompt: "" },
       "1": {
         prompt: `${prompt}, cinematic still, emotional, harmonious, vignette, highly detailed, high budget, bokeh, cinemascope, moody, epic, gorgeous, film grain, grainy, perfect eyes, exclusive eyes`,
         negative_prompt: "nsfw, cartoon, graphic, text, painting, crayon, graphite, abstract, glitch, deformed, mutated, ugly, disfigured"

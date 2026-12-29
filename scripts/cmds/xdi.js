@@ -7,7 +7,7 @@ module.exports = {
   config: {
     name: "xdi",
     version: "1.0",
-    author: "EryXenX",
+    author: "JABED",
     countDown: 5,
     role: 0,
     shortDescription: "Doge comparison meme",
@@ -72,10 +72,8 @@ module.exports = {
         ctx.restore();
       };
 
-      // Top circle: command sender
       drawAvatarInCircle(avatarTop, 140, 60, 62);
 
-      // Bottom circle: replied/mentioned target
       drawAvatarInCircle(avatarBottom, 108, 425, 48);
 
       const cacheDir = path.join(__dirname, "cache");

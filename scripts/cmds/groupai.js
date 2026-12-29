@@ -92,7 +92,6 @@ function addMessage(threadID, name, body, id) {
 
   if (th.messages.length > MAX_MSGS) th.messages.shift();
 
-  // Topic extraction
   const words = body.toLowerCase().split(/\s+/);
   for (const word of words) {
     if (word.length > 3) {
@@ -100,7 +99,6 @@ function addMessage(threadID, name, body, id) {
     }
   }
 
-  // Simple event detection
   const lower = body.toLowerCase();
   const eventKeywords = {
     negative: ["খারাপ", "গালি", "মারামারি", "ঝগড়া", "বিরক্ত", "hate", "fight", "angry"],
@@ -195,19 +193,16 @@ ${topTopics}`
     );
   },
 
-  // শুধু ডেটা জমা করবে, কোনো রিপ্লাই দেবে না
   onChat: async function ({ api, event, usersData }) {
     if (!event.body?.trim()) return;
 
     const { threadID, senderID, body } = event;
     const botID = api.getCurrentUserID();
 
-    // বট নিজে কথা বললে স্কিপ
     if (senderID === botID) return;
 
     const th = getThread(threadID);
 
-    // সদস্যের নাম সেভ
     if (!th.members[senderID]) {
       try {
         const name = await usersData.getName(senderID);
@@ -218,6 +213,5 @@ ${topTopics}`
     const senderName = th.members[senderID] || "সদস্য";
     addMessage(threadID, senderName, body, senderID);
 
-    // এখানে কোনো রিপ্লাই নেই
   }
 };

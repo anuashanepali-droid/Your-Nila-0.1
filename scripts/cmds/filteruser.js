@@ -6,7 +6,7 @@ module.exports = {
 	config: {
 		name: "filteruser",
 		version: "1.6",
-		author: "NTKhang",
+		author: "JABED",
 		countDown: 5,
 		role: 1,
 		description: {
@@ -96,7 +96,6 @@ module.exports = {
 		const membersCountLess = threadData.members.filter(member =>
 			member.count < minimum
 			&& member.inGroup == true
-			// ignore bot and admin box
 			&& member.userID != botID
 			&& !threadData.adminIDs.some(id => id == member.userID)
 		);

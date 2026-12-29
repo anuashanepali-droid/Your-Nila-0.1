@@ -5,7 +5,7 @@ module.exports = {
 	config: {
 		name: "delete",
 		version: "1.0",
-		author: "NeoKEX",
+		author: "JABED",
 		countDown: 5,
 		role: 2,
 		description: {
@@ -43,12 +43,10 @@ module.exports = {
 		const commandPath = path.join(__dirname, `${commandName}.js`);
 
 		try {
-			// Check if file exists
 			if (!fs.existsSync(commandPath)) {
 				return message.reply(getLang("notFound", commandName));
 			}
 
-			// Delete the file
 			fs.unlinkSync(commandPath);
 			
 			return message.reply(getLang("deleted", commandName));

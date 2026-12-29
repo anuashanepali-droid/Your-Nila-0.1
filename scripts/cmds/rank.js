@@ -29,7 +29,7 @@ module.exports = {
 	config: {
 		name: "rank",
 		version: "1.7",
-		author: "NTKhang",
+		author: "JABED",
 		countDown: 5,
 		role: 0,
 		description: {
@@ -626,8 +626,6 @@ class RankCard {
 		const xyAvatar = heightCard / 2;
 		const resizeAvatar = 60 * percentage(heightCard);
 
-		// Kẽ đường ngang ở giữa
-		// Draw a horizontal line in the middle
 		const widthLineBetween = 58 * percentage(widthCard);
 		const heightLineBetween = 2 * percentage(heightCard);
 
@@ -674,8 +672,6 @@ class RankCard {
 			ctx.rect(xyAvatar + resizeAvatar / 2, heightCard / 2 - heightLineBetween / 2, widthLineBetween, heightLineBetween);
 		ctx.fill();
 
-		// Kẽ đường chéo ở cuối
-		// Draw a slant at the end
 		ctx.beginPath();
 		if (!isUrl(line_color)) {
 			ctx.moveTo(xyAvatar + resizeAvatar / 2 + widthLineBetween + edge, 0);
@@ -684,21 +680,15 @@ class RankCard {
 			ctx.stroke();
 		}
 
-		// Xóa nền vị trí đặt avatar
-		// Remove background of avatar placement
 		ctx.beginPath();
 		if (!isUrl(line_color))
 			ctx.arc(xyAvatar, xyAvatar, resizeAvatar / 2 + heightLineBetween, 0, 2 * Math.PI);
 		ctx.fill();
 		ctx.globalCompositeOperation = "destination-out";
 
-		// Xóa xung quanh sub card
-		// Remove around sub card
 		ctx.fillRect(0, 0, widthCard, alignRim);
 		ctx.fillRect(0, heightCard - alignRim, widthCard, alignRim);
 
-		// Xóa nền tại vị trí đặt thanh Exp
-		// Remove the background at the location where the Exp bar is located
 		const radius = 6 * percentage(heightCard);
 		const xStartExp = (25 + 1.5) * percentage(widthCard),
 			yStartExp = 67 * percentage(heightCard),
@@ -707,8 +697,6 @@ class RankCard {
 		ctx.globalCompositeOperation = "source-over";
 		centerImage(ctx, await Canvas.loadImage(avatar), xyAvatar, xyAvatar, resizeAvatar, resizeAvatar);
 
-		// Vẽ thanh Exp
-		// Draw Exp bar
 		if (!isUrl(expNextLevel_color)) {
 			ctx.beginPath();
 			ctx.fillStyle = checkGradientColor(ctx, expNextLevel_color, xStartExp, yStartExp, xStartExp + widthExp, yStartExp);
@@ -740,8 +728,6 @@ class RankCard {
 		}
 
 
-		// Exp hiện tại
-		// Current Exp
 		const widthExpCurrent = (100 / expNextLevel * exp) * percentage(widthExp);
 		if (!isUrl(exp_color)) {
 			ctx.fillStyle = checkGradientColor(ctx, exp_color, xStartExp, yStartExp, xStartExp + widthExp, yStartExp);
@@ -781,8 +767,6 @@ class RankCard {
 
 		ctx.textAlign = "end";
 
-		// Vẽ chữ Rank
-		// Draw rank text
 		ctx.font = autoSizeFont(18.4 * percentage(widthCard), maxSizeFont_Rank, rank, ctx, this.fontName);
 		const metricsRank = ctx.measureText(rank);
 		ctx.fillStyle = checkGradientColor(ctx, rank_color || text_color,
@@ -793,7 +777,6 @@ class RankCard {
 		);
 		ctx.fillText(rank, 94 * percentage(widthCard), 76 * percentage(heightCard));
 
-		// Draw Level text
 		const textLevel = `Lv ${level}`;
 		ctx.font = autoSizeFont(9.8 * percentage(widthCard), maxSizeFont_Level, textLevel, ctx, this.fontName);
 		const metricsLevel = ctx.measureText(textLevel);
@@ -809,7 +792,6 @@ class RankCard {
 		ctx.font = autoSizeFont(52.1 * percentage(widthCard), maxSizeFont_Name, name, ctx, this.fontName);
 		ctx.textAlign = "center";
 
-		// Draw Name
 		const metricsName = ctx.measureText(name);
 		ctx.fillStyle = checkGradientColor(ctx, name_color || text_color,
 			47.5 * percentage(widthCard) - metricsName.width / 2,
@@ -819,7 +801,6 @@ class RankCard {
 		);
 		ctx.fillText(name, 47.5 * percentage(widthCard), 40 * percentage(heightCard));
 
-		// Draw Exp text
 		const textExp = `Exp ${exp}/${expNextLevel}`;
 		ctx.font = autoSizeFont(49 * percentage(widthCard), maxSizeFont_Exp, textExp, ctx, this.fontName);
 		const metricsExp = ctx.measureText(textExp);
@@ -857,8 +838,6 @@ class RankCard {
 			ctx.fillStyle = checkGradientColor(ctx, main_color, 0, 0, widthCard, heightCard);
 			drawSquareRounded(ctx, 0, 0, widthCard, heightCard, radius, main_color);
 		}
-		// return canvas.toBuffer();
-		// return stream
 		return canvas.createPNGStream();
 	}
 }
@@ -933,7 +912,6 @@ function centerImage(ctx, img, xCenter, yCenter, w, h) {
 
 function autoSizeFont(maxWidthText, maxSizeFont, text, ctx, fontName) {
 	let sizeFont = 0;
-	// eslint-disable-next-line no-constant-condition
 	while (true) {
 		sizeFont += 1;
 		ctx.font = sizeFont + "px " + fontName;

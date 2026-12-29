@@ -5,7 +5,7 @@ module.exports = {
     name: "nanobanana",
     aliases: ["nanob", "nbedit", "edit"],
     version: "1.0",
-    author: "Neoaz ゐ", //API by RIFAT
+    author: "JABED",
     countDown: 10,
     role: 0,
     shortDescription: { en: "Generate or edit image with Nano Banana" },

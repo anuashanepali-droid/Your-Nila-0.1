@@ -19,7 +19,7 @@ config: {
 name: "fun",
 aliases: ["dig", "funny"],
 version: "1.7",
-author: "MahMUD",
+author: "JABED",
 role: 0,
 category: "fun",
 cooldown: 10,

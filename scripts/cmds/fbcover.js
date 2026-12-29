@@ -197,7 +197,6 @@ async function resolveAvatarImage(uid, usersData) {
 async function drawCircularAvatar(ctx, avatarImg, x, y, radius, borderColor, fallbackLabel = "FB") {
   ctx.save();
 
-  // Outer accent ring and subtle glow ring
   ctx.beginPath();
   ctx.arc(x, y, radius + 7, 0, Math.PI * 2);
   ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
@@ -208,7 +207,6 @@ async function drawCircularAvatar(ctx, avatarImg, x, y, radius, borderColor, fal
   ctx.fillStyle = borderColor;
   ctx.fill();
 
-  // Circular clip strictly for the profile picture
   ctx.save();
   ctx.beginPath();
   ctx.arc(x, y, radius, 0, Math.PI * 2);

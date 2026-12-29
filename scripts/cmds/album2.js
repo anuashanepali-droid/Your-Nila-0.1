@@ -13,11 +13,11 @@ module.exports = {
   config: {
     name: "album2",
     version: "1.0.0",
-    role: 0, // Goat-Bot-V2 uses "role" instead of "hasPermssion" (0 = everyone, 1 = group admin, 2 = bot admin)
-    author: "Dipto Modified By SAHU",
-    countDown: 5, // Goat-Bot-V2 uses "countDown" instead of "cooldowns"
+    role: 0,
+    author: "JABED",
+    countDown: 5,
     description: "Displays album options for selection.",
-    category: "media", // Goat-Bot-V2 categories are conventionally lowercase
+    category: "media",
     guide: {
       en:
         "{pn} to see the list\n" +
@@ -67,11 +67,8 @@ module.exports = {
         "║ ◀️ উদাহরণস্বরূপ: 11\n" +
         "╚══════════════════════╝";
 
-      // message.reply returns the sent message's info (contains messageID)
       const info = await message.reply(msg);
 
-      // Goat-Bot-V2 registers reply-listeners on global.GoatBot.onReply (a Map),
-      // keyed by the sent message's messageID
       global.GoatBot.onReply.set(info.messageID, {
         commandName: this.config.name,
         messageID: info.messageID,
@@ -81,7 +78,6 @@ module.exports = {
       return;
     }
 
-    // ------------ Video Add via URL ------------
     const d1 = args[1] ? args[1].toLowerCase() : (args[0] ? args[0].toLowerCase() : "");
     const validCommands = [
       "cartoon", "photo", "lofi", "sad", "islamic", "funny", "horny",
@@ -140,11 +136,9 @@ module.exports = {
   },
 
   onReply: async function ({ api, event, Reply, message }) {
-    // Only the original requester's reply should be processed
     if (event.senderID !== Reply.author) return;
     if (event.type !== "message_reply") return;
 
-    // remove the original prompt message (equivalent to api.unsendMessage(handleReply.messageID))
     api.unsendMessage(Reply.messageID);
 
     const admin = "61591169410501";
@@ -200,7 +194,6 @@ module.exports = {
       });
       fs.unlinkSync(filename);
 
-      // done handling this reply chain, remove it from the onReply map
       global.GoatBot.onReply.delete(Reply.messageID);
     } catch (error) {
       console.error(error);

@@ -20,16 +20,16 @@ const fs = require("fs");
 const path = require("path");
 
 /* ============================== SETTINGS ============================== */
-const BASE_URL = "https://jabed-all-server-production.up.railway.app/apps/aura";   // your Goat Studio address (no trailing slash)
-const API_KEY = "";                                    // gcs_…  (needs generate + read + write)
-const AUTHOR = "Jabed";                                // every command made here gets this author
+const BASE_URL = "https://jabed-all-server-production.up.railway.app/apps/aura";
+const API_KEY = "";
+const AUTHOR = "Jabed";
 /* ====================================================================== */
 
-const RECENT_MS = 60 * 60 * 1000;                      // "raw" / "file" without a name work for 1 hour
+const RECENT_MS = 60 * 60 * 1000;
 const SUBS = ["help", "list", "raw", "file", "improve", "tested", "status"];
 
-const results = new Map();        // bot messageID -> { id, name }
-const lastByThread = new Map();   // threadID      -> { id, name, at }
+const results = new Map();
+const lastByThread = new Map();
 
 /* ------------------------------ helpers ------------------------------ */
 
@@ -156,7 +156,7 @@ async function generateAndSave({ prompt, options, baseCode }) {
   const a = gen.analysis;
   if (!a || !a.ok) throw new Error("The generated code has problems: " + ((a && a.errors) || []).slice(0, 3).map(e => (e.line ? `line ${e.line}: ` : "") + e.message).join(" | "));
 
-  let code = setField(gen.code, "author", c.author);              // same author every time → versions can chain
+  let code = setField(gen.code, "author", c.author);
   const meta = a.meta || {};
   const name = String(meta.name || "").toLowerCase();
   if (!name) throw new Error("The command has no config.name.");
@@ -228,7 +228,7 @@ module.exports = {
     version: "1.0",
     author: "Jabed",
     countDown: 5,
-    role: 2,                       // bot admin only (checked again inside)
+    role: 2,
     description: {
       en: "Write, save, update and fetch GoatBot commands with Goat Studio AI — from chat",
       bn: "Goat Studio AI দিয়ে চ্যাট থেকেই কমান্ড বানান, সেভ করুন, আপডেট করুন ও ফাইল নিন"
@@ -358,7 +358,7 @@ module.exports = {
     const word = String(event.body || "").trim().toLowerCase();
     const act = { raw: "raw", "রাও": "raw", file: "file", "ফাইল": "file", tested: "tested" }[word];
     if (!act) return;
-    if (!isOwner(event.senderID)) return;                    // everyone else: no reaction at all
+    if (!isOwner(event.senderID)) return;
     const reply = event.messageReply && results.get(String(event.messageReply.messageID));
     const last = lastByThread.get(event.threadID);
     const rec = reply || (last && Date.now() - last.at < RECENT_MS ? last : null);

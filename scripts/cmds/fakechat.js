@@ -3,10 +3,9 @@ const fs = require("fs-extra");
 const path = require("path");
 const axios = require("axios");
 
-// ---------- settings ----------
-const TZ = "Asia/Dhaka"; // timezone used for the default clock
-const W = 390; // logical phone width
-const S = 3; // render scale (sharper image)
+const TZ = "Asia/Dhaka";
+const W = 390;
+const S = 3;
 const FONT = '"Noto Sans", "Noto Sans Bengali", "Noto Color Emoji", sans-serif';
 
 try {
@@ -28,7 +27,6 @@ const THEMES = {
 };
 const BLUE = "#0a84ff";
 
-// ---------- helpers ----------
 function rrc(ctx, x, y, w, h, r) {
 	const [tl, tr, br, bl] = r;
 	ctx.beginPath();
@@ -89,7 +87,7 @@ async function loadAvatar(url) {
 		const r = await axios.get(url, { responseType: "arraybuffer", timeout: 8000 });
 		return await loadImage(Buffer.from(r.data));
 	} catch (e) {
-		return null; // gray circle is drawn instead
+		return null;
 	}
 }
 
@@ -103,7 +101,6 @@ function statusBar(ctx, T, st) {
 	ctx.textBaseline = "middle";
 	ctx.textAlign = "left";
 
-	// left: time + AM/PM + carrier name(s)
 	ctx.fillStyle = T.text;
 	ctx.font = `bold 15px ${FONT}`;
 	ctx.fillText(st.time, 22, 24);
@@ -116,7 +113,6 @@ function statusBar(ctx, T, st) {
 	const names = st.sims.map(n => (st.sims.length > 1 ? SHORT[n] || n : n));
 	ctx.fillText(names.join(" | "), lx, 25);
 
-	// right side, laid out from the edge towards the left
 	let cur = W - 14;
 	const pct = st.battery;
 	const bx = cur - 24;
@@ -145,7 +141,6 @@ function statusBar(ctx, T, st) {
 	ctx.fillText(ptxt, cur, 25);
 	cur -= ctx.measureText(ptxt).width + 8;
 
-	// network: wifi arcs or 4G/5G label
 	if (st.net === "wifi") {
 		ctx.strokeStyle = T.text; ctx.lineWidth = 2; ctx.lineCap = "round";
 		for (const r of [10, 6.5, 3]) {
@@ -161,7 +156,6 @@ function statusBar(ctx, T, st) {
 		cur -= ctx.measureText(st.net).width + 8;
 	}
 
-	// signal bars, one set per SIM
 	for (let i = st.sims.length - 1; i >= 0; i--) {
 		const level = st.sims[i] === "No SIM" ? 0 : st.bars[i];
 		const x0 = cur - 18;
@@ -255,7 +249,6 @@ module.exports = {
 		let head = parts.shift() || "";
 		const raws = parts.filter(Boolean).slice(0, 20);
 
-		// options
 		const T = /(?:^|\s)-light\b/i.test(head) ? THEMES.light : THEMES.dark;
 		const typing = /(?:^|\s)-typing\b/i.test(head);
 		const charging = /(?:^|\s)-charging\b/i.test(head);
@@ -274,7 +267,6 @@ module.exports = {
 		const bars = sims.map(() => 3 + Math.floor(Math.random() * 2));
 		const net = nm ? (nm[1].toLowerCase() === "wifi" ? "wifi" : nm[1].toUpperCase()) : "4G";
 
-		// people: replied user, tags, typed UIDs
 		const found = [];
 		if (event.messageReply) found.push(event.messageReply.senderID);
 		found.push(...Object.keys(event.mentions || {}));
@@ -297,7 +289,6 @@ module.exports = {
 			people.push({ id, name: String(name || "Facebook User"), img });
 		}
 
-		// clock (live time in TZ unless -time= is given; -time=10:42pm or 22:42)
 		let h24, mm;
 		if (tm && +tm[1] <= 23 && +tm[2] <= 59) {
 			h24 = +tm[1]; mm = tm[2];
@@ -315,7 +306,6 @@ module.exports = {
 		const clock = `${statusTime} ${ampm}`;
 		const st = { time: statusTime, ampm, sims, bars, net, battery, charging };
 
-		// parse messages
 		let prev = null;
 		const msgs = raws.map(raw => {
 			let t = raw.slice(0, 300);
@@ -332,7 +322,6 @@ module.exports = {
 			return { s, text: t || "…", reaction, quote };
 		});
 
-		// measure
 		const mc = createCanvas(10, 10).getContext("2d");
 		const group = people.length >= 3;
 		msgs.forEach((m, i) => {
@@ -357,7 +346,6 @@ module.exports = {
 		const phoneH = Math.max(contentEnd + 8, 470) + 76;
 		const H = phoneH + 18;
 
-		// draw
 		const canvas = createCanvas(W * S, H * S);
 		const ctx = canvas.getContext("2d");
 		ctx.scale(S, S);
@@ -367,7 +355,6 @@ module.exports = {
 
 		statusBar(ctx, T, st);
 
-		// header
 		ctx.strokeStyle = BLUE;
 		ctx.lineWidth = 2.5;
 		ctx.lineCap = "round";
@@ -386,7 +373,6 @@ module.exports = {
 		ctx.fillStyle = T.sub;
 		ctx.font = `12px ${FONT}`;
 		ctx.fillText(group ? `${people.length} members` : "Active now", 80, 87);
-		// video + info icons
 		ctx.fillStyle = BLUE;
 		rrc(ctx, W - 76, 69, 17, 14, [3, 3, 3, 3]); ctx.fill();
 		ctx.beginPath(); ctx.moveTo(W - 56, 76); ctx.lineTo(W - 48, 70); ctx.lineTo(W - 48, 82); ctx.closePath(); ctx.fill();
@@ -395,13 +381,11 @@ module.exports = {
 		ctx.fillText("i", W - 22, 76.5);
 		ctx.fillStyle = T.line; ctx.fillRect(0, 107, W, 1);
 
-		// date label
 		ctx.textAlign = "center";
 		ctx.fillStyle = T.sub;
 		ctx.font = `12px ${FONT}`;
 		ctx.fillText(`Today ${clock}`, W / 2, 126);
 
-		// bubbles
 		const grad = ctx.createLinearGradient(0, 108, 0, phoneH - 76);
 		grad.addColorStop(0, "#c04bff");
 		grad.addColorStop(1, "#0a7cff");
@@ -456,7 +440,6 @@ module.exports = {
 			ctx.globalAlpha = 1;
 		}
 
-		// input bar
 		const barTop = phoneH - 76, cy = barTop + 30;
 		ctx.fillStyle = BLUE; ctx.beginPath(); ctx.arc(26, cy, 14, 0, Math.PI * 2); ctx.fill();
 		ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = `bold 20px ${FONT}`;
@@ -470,7 +453,6 @@ module.exports = {
 		ctx.fillStyle = T.text;
 		rrc(ctx, W / 2 - 67, phoneH - 14, 134, 5, [2.5, 2.5, 2.5, 2.5]); ctx.fill();
 
-		// honest watermark
 		ctx.fillStyle = T.sub; ctx.font = `9px ${FONT}`; ctx.textAlign = "center";
 		ctx.fillText("Fake chat - made for fun", W / 2, phoneH + 9);
 

@@ -4,7 +4,7 @@ module.exports = {
         config: {
                 name: "restart",
                 version: "1.2",
-                author: "NTKhang",
+                author: "JABED",
                 countDown: 5,
                 role: 4,
                 description: {
@@ -35,7 +35,6 @@ module.exports = {
                         try {
                                 const [tid, time] = fs.readFileSync(pathFile, "utf-8").split(" ");
                                 const restartTime = (Date.now() - parseInt(time)) / 1000;
-                                // Delay sending message to ensure API is ready
                                 setTimeout(() => {
                                         try {
                                                 api.sendMessage(`✓ | Bot restarted\n⏰ | Time: ${restartTime.toFixed(2)}s`, parseInt(tid));

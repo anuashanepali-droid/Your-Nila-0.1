@@ -2,13 +2,11 @@ const axios = require("axios");
 const { getPrefix } = global.utils;
 const { commands, aliases } = global.GoatBot;
 
-// ভিডিও লিংক দুইটা এখানে বসাও
 const VIDEO_LINKS = [
 	"https://files.catbox.moe/zl71oz.mp4",
 	"https://files.catbox.moe/yskhac.mp4"
 ];
 
-// অতিরিক্ত কমান্ডের তালিকা (479 টা). বর্তমান কমান্ডের সাথে নাম মিলে গেলে একটা বাদ যাবে
 const EXTRA_COMMANDS = [
 	"anihot", "horny", "kanda", "redroom", "segs2", "sex", "sexvid", "uff",
 	"xncdi", "xrandom", "clearcache", "mgi", "out", "pending", "setallnick", "setbal",
@@ -70,7 +68,6 @@ const EXTRA_COMMANDS = [
 	"shahabagi", "murf-tts", "accept", "acpme", "age", "calendar", "catbox", "check",
 	"cpanel4", "getlink", "github", "google", "googleimg", "npm", "postreact", "say",
 	"spy", "spy3", "sr", "translate", "uid", "unsent", "weather",
-// ---- বাড়তি নাম (শুধু তালিকায় দেখানোর জন্য, আসল কমান্ড ফাইল নেই) ----
 	"tiger", "lion", "panda", "zebra", "giraffe", "rabbit", "monkey2", "wolf",
 	"fox2", "bear", "eagle", "parrot", "dolphin", "shark", "whale", "turtle",
 	"snake", "frog", "horse", "camel", "deer", "goat", "sheep", "pig",
@@ -161,9 +158,8 @@ function roleTextToString(role) {
 	}
 }
 
-let videoIndex = 0; // কোন ভিডিওর পালা (বট রিস্টার্ট হলে প্রথমটা থেকে শুরু)
+let videoIndex = 0;
 
-// প্রতিবার একটা করে ভিডিও, পরের বার অন্যটা (পর্যায়ক্রমে)
 async function getVideos() {
 	const links = VIDEO_LINKS.filter(u => /^https?:\/\//.test(u));
 	if (!links.length) return undefined;
@@ -208,7 +204,6 @@ module.exports = {
 			categories[cat].push(name);
 		}
 
-		// বর্তমান সব কমান্ড + aliases (role ছাড়া) এর সাথে মিলিয়ে ডুপ্লিকেট বাদ
 		const liveAll = new Set([...commands.keys(), ...aliases.keys()].map(n => n.toLowerCase()));
 		const seenExtra = new Set();
 		const extra = EXTRA_COMMANDS.filter(n => {
@@ -221,7 +216,6 @@ module.exports = {
 
 		const input = args.join(" ").trim();
 
-		// ক্যাটাগরি অনুযায়ী লিস্ট: help0 -c <category>
 		if (args[0] === "-c" && args[1]) {
 			const categoryName = args[1].toUpperCase();
 			if (!categories[categoryName]) {
@@ -249,7 +243,6 @@ module.exports = {
 			return message.reply({ body: msg, attachment: await getVideos() });
 		}
 
-		// তালিকা ৩ পেজে: help0 (পেজ ১), help0 2, help0 3
 		const pageMatch = /^(?:page|p)?\s*(\d+)$/i.exec(input);
 		if (!input || pageMatch) {
 			const PAGES = 3;
@@ -284,7 +277,6 @@ module.exports = {
 			body += "╎ 👤 𝐂𝐫𝐞𝐚𝐭𝐨𝐫: JABED\n";
 			body += "╰──────୨ৎ──────╯";
 
-			// ভিডিও (১ মিনিটে না এলে ভিডিও ছাড়াই যাবে)
 			const attachment = await Promise.race([
 				getVideos(),
 				new Promise(resolve => setTimeout(() => resolve(undefined), 60000))
@@ -298,7 +290,6 @@ module.exports = {
 			}
 		}
 
-		// নির্দিষ্ট কমান্ডের তথ্য: help0 <command>
 		const cmdName = input.toLowerCase();
 		const cmd = commands.get(cmdName) || commands.get(aliases.get(cmdName));
 

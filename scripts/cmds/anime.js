@@ -29,7 +29,7 @@ module.exports = {
     name: "anime",
     aliases: ["animeedit", "anivid", "animevid"],
     version: "1.3.2",
-    author: "Arafat",
+    author: "JABED",
     countDown: 5,
     role: 0,
     description: "Anime edits from TikTok",

@@ -21,12 +21,10 @@ module.exports = {
 
     const input = String(args[0]).trim();
 
-    // 1) a UID given directly
     if (/^\d{5,20}$/.test(input)) {
       return addUser(input, threadID, message, api, usersData);
     }
 
-    // 2) a profile link: the account's own session resolves it (api.getUID), the old page scrape is only the backup
     if (!input.includes("facebook.com") && !input.includes("fb.com")) {
       return message.reply("Facebook link দিন.....");
     }
@@ -55,7 +53,6 @@ module.exports = {
   }
 };
 
-// name, link and photo of the person (never blocks the add)
 async function profileOf(uid, api, usersData) {
   const out = { name: null, link: "https://www.facebook.com/" + uid, avatar: null };
   try {

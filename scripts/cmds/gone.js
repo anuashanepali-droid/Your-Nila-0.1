@@ -3,7 +3,7 @@ module.exports = {
     name: "gone",
     version: "1.0.0",
     role: 0,
-    author: "SHAHADAT SAHU",
+    author: "JABED",
     longDescription: "Inform user leaving",
     category: "group",
     guide: { en: "{pn}" }

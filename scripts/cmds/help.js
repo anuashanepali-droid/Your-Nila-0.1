@@ -75,7 +75,7 @@ module.exports = {
  name: "help",
  aliases: ["menu"],
  version: "2.0",
- author: "rocky404",
+ author: "JABED",
  countDown: 5,
  role: 0,
  shortDescription: { en: "Shows all commands or details." },

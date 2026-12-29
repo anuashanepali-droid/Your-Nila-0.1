@@ -6,7 +6,7 @@ module.exports = {
   config: {
     name: "bump",
     version: "4.2",
-    author: "EryXenX",
+    author: "JABED",
     countDown: 3,
     role: 0,
     description: { en: "Reply to any message with bump to bump it" },

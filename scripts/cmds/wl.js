@@ -8,7 +8,7 @@ module.exports = {
     version: "2.1",
     author: "JABED D KURÕ",
     countDown: 5,
-    role: 2, // শুধুমাত্র বট অ্যাডমিনরাই (config.json এর adminBot লিস্টে যারা আছে) এই কমান্ড চালাতে পারবে
+    role: 2,
     description: {
       en: "Manage whitelist for users and threads - Control who can use the bot"
     },
@@ -52,7 +52,7 @@ module.exports = {
       threadInvalidId: "⚠️ | Please enter a valid thread ID.",
 
       status: "📊 | WHITELIST STATUS\n\n👤 User Whitelist: %1\n   Total users: %2\n\n💬 Thread Whitelist: %3\n   Total threads: %4",
-      noPermission: "❌ | Only bot admins can use this command.", // ছিল "premium users" - ভুল ছিল, ঠিক করা হলো
+      noPermission: "❌ | Only bot admins can use this command.",
       invalidSubcommand: "⚠️ | Invalid subcommand. Use: user, thread, or status"
     }
   },
@@ -90,7 +90,7 @@ module.exports = {
         switch (action) {
           case "add":
           case "-a": {
-            if (role < 2) return message.reply(getLang("noPermission")); // ছিল role < 3 (কখনো true হতো না)
+            if (role < 2) return message.reply(getLang("noPermission"));
 
             let uids = [];
             if (Object.keys(event.mentions).length > 0) {
@@ -240,7 +240,7 @@ module.exports = {
           }
 
           default:
-            return message.reply(getLang("invalidSubcommand")); // ছিল message.SyntaxError()
+            return message.reply(getLang("invalidSubcommand"));
         }
       }
 
@@ -349,7 +349,7 @@ module.exports = {
           }
 
           default:
-            return message.reply(getLang("invalidSubcommand")); // ছিল message.SyntaxError()
+            return message.reply(getLang("invalidSubcommand"));
         }
       }
 
@@ -365,7 +365,6 @@ module.exports = {
 
       case "help":
       case "h": {
-        // this.config.guide.en এর {pn} কে আসল prefix + command name দিয়ে বদলে দিচ্ছে
         const prefix = global.GoatBot.config.prefix;
         const guideText = this.config.guide.en.replace(/{pn}/g, `${prefix}${this.config.name}`);
         return message.reply(guideText);

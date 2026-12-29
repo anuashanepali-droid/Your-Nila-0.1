@@ -5,16 +5,16 @@ const baseApiUrl = async () => {
         const base = await axios.get(`https://githubusercontent.com`);
         return base.data.mahmud;
     } catch(e) {
-        return "https://mahmud.xyz"; // ব্যাকআপ ডিফল্ট এপিআই
+        return "https://mahmud.xyz";
     }
 };
 
 module.exports = {
     config: {
         name: "ytb",
-        aliases: ["youtube", "yt", "song"], // "video" belongs to animate.js
+        aliases: ["youtube", "yt", "song"],
         version: "6.0",
-        author: "MahMUD",
+        author: "JABED",
         countDown: 5,
         role: 0,
         shortDescription: {
@@ -46,14 +46,12 @@ module.exports = {
         const apiUrl = await baseApiUrl();
         const checkUrl = /^(?:https?:\/\/)?(?:m\.|www\.)?(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=|shorts\/))((\w|-){11})(?:\S+)?$/;
 
-        // লিংক সরাসরি ইনপুট দিলে ডিফল্ট ভিডিও ডাউনলোড শুরু হবে (লিংক দিলে সরাসরি ডাউনলোড)
         if (checkUrl.test(input)) {
             const videoID = input.match(checkUrl)[1];
             api.setMessageReaction("📥", event.messageID, () => {}, true);
             return this.handleDownload(message, videoID, "video", apiUrl, getLang);
         }
 
-        // কি-ওয়ার্ড দিয়ে সার্চ এবং ছবিসহ তালিকা তৈরি
         try {
             api.setMessageReaction("🔍", event.messageID, () => {}, true);
             const res = await axios.get(`${apiUrl}/api/ytb/search?q=${encodeURIComponent(input)}`);
@@ -99,15 +97,13 @@ module.exports = {
         const parts = replyBody.split(" ");
         
         const choice = parseInt(parts[0]);
-        let type = "video"; // ডিফল্ট ভিডিও মোড
+        let type = "video";
 
-        // ইউজার অডিও চেয়েছে নাকি ভিডিও তা ডিটেক্ট করা হচ্ছে
         if (parts[1] === "-a" || parts[1] === "audio" || parts[1] === "music" || parts[1] === "গান") {
             type = "audio";
         } else if (parts[1] === "-v" || parts[1] === "video" || parts[1] === "ভিডিও") {
             type = "video";
         } else {
-            // যদি ইউজার শুধু নম্বর দেয় (যেমন: 1), তবে স্বয়ংক্রিয়ভাবে ভিডিও ডাউনলোড হবে
             type = "video";
         }
 
@@ -121,7 +117,6 @@ module.exports = {
 
         global.GoatBot.onReply.delete(messageID);
 
-        // চূড়ান্তভাবে অডিও বা ভিডিও ডাউনলোড ফাংশনে পাঠানো হচ্ছে
         return this.handleDownload(message, videoID, type, apiUrl, getLang);
     },
 

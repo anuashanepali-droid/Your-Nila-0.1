@@ -23,7 +23,6 @@ const C = {
 };
 
 const STOPWORDS = new Set([
-  // English
   'the','a','an','and','or','but','is','are','was','were','be','been','being',
   'to','of','in','on','at','for','with','as','by','this','that','it','its',
   'you','your','yours','i','im','me','my','we','our','they','their','he','she',
@@ -33,7 +32,6 @@ const STOPWORDS = new Set([
   'about','into','over','after','before','again','all','any','both','each',
   'more','most','some','such','only','own','same','too','very','ok','okay',
   'lol','yeah','yep','nah','haha','hahaha','hmm','oh','ah','well',
-  // Bengali (common)
   'এবং','আমি','তুমি','আপনি','সে','তারা','আমরা','তোমরা','এই','ওই','সেই',
   'হয়','হয়েছে','হবে','ছিল','করে','করেছে','করবে','না','নাই','কি','কেন',
   'কোথায়','কখন','কীভাবে','যে','যদি','তাহলে','কিন্তু','আর','এটা','ওটা',
@@ -140,7 +138,6 @@ module.exports = {
         }
       }
 
-      // ---- word + emoji extraction (skipped for pure-media messages) ----
       if (body) {
         const cleanBody = body.replace(/https?:\/\/\S+/g, ' ').toLowerCase();
         const words = cleanBody.match(WORD_REGEX) || [];
@@ -158,7 +155,6 @@ module.exports = {
         t.emojiFreq = pruneFreqMap(t.emojiFreq, 60);
       }
 
-      // ---- conversation-starter + response-time tracking ----
       if (t.lastTimestamp) {
         const gapMs = now - new Date(t.lastTimestamp);
         const gapMin = gapMs / 60000;
@@ -176,7 +172,6 @@ module.exports = {
 
       writeData(data);
     } catch (e) {
-      // silent fail, never break the chat pipeline over logging
     }
   },
 
@@ -315,7 +310,6 @@ async function generateDashboard(t, groupName, groupImageUrl) {
 
   drawPanel(ctx, 30, 30, W - 60, H - 60, 34);
 
-  // ================= HEADER =================
   const avatarSize = 130, avatarX = 100, avatarY = 65;
   await drawAvatar(ctx, groupImageUrl, avatarX, avatarY, avatarSize, groupName);
 
@@ -334,7 +328,6 @@ async function generateDashboard(t, groupName, groupImageUrl) {
   ctx.fillText(now.toDateString(), W - 100, 100);
   ctx.textAlign = 'left';
 
-  // ================= SECTION A: calendar + hourly/weekday =================
   const secAY = 260;
   const gridX = 100, gridW = 1450;
   const cell = 46, cellGap = 11, days = 91;
@@ -394,7 +387,6 @@ async function generateDashboard(t, groupName, groupImageUrl) {
     if (i > 0) { ctx.strokeStyle = '#123057'; ctx.beginPath(); ctx.moveTo(gridX + i * chipW, stripY + 18); ctx.lineTo(gridX + i * chipW, stripY + 100); ctx.stroke(); }
   });
 
-  // ---- hourly + weekday (right column of Section A) ----
   const hourX = 1650, hourW = 1250;
   const hourY = secAY, hourH = 430;
   drawPanel(ctx, hourX, hourY, hourW, hourH);
@@ -430,7 +422,6 @@ async function generateDashboard(t, groupName, groupImageUrl) {
     ctx.textAlign = 'left';
   }
 
-  // ================= SECTION B: AWARDS =================
   const secBY = stripY + 140 > wdY + wdH ? stripY + 140 : wdY + wdH + 40;
   const awardsY = secBY + 20, awardsH = 380;
   drawPanel(ctx, 100, awardsY, 2800, awardsH);
@@ -469,14 +460,12 @@ async function generateDashboard(t, groupName, groupImageUrl) {
     ctx.fillText(a ? def.fmt(a) : '—', cx + 95, cy + 108);
   });
 
-  // ================= SECTION C: leaderboard / words / emojis =================
   const secCY = awardsY + awardsH + 40;
   const colGap = 30;
   const col1W = 940, col2W = 900, col3W = 900;
   const col1X = 100, col2X = col1X + col1W + colGap, col3X = col2X + col2W + colGap;
   const secCH = 560;
 
-  // Top chatters
   drawPanel(ctx, col1X, secCY, col1W, secCH);
   ctx.fillStyle = C.cyan; ctx.font = 'bold 32px Sans';
   ctx.fillText('★  TOP CHATTERS', col1X + 40, secCY + 55);
@@ -496,7 +485,6 @@ async function generateDashboard(t, groupName, groupImageUrl) {
     uy += 78;
   });
 
-  // Top words
   drawPanel(ctx, col2X, secCY, col2W, secCH);
   ctx.fillStyle = C.cyan; ctx.font = 'bold 32px Sans';
   ctx.fillText('💬  TOP WORDS', col2X + 40, secCY + 55);
@@ -516,7 +504,6 @@ async function generateDashboard(t, groupName, groupImageUrl) {
     wy += 78;
   });
 
-  // Top emojis
   drawPanel(ctx, col3X, secCY, col3W, secCH);
   ctx.fillStyle = C.cyan; ctx.font = 'bold 32px Sans';
   ctx.fillText('😂  TOP EMOJIS', col3X + 40, secCY + 55);
@@ -537,7 +524,6 @@ async function generateDashboard(t, groupName, groupImageUrl) {
     ey += 78;
   });
 
-  // ================= SECTION D: message types + summary =================
   const secDY = secCY + secCH + 40, secDH = 300;
   const dLeftW = 1360, dRightW = 1410, dRightX = 100 + dLeftW + 40;
 

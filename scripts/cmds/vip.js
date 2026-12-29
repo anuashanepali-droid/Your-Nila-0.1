@@ -732,7 +732,6 @@ async function drawAvatarSmart(ctx, cx, cy, radius, name, avatarImg, opts = {}) 
       ctx.stroke();
       return;
     } catch (e) {
-      // fall through to the letter badge below
     }
   }
   drawAvatar(ctx, cx, cy, radius, name, opts);
@@ -1069,7 +1068,7 @@ module.exports = {
   config: {
     name: "vip",
     version: "3.2",
-    author: "Arafat",
+    author: "JABED",
     countDown: 5,
     role: 0,
     shortDescription: { en: "Premium VIP marketplace system" },

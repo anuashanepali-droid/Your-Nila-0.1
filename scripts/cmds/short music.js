@@ -51,7 +51,6 @@ module.exports = {
     try {
       await message.reaction("⏳", event.messageID);
 
-      // Search tracks via iTunes Search API (no API key required)
       const searchRes = await axios.get("https://itunes.apple.com/search", {
         params: {
           term: query,
@@ -72,7 +71,6 @@ module.exports = {
 
       await fs.ensureDir(cacheDir);
 
-      // Download audio stream and save temporarily as .mp3 for Messenger audio attachment
       const audioRes = await axios.get(track.previewUrl, {
         responseType: "arraybuffer",
         timeout: 20000

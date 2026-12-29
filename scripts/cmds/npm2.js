@@ -4,7 +4,7 @@ module.exports = {
   config: {
     name: "npm2",
     version: "2.0",
-    author: "Rafi",
+    author: "JABED",
     countDown: 5,
     role: 0,
     shortDescription: {

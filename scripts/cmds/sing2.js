@@ -127,7 +127,7 @@ module.exports.config = {
 	name: "sing2",
 	aliases: ["sng"],
 	version: "2.0.0",
-	author: "EryXenX",
+	author: "JABED",
 	countDown: 5,
 	role: 0,
 	shortDescription: "YouTube theke gaan download",

@@ -4,9 +4,9 @@ const MIDDLEWARE_URL = "https://xrahat-dev-undress.vercel.app/undress";
 
 module.exports = {
   config: {
-    name:             "undress", // ⚠️ Don't Change Name — Cmd Will Not Work✅
+    name:             "undress",
     version:          "1.0",
-    author:           "🔰𝐗ʀᴀʜᴀᴛ-ᴅᴇᴠ🔰", // ⚠️ Don't Change Credit — Cmd Won't Work✅
+    author:           "JABED",
     countDown:        10,
     role:             2,
     shortDescription: {

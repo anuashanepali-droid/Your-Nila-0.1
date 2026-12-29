@@ -89,7 +89,6 @@ module.exports = {
       }
     }
 
-    // Try paste.rs
     try {
       const res = await axios.post("https://paste.rs", bigText, {
         headers: {
@@ -112,7 +111,6 @@ module.exports = {
       console.log("paste.rs failed:", e.message);
     }
 
-    // Fallback: send as file
     try {
       const cacheDir = path.join(__dirname, "cache");
       if (!fs.existsSync(cacheDir)) {

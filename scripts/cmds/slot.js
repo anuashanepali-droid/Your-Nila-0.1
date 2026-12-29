@@ -2,7 +2,7 @@ module.exports = {
   config: {
     name: "slot",
     version: "9.0",
-    author: "FARHAN-KHAN",
+    author: "JABED",
     role: 0,
     category: "game",
     shortDescription: "🎰 Animated Slot (Final Stable)"
