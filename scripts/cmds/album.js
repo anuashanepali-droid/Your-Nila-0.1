@@ -11,7 +11,7 @@ const baseApiUrl = async () => {
 
 module.exports = {
   config: {
-    name: "album2",
+    name: "album",
     version: "1.0.0",
     role: 0,
     author: "JABED",
