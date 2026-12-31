@@ -291,7 +291,7 @@ async function fetchPlaylistMedia(playlistUrl) {
   }
   if (!mapLine) {
     const chunks = [];
-    for (const seg of segments) chunks.push(await fetchBuffer(new URL(seg, playlistUrl).href));
+    chunks.push(...await Promise.all(segments.map(seg => fetchBuffer(new URL(seg, playlistUrl).href))));
     return Buffer.concat(chunks);
   }
   const mapUri = (mapLine.match(/URI="([^"]+)"/) || [])[1];
@@ -300,7 +300,7 @@ async function fetchPlaylistMedia(playlistUrl) {
   if (hasByteRange && segUrls.length === 1) return fetchBuffer(segUrls[0]);
   const init = await fetchBuffer(new URL(mapUri, playlistUrl).href);
   const chunks = [init];
-  for (const seg of segments) chunks.push(await fetchBuffer(new URL(seg, playlistUrl).href));
+  chunks.push(...await Promise.all(segments.map(seg => fetchBuffer(new URL(seg, playlistUrl).href))));
   return Buffer.concat(chunks);
 }
 
