@@ -226,6 +226,7 @@ function fragments(buf, timescale) {
 }
 
 function muxCmaf(videoBuf, audioBuf) {
+  if (videoBuf[0] === 0x47) return videoBuf;
   const vBoxes = topBoxes(videoBuf);
   const vMoov = vBoxes.find((b) => b.type === "moov");
   const ftyp = vBoxes.find((b) => b.type === "ftyp");
@@ -285,8 +286,13 @@ async function fetchPlaylistMedia(playlistUrl) {
   const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
   const mapLine = lines.find((l) => l.startsWith("#EXT-X-MAP:"));
   const segments = lines.filter((l) => !l.startsWith("#"));
-  if (!mapLine || !segments.length) {
+  if (!segments.length) {
     throw Object.assign(new Error("not cmaf"), { reason: "unsupported video format" });
+  }
+  if (!mapLine) {
+    const chunks = [];
+    for (const seg of segments) chunks.push(await fetchBuffer(new URL(seg, playlistUrl).href));
+    return Buffer.concat(chunks);
   }
   const mapUri = (mapLine.match(/URI="([^"]+)"/) || [])[1];
   const segUrls = [...new Set(segments.map((s) => new URL(s, playlistUrl).href))];
@@ -585,7 +591,7 @@ module.exports = {
   config: {
     name: "pin",
     aliases: ["pinterest"],
-    version: "3.3.0",
+    version: "3.3.1",
     author: "JABED",
     countDown: 5,
     role: 0,
